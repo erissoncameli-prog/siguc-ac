@@ -1,5 +1,5 @@
 // Quadro de pessoal (Administrativo): a lista de todos, a ficha e os formulários. Regras em js/pessoal.js, contratos em js/pessoal-contratos.js,
-// cargos e faixas da lei em js/pessoal-cargos.js, planilha e fotos em js/pessoal-planilha.js. Prefixo pes. Tudo por função do banco (migration 481).
+// cargos e faixas da lei em js/pessoal-cargos.js, planilha e fotos em js/pessoal-planilha.js. Prefixo pes. Tudo por função do banco (migration 482).
 
 const PES = { q: null, contratos: [], T: {}, eu: null }
 const pesSetor = id => PES.q.setores.find(s => s.id === id)

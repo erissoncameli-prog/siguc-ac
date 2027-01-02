@@ -1,4 +1,4 @@
-// Quadro de pessoal › Contratos: a empresa, os postos, o salário e o custo de cada um, e quem está neles. Só para quem vê todos. Prefixo pec. Banco: migration 481.
+// Quadro de pessoal › Contratos: a empresa, os postos, o salário e o custo de cada um, e quem está neles. Só para quem vê todos. Prefixo pec. Banco: migration 482.
 // Salário é o que a pessoa recebe da empresa; custo é o que a SEMA paga pelo posto. Os dois são do posto, com data: reajuste é linha nova.
 
 const PEC_SIT = {

@@ -19,7 +19,7 @@ SELECT ok((SELECT count(*) FROM servidor_vinculos) = 2 AND (SELECT tipo = 'comis
   ok((SELECT count(*) FROM pg_policies WHERE tablename = 'equipe_servidores') = 0 AND NOT has_table_privilege('authenticated', 'equipe_servidores', 'SELECT'), 'e a tabela antiga fecha'),
   ok((SELECT count(*) FROM cargos WHERE simbolo IS NOT NULL) = 0 AND (SELECT count(*) FROM cargo_ocupacoes WHERE portaria IS NOT NULL) = 0 AND (SELECT count(*) FROM servidor_cargo_simbolos) = 2, 'símbolo e portaria saem do lugar aberto'),
   ok((SELECT portaria = 'Portaria nº 7/2025' FROM servidor_funcoes WHERE servidor_id = p(1) AND especie = 'chefia'), 'e a portaria vai para a ficha de quem chefia'),
-  ok((SELECT count(*) FROM modulo_unidades) = 1 AND (SELECT count(*) FROM lgpd_tratamentos WHERE codigo = 'TRAT-034') = 1, 'um dono e um registro da LGPD');
+  ok((SELECT count(*) FROM modulo_unidades) = 1 AND (SELECT count(*) FROM lgpd_tratamentos WHERE codigo = 'TRAT-035') = 1, 'um dono e um registro da LGPD');
 DO $$ BEGIN UPDATE cargos SET simbolo = 'X-1'; RAISE EXCEPTION 'FALHOU: símbolo voltou à tabela aberta'; EXCEPTION WHEN check_violation THEN RAISE NOTICE 'ok símbolo não volta à tabela aberta'; END $$;
 SELECT ok(_rot_conta('servidores') = 1, 'quem tem conta não encerra o passo "quem não usa o Sigabio"');
 

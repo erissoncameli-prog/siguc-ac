@@ -1,5 +1,5 @@
 // Quadro de pessoal: trazer de uma planilha os contratos (com postos e valores) e as pessoas (com o vínculo), e enviar várias fotos de uma vez. Prefixo srv.
-// Tudo por função do banco (migration 481); as regras são de lá, aqui só se confere antes, para a pessoa ver o que vai acontecer.
+// Tudo por função do banco (migration 482); as regras são de lá, aqui só se confere antes, para a pessoa ver o que vai acontecer.
 
 // ── Regras puras ────────────────────────────────────────────────────
 const _srvChave = t => imtNorm(t).replace(/\s+/g, ' ').trim()

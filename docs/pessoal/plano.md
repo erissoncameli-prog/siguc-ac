@@ -1,6 +1,6 @@
 # Quadro de pessoal — plano e decisões
 
-**Situação (02/01/2027): etapas 1 e 2 construídas no ramo `claude/gallant-fermi-2t8r5m`, com os testes passando. Falta o "sim" do dono para aplicar a migration 481 em produção e ir para a `main`** (nesta ordem: a tela nova precisa do banco).
+**Situação (02/01/2027): etapas 1 e 2 construídas no ramo `claude/gallant-fermi-2t8r5m`, com os testes passando. Falta o "sim" do dono para aplicar a migration 482 em produção e ir para a `main`** (nesta ordem: a tela nova precisa do banco).
 Maquete clicável no artifact "Quadro de pessoal, proposta".
 
 ## Pedido do dono
@@ -47,23 +47,27 @@ salário e custo) e outros. Quem chefia, a portaria; quem tem gratificação, qu
 
 ## Ao aplicar
 
-- A migration 481 leva o símbolo de 3 cargos e as 9 pessoas da antiga lista da Equipe para o cadastro fechado e fecha as duas aberturas. Nada é apagado: `equipe_servidores` fica sem acesso.
+- A migration 482 leva o símbolo de 3 cargos e as 9 pessoas da antiga lista da Equipe para o cadastro fechado e fecha as duas aberturas. Nada é apagado: `equipe_servidores` fica sem acesso.
 - Antes da `main`, passar o caminho real em produção numa transação desfeita (a produção é Postgres 17, o teste local é 16).
 - Em 02/01/2027, **nenhuma conta tem lotação na DIGEP**: para liberar quem vai cadastrar, criar a conta em Usuários, registrar a lotação em Estrutura Organizacional e escolher em Quadro de pessoal › Quem cuida.
 
-## Reforma administrativa de 2027 (pesquisa de 02/01/2027)
+## Reforma administrativa de 2027 (lida na fonte em 02/01/2027)
 
-Projeto da governadora aprovado pela Assembleia em 17/12/2026, com efeito em **06/01/2027**; altera a Lei Complementar 419/2022. Uma manchete fala em sanção no Diário Oficial. **O texto da lei não foi lido**: os sites da Assembleia,
-do LEGIS e dos jornais estão fora da rede deste ambiente, e os dados vieram dos resumos da busca.
+**Projeto de Lei Complementar nº 33/2026** (Mensagem nº 2.464), aprovado pela Assembleia em 17/12/2026, com efeito em **06/01/2027**; altera a Lei Complementar nº 419/2022. Procurado nas edições do Diário Oficial de 17 a 31/12/2026:
+**a lei ainda não tinha sido publicada.** Por isso tudo nasce "a conferir".
 
-- **Cargos em comissão**: Natureza Especial (NES-1 e 2), Chefia, Direção e Assessoramento Especial (CDAE-1 a 3), Superior (CDAS-1 a 3) e Intermediário (CDAI-1 a 5). Valores achados: CDAE R$ 13.318,34, 19.251,20 e 20.586,35; CDAS
-  R$ 6.232,98, 7.167,93 e 9.479,58; CDAI de R$ 1.902,62 a 5.194,15, sem o valor de cada um. NES sem valor.
-- **Auxílio de Serviço Especial (ASE-1 a ASE-9)**, para servidor efetivo e empregado público: R$ 433,15, 606,41, 848,97, 1.188,56, 1.545,13, 2.008,67, (ASE-7 não achado), 4.812,80 e 5.146,59. Até a 6, concede o dirigente do órgão; de
-  7 a 9, a governadora. Não se incorpora e não acumula com parcela da mesma natureza. Depende de regulamento.
-- **Não achado**: número da lei, mudança na estrutura da SEMA, tabela de funções de confiança e o percentual do efetivo que opta pela própria remuneração. Por isso "Como recebe" não traz percentual.
-- Fontes: [A Gazeta do Acre, valores](https://agazetadoacre.com/2026/12/destaques/5o-destaque/auxilios-de-ate-r-51-mil-e-cargos-de-r-205-mil-entenda-a-reforma-administrativa-de-mailza-no-acre/),
-  [O Palaciano](https://opalaciano.com.br/acre/mailza-encaminha-reforma-administrativa-a-aleac-com-mudancas-em-secretarias-salarios-e-novos-auxilios/), [Assembleia Legislativa](https://www.al.ac.leg.br/?p=84318),
-  [O Alto Acre, aprovação](https://oaltoacre.com/aleac-aprova-reforma-administrativa-do-governo-mailza-assis-por-16-votos-a-dois/).
+- **Cargos em comissão** (anexos I a IV): NES-1 secretário e NES-2 secretário adjunto (90% e 80% da remuneração da governadora); CDAE-1 coordenadoria R$ 13.318,34, CDAE-2 assessoria especial 19.251,20, CDAE-3 diretoria 20.586,35;
+  CDAS-1 a 3 R$ 6.232,98, 7.167,93 e 9.479,58; CDAI-1 a 5 R$ 1.902,62, 2.663,66, 3.462,76, 4.328,46 e 5.194,15. Os CDAE são nomeados pela governadora. Substituem DAE e CAS.
+- **Auxílio de Serviço Especial** (art. 55-A e anexo VI), para efetivo e empregado público, como ressarcimento de despesa: ASE-1 a 9 R$ 433,15, 606,41, 848,97, 1.188,56, 1.545,13, 2.008,67, 3.329,58, 4.812,80 e 5.146,59. Até a 6, ato do
+  secretário; de 7 a 9, da governadora. Não se incorpora, não acumula com indenização da mesma natureza e depende de regulamento.
+- **Funções de confiança para efetivos (FCPE-1 a 11)**, R$ 120 a 2.500, já existem (LC 419/2022, art. 52, II e § 6º). O projeto não revoga a função, mas o Anexo IV, que trazia os valores, vira a tabela do CDAI, e a FCPE-12 (diretor) acaba.
+  **Confirmar com a DIGEP ou o Jurídico se continuam.**
+- **Efetivo em cargo em comissão** pode optar pelos vencimentos do cargo de origem (Estatuto do Servidor, LC 39/1993, art. 44, § 5º). Daí as duas opções de "Como recebe".
+- **Decreto nº 17.540-P, de 30/12/2026** (Diário Oficial de 31/12): exonerou os comissionados e dispensou as funções de confiança em 31/12/2026, e os diretores em 05/01/2027; revogou também as gratificações não permanentes. Exceções: gestantes e
+  estabilidade de até cinco meses após o parto.
+- **SEMA**: passa a executar a política de bioeconomia (a SEPLAN coordena). Nenhuma mudança de diretoria. O PL nº 250/2026 põe a Polícia Militar e os Bombeiros no SIMAMC, sem mexer no CIGMA.
+- Fontes: [projeto](https://sapl.al.ac.leg.br/media/sapl/public/materialegislativa/2026/20265/plc-n-33-msg-n-2464-poder_executivo.pdf), [LC 419/2022 no LEGIS](https://legis.ac.gov.br/detalhar/5365),
+  [LC 39/1993](https://app.al.ac.leg.br/legisla-e/legislacao/visualizar/6548), [Diário Oficial](https://diario.ac.gov.br/), [A Gazeta do Acre](https://agazetadoacre.com/2026/12/destaques/5o-destaque/auxilios-de-ate-r-51-mil-e-cargos-de-r-205-mil-entenda-a-reforma-administrativa-de-mailza-no-acre/).
 
 ## Planilha de terceirizados (recebida em 02/01/2027)
 
@@ -73,9 +77,9 @@ do LEGIS e dos jornais estão fora da rede deste ambiente, e os dados vieram dos
 
 ## Falta receber
 
-- O texto da lei publicada, com os anexos de valores, para conferir a tabela "Cargos da lei".
+- A lei da reforma publicada no Diário Oficial, para conferir a tabela "Cargos da lei", e a resposta sobre as FCPE.
 
 - DIGEP: a lista de pessoal. DILIC: os contratos que faltam (a planilha recebida é parte deles). Tudo entra pela tela, nunca pelo repositório.
 - **Cargos: esperar.** Toda a gestão será nomeada de novo (dono, 02/01/2027); por enquanto não registrar adjunto nem diretores, e não cobrar. Até lá, só as contas de Super Admin veem o que é fechado. Quando as portarias saírem:
   quem chefia em Estrutura Organizacional (a chefia nova encerra a anterior, que fica no histórico) e a portaria no Quadro de pessoal.
-- Prazo de guarda da ficha de quem saiu: perguntar à DIGEP e ao Jurídico (o TRAT-034 diz que está por definir).
+- Prazo de guarda da ficha de quem saiu: perguntar à DIGEP e ao Jurídico (o TRAT-035 diz que está por definir).

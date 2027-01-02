@@ -42,7 +42,7 @@
             { titulo: 'É efetivo e foi nomeado?', texto: 'O vínculo continua **Efetivo**. Use **Registrar cargo em comissão**, com o símbolo e o ato de nomeação.' },
           ] },
           { slug: 'pessoal-tabela', titulo: 'Conferir os valores da lei', icone: 'list', versao: 1, soMostrar: true, modulo: 'pessoal', nivel: 'editar', requer: '[data-srv="tabela"]', passos: [
-            { titulo: 'Tenha a lei em mãos', texto: 'Os valores iniciais vieram de notícias sobre a reforma que vale a partir de 06/01/2027, e alguns estão em branco. Use o texto publicado no Diário Oficial.' },
+            { titulo: 'Tenha a lei em mãos', texto: 'Os valores iniciais vieram do projeto aprovado pela Assembleia em 17/12/2026, que vale a partir de 06/01/2027. Use o texto publicado no Diário Oficial.' },
             { titulo: 'Abra a tabela', alvo: '[data-srv="tabela"]', dentro: GENTE, texto: 'Está na aba **Pessoas**.' },
             { titulo: 'Corrija e complete', alvo: '.pcg-tab', dentro: TA, texto: 'Um valor por símbolo. Se faltar algum símbolo, acrescente embaixo.' },
             { titulo: 'Diga a lei e a data', alvo: '#pcg-fonte', dentro: TA, texto: 'Em um reajuste futuro, use a data nova: o valor de antes fica guardado.' },

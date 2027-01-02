@@ -1,4 +1,4 @@
--- 481 — Quadro de pessoal: todos que trabalham na Secretaria, com o vínculo, a chefia, a gratificação e o contrato (decisões do dono, 02/01/2027).
+-- 482 — Quadro de pessoal: todos que trabalham na Secretaria, com o vínculo, a chefia, a gratificação e o contrato (decisões do dono, 02/01/2027).
 --
 -- UMA LISTA SÓ. `servidores` (468) passa a ter todos. Quem tem conta: nome, função, setor e foto são lidos da conta, e a lotação continua em usuario_lotacoes, porque dá
 --   acesso. A conta que ainda não tem linha aqui aparece do mesmo jeito; a linha nasce na primeira gravação, com o MESMO id da conta. Brigadista e monitor ficam nos módulos deles.
@@ -22,7 +22,7 @@ DO $$ BEGIN
     ALTER TABLE servidores ADD CONSTRAINT servidores_setor_ou_conta CHECK (unidade_id IS NOT NULL OR usuario_id IS NOT NULL);
   END IF;
 END $$;
-COMMENT ON TABLE servidores IS 'Quem trabalha na Secretaria, com ou sem conta (migrations 468 e 481). Não dá acesso a nada. Com usuario_id, nome, função, setor e foto são lidos da conta.';
+COMMENT ON TABLE servidores IS 'Quem trabalha na Secretaria, com ou sem conta (migrations 468 e 482). Não dá acesso a nada. Com usuario_id, nome, função, setor e foto são lidos da conta.';
 
 CREATE TABLE IF NOT EXISTS servidor_cpf (
   servidor_id uuid PRIMARY KEY REFERENCES servidores(id),
@@ -87,14 +87,17 @@ CREATE TABLE IF NOT EXISTS terc_posto_valores (
 CREATE UNIQUE INDEX IF NOT EXISTS terc_posto_valores_data ON terc_posto_valores (posto_id, desde) WHERE anulado_em IS NULL;
 
 -- ── Cargos em comissão e faixas de auxílio da lei ──────────
--- Reforma administrativa aprovada pela Assembleia em 17/12/2026, com efeito em 06/01/2027. Os valores abaixo vieram de notícias da época, não do texto da lei:
--- nascem com conferido = false, e o que as notícias não traziam fica sem valor. Quem cuida do pessoal completa e confere na tela.
+-- Cargos e auxílio: anexos do Projeto de Lei Complementar nº 33/2026, aprovado pela Assembleia em 17/12/2026, com efeito em 06/01/2027. Até 31/12/2026 a lei não tinha saído no
+-- Diário Oficial: nascem com conferido = false, e quem cuida do pessoal confere na tela. NES não tem valor em reais na lei: é parte da remuneração da governadora (LC 419/2022, art. 52, § 8º).
+-- Funções de confiança (FCPE): valores do Anexo IV da LC 419/2022. O projeto mantém a função no art. 52, II e § 6º, mas troca o Anexo IV por outra tabela: confirmar se continuam.
 CREATE TABLE IF NOT EXISTS servidor_simbolos (
   codigo         text NOT NULL CHECK (codigo ~ '^[A-Z]{2,8}(-\d{1,2})?$'),
   desde          date NOT NULL,
   especie        text NOT NULL CHECK (especie IN ('comissao', 'efetivo')),
   grupo          text NOT NULL CHECK (length(grupo) BETWEEN 2 AND 120),
   valor          numeric(12,2) CHECK (valor BETWEEN 0 AND 1000000),
+  uso            text CHECK (length(uso) <= 80),      -- para que unidade a lei reserva o símbolo
+  nota           text CHECK (length(nota) <= 160),
   quem_concede   text CHECK (length(quem_concede) <= 80),
   fonte          text CHECK (length(fonte) <= 160),
   conferido      boolean NOT NULL DEFAULT false,
@@ -103,17 +106,20 @@ CREATE TABLE IF NOT EXISTS servidor_simbolos (
   atualizado_por uuid REFERENCES usuarios(id),
   PRIMARY KEY (codigo, desde)
 );
+INSERT INTO servidor_simbolos (codigo, desde, especie, grupo, valor, uso, nota, fonte, ordem)
+SELECT c, '2027-01-06', 'comissao', g, v, u, t, 'Projeto de Lei Complementar nº 33/2026', n FROM (VALUES
+  ('NES-1', 'Natureza Especial', NULL::numeric, 'Secretário', '90% da remuneração da governadora', 11), ('NES-2', 'Natureza Especial', NULL, 'Secretário adjunto', '80% da remuneração da governadora', 12), ('CDAE-1', 'Chefia, Direção e Assessoramento Especial', 13318.34, 'Coordenadoria', NULL, 21),
+  ('CDAE-2', 'Chefia, Direção e Assessoramento Especial', 19251.20, 'Assessoria especial', NULL, 22), ('CDAE-3', 'Chefia, Direção e Assessoramento Especial', 20586.35, 'Diretoria', NULL, 23), ('CDAS-1', 'Chefia, Direção e Assessoramento Superior', 6232.98, NULL, NULL, 31),
+  ('CDAS-2', 'Chefia, Direção e Assessoramento Superior', 7167.93, NULL, NULL, 32), ('CDAS-3', 'Chefia, Direção e Assessoramento Superior', 9479.58, NULL, NULL, 33), ('CDAI-1', 'Chefia, Direção e Assessoramento Intermediário', 1902.62, NULL, NULL, 41),
+  ('CDAI-2', 'Chefia, Direção e Assessoramento Intermediário', 2663.66, NULL, NULL, 42), ('CDAI-3', 'Chefia, Direção e Assessoramento Intermediário', 3462.76, NULL, NULL, 43), ('CDAI-4', 'Chefia, Direção e Assessoramento Intermediário', 4328.46, NULL, NULL, 44),
+  ('CDAI-5', 'Chefia, Direção e Assessoramento Intermediário', 5194.15, NULL, NULL, 45)
+) z(c, g, v, u, t, n) ON CONFLICT DO NOTHING;
 INSERT INTO servidor_simbolos (codigo, desde, especie, grupo, valor, quem_concede, fonte, ordem)
-SELECT c, '2027-01-06', e, g, v, q, 'Notícias sobre a reforma, 12/2026', n FROM (VALUES
-  ('NES-1', 'comissao', 'Natureza Especial', NULL::numeric, NULL, 11), ('NES-2', 'comissao', 'Natureza Especial', NULL, NULL, 12),
-  ('CDAE-1', 'comissao', 'Chefia, Direção e Assessoramento Especial', 13318.34, NULL, 21), ('CDAE-2', 'comissao', 'Chefia, Direção e Assessoramento Especial', 19251.20, NULL, 22), ('CDAE-3', 'comissao', 'Chefia, Direção e Assessoramento Especial', 20586.35, NULL, 23),
-  ('CDAS-1', 'comissao', 'Chefia, Direção e Assessoramento Superior', 6232.98, NULL, 31), ('CDAS-2', 'comissao', 'Chefia, Direção e Assessoramento Superior', 7167.93, NULL, 32), ('CDAS-3', 'comissao', 'Chefia, Direção e Assessoramento Superior', 9479.58, NULL, 33),
-  ('CDAI-1', 'comissao', 'Chefia, Direção e Assessoramento Intermediário', NULL, NULL, 41), ('CDAI-2', 'comissao', 'Chefia, Direção e Assessoramento Intermediário', NULL, NULL, 42), ('CDAI-3', 'comissao', 'Chefia, Direção e Assessoramento Intermediário', NULL, NULL, 43),
-  ('CDAI-4', 'comissao', 'Chefia, Direção e Assessoramento Intermediário', NULL, NULL, 44), ('CDAI-5', 'comissao', 'Chefia, Direção e Assessoramento Intermediário', NULL, NULL, 45),
-  ('ASE-1', 'efetivo', 'Auxílio de Serviço Especial', 433.15, 'Secretário', 51), ('ASE-2', 'efetivo', 'Auxílio de Serviço Especial', 606.41, 'Secretário', 52), ('ASE-3', 'efetivo', 'Auxílio de Serviço Especial', 848.97, 'Secretário', 53),
-  ('ASE-4', 'efetivo', 'Auxílio de Serviço Especial', 1188.56, 'Secretário', 54), ('ASE-5', 'efetivo', 'Auxílio de Serviço Especial', 1545.13, 'Secretário', 55), ('ASE-6', 'efetivo', 'Auxílio de Serviço Especial', 2008.67, 'Secretário', 56),
-  ('ASE-7', 'efetivo', 'Auxílio de Serviço Especial', NULL, 'Governo do Estado', 57), ('ASE-8', 'efetivo', 'Auxílio de Serviço Especial', 4812.80, 'Governo do Estado', 58), ('ASE-9', 'efetivo', 'Auxílio de Serviço Especial', 5146.59, 'Governo do Estado', 59)
-) z(c, e, g, v, q, n) ON CONFLICT DO NOTHING;
+SELECT 'ASE-' || n, '2027-01-06', 'efetivo', 'Auxílio de Serviço Especial', v, CASE WHEN n > 6 THEN 'Governo do Estado' ELSE 'Secretário' END, 'Projeto de Lei Complementar nº 33/2026', 50 + n
+  FROM unnest(ARRAY[433.15, 606.41, 848.97, 1188.56, 1545.13, 2008.67, 3329.58, 4812.80, 5146.59]) WITH ORDINALITY z(v, n) ON CONFLICT DO NOTHING;
+INSERT INTO servidor_simbolos (codigo, desde, especie, grupo, valor, quem_concede, nota, fonte, ordem)
+SELECT 'FCPE-' || n, '2023-03-01', 'efetivo', 'Função de Confiança do Poder Executivo', v, 'Secretário', 'A reforma troca o anexo que trazia estes valores: confirme se continuam', 'Lei Complementar nº 419/2022, Anexo IV', 60 + n
+  FROM unnest(ARRAY[120, 240, 360, 480, 600, 720, 840, 960, 1080, 1200, 2500]) WITH ORDINALITY z(v, n) ON CONFLICT DO NOTHING;
 
 -- ── Vínculo ─────────────────────────────────────────────────
 -- campos: [{ k, r (rótulo), t: texto | valor | data | escolha | projeto | simbolo (da tabela da lei), obr: não salva sem, cobra: salva e fica na lista do que falta, ops, dica, ph }]
@@ -230,7 +236,7 @@ VALUES ('pessoal', 'Quadro de pessoal', 'Administrativo', 'pessoal', '../pages/q
 INSERT INTO perfil_permissoes_padrao (perfil, modulo_id, nivel)
 SELECT p, m.id, (CASE WHEN p = 'super_admin' THEN 'editar' ELSE 'sem_acesso' END)::nivel_acesso FROM modulos m, unnest(enum_range(NULL::perfil_usuario)) p WHERE m.chave = 'pessoal' ON CONFLICT (perfil, modulo_id) DO NOTHING;
 DO $$ DECLARE v uuid := (SELECT id FROM unidades_organizacionais u WHERE ativo AND (sigla = 'DIGEP' OR to_jsonb(u)->'anteriores' ? 'DIGEP') ORDER BY sigla = 'DIGEP' DESC LIMIT 1); BEGIN
-  IF v IS NULL THEN RAISE EXCEPTION '481: não achei a Divisão de Gestão de Pessoas (DIGEP) no organograma'; END IF;
+  IF v IS NULL THEN RAISE EXCEPTION '482: não achei a Divisão de Gestão de Pessoas (DIGEP) no organograma'; END IF;
   INSERT INTO modulo_unidades (modulo_id, unidade_org_id, nivel_concedido) SELECT m.id, v, 'editar' FROM modulos m WHERE m.chave = 'pessoal' AND NOT EXISTS (SELECT 1 FROM modulo_unidades x WHERE x.modulo_id = m.id);
 END $$;
 
@@ -485,7 +491,7 @@ BEGIN
     'setores', (SELECT coalesce(jsonb_agg(jsonb_build_object('id', id, 'sigla', sigla, 'nome', nome, 'tipo', tipo, 'pai_id', pai_id, 'ativo', ativo, 'anteriores', to_jsonb(u)->'anteriores') ORDER BY sigla), '[]') FROM unidades_organizacionais u),
     'tipos', (SELECT jsonb_agg(to_jsonb(t) ORDER BY ordem) FROM servidor_vinculo_tipos t WHERE ativo),
     'projetos', (SELECT coalesce(jsonb_agg(jsonb_build_array(codigo, nome) ORDER BY ordem, nome), '[]') FROM projetos_institucionais WHERE ativo),
-    'simbolos', (SELECT coalesce(jsonb_agg(jsonb_build_object('codigo', s.codigo, 'especie', s.especie, 'grupo', s.grupo, 'valor', s.valor, 'quem', s.quem_concede, 'desde', s.desde, 'fonte', s.fonte, 'conferido', s.conferido) ORDER BY s.ordem, s.codigo), '[]')
+    'simbolos', (SELECT coalesce(jsonb_agg(jsonb_build_object('codigo', s.codigo, 'especie', s.especie, 'grupo', s.grupo, 'valor', s.valor, 'quem', s.quem_concede, 'uso', s.uso, 'nota', s.nota, 'desde', s.desde, 'fonte', s.fonte, 'conferido', s.conferido) ORDER BY s.ordem, s.codigo), '[]')
       FROM (SELECT DISTINCT codigo FROM servidor_simbolos) k, _pes_simbolo(k.codigo, _pes_hoje()) s),
     'cadastradores', CASE WHEN e.admin THEN (SELECT coalesce(jsonb_agg(jsonb_build_object('id', c.usuario_id, 'nome', u.nome_completo, 'desde', c.desde, 'vale', _pes_e_cadastrador(c.usuario_id)) ORDER BY u.nome_completo), '[]') FROM pessoal_cadastradores c JOIN usuarios u ON u.id = c.usuario_id WHERE c.tirado_em IS NULL) END,
     'do_setor', CASE WHEN e.admin THEN (SELECT coalesce(jsonb_agg(jsonb_build_array(u.id, u.nome_completo) ORDER BY u.nome_completo), '[]') FROM usuarios u WHERE u.ativo AND u.perfil <> 'super_admin' AND EXISTS (SELECT 1 FROM usuario_unidades(u.id) x WHERE x.unidade_org_id = ANY (_pes_dona()))) END,
@@ -749,9 +755,9 @@ BEGIN
     IF v_cod !~ '^[A-Z]{2,8}(-\d{1,2})?$' THEN RAISE EXCEPTION 'pessoal: Confira o símbolo "%". O formato é CDAS-1.', v_cod; END IF;
     s := _pes_simbolo(v_cod, v_desde);
     IF s.codigo IS NULL AND (l->>'especie' IS NULL OR l->>'especie' NOT IN ('comissao', 'efetivo') OR _servidor_txt(l->>'grupo') IS NULL) THEN RAISE EXCEPTION 'pessoal: Diga o nome de % e se é cargo em comissão ou de efetivo.', v_cod; END IF;
-    INSERT INTO servidor_simbolos (codigo, desde, especie, grupo, valor, quem_concede, fonte, conferido, ordem, atualizado_por)
-    VALUES (v_cod, v_desde, coalesce(s.especie, l->>'especie'), left(coalesce(s.grupo, _servidor_txt(l->>'grupo')), 120), v_val, s.quem_concede, v_fonte, v_ok, coalesce(s.ordem, 900), auth.uid())
-    ON CONFLICT (codigo, desde) DO UPDATE SET valor = EXCLUDED.valor, fonte = EXCLUDED.fonte, conferido = EXCLUDED.conferido, atualizado_em = clock_timestamp(), atualizado_por = auth.uid();
+    INSERT INTO servidor_simbolos (codigo, desde, especie, grupo, valor, quem_concede, uso, nota, fonte, conferido, ordem, atualizado_por)
+    VALUES (v_cod, v_desde, coalesce(s.especie, l->>'especie'), left(coalesce(s.grupo, _servidor_txt(l->>'grupo')), 120), v_val, s.quem_concede, s.uso, CASE WHEN NOT v_ok THEN s.nota END, v_fonte, v_ok, coalesce(s.ordem, 900), auth.uid())
+    ON CONFLICT (codigo, desde) DO UPDATE SET valor = EXCLUDED.valor, nota = EXCLUDED.nota, fonte = EXCLUDED.fonte, conferido = EXCLUDED.conferido, atualizado_em = clock_timestamp(), atualizado_por = auth.uid();
     n := n + 1;
   END LOOP;
   IF n = 0 THEN RAISE EXCEPTION 'pessoal: Nenhum valor para gravar.'; END IF;
@@ -920,8 +926,8 @@ DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'cargos_simbolo_no_quadro') THEN ALTER TABLE cargos ADD CONSTRAINT cargos_simbolo_no_quadro CHECK (simbolo IS NULL); END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'cargo_ocupacoes_portaria_no_quadro') THEN ALTER TABLE cargo_ocupacoes ADD CONSTRAINT cargo_ocupacoes_portaria_no_quadro CHECK (portaria IS NULL); END IF;
 END $$;
-COMMENT ON COLUMN cargos.simbolo IS 'Sempre vazio desde a 481: fica no Quadro de pessoal (servidor_funcoes.simbolo), que é fechado.';
-COMMENT ON COLUMN cargo_ocupacoes.portaria IS 'Sempre vazio desde a 481: fica no Quadro de pessoal (servidor_funcoes), que é fechado.';
+COMMENT ON COLUMN cargos.simbolo IS 'Sempre vazio desde a 482: fica no Quadro de pessoal (servidor_funcoes.simbolo), que é fechado.';
+COMMENT ON COLUMN cargo_ocupacoes.portaria IS 'Sempre vazio desde a 482: fica no Quadro de pessoal (servidor_funcoes), que é fechado.';
 
 -- A lista da antiga tela Equipe: quem bate com uma conta só entra no quadro com o vínculo; a tabela fecha.
 DO $$ BEGIN
@@ -937,7 +943,7 @@ DO $$ BEGIN
   DROP POLICY IF EXISTS equipe_select ON equipe_servidores;
   DROP POLICY IF EXISTS equipe_modify ON equipe_servidores;
   REVOKE ALL ON equipe_servidores FROM PUBLIC, anon, authenticated;
-  COMMENT ON TABLE equipe_servidores IS 'Lista da antiga tela Equipe, sem uso. Fechada na 481: o vínculo mora em servidor_vinculos.';
+  COMMENT ON TABLE equipe_servidores IS 'Lista da antiga tela Equipe, sem uso. Fechada na 482: o vínculo mora em servidor_vinculos.';
 END $$;
 
 -- ── Ajustes em quem lia `servidores` ────────────────────────
@@ -950,7 +956,7 @@ DO $$ DECLARE r record; f record; d text; n int; BEGIN
       d := pg_get_functiondef(f.oid);
       CONTINUE WHEN position(r.para IN d) > 0;
       n := (length(d) - length(replace(d, r.de, ''))) / length(r.de);
-      IF n <> 1 THEN RAISE EXCEPTION '481: esperava achar o trecho uma vez em %, achei %', r.funcao, n; END IF;
+      IF n <> 1 THEN RAISE EXCEPTION '482: esperava achar o trecho uma vez em %, achei %', r.funcao, n; END IF;
       EXECUTE replace(d, r.de, r.para);
     END LOOP;
   END LOOP;
@@ -970,12 +976,12 @@ END $$;
 -- ── LGPD ────────────────────────────────────────────────────
 INSERT INTO lgpd_tratamentos (codigo, nome, modulo, tabelas, finalidade, base_legal, base_legal_detalhe, categorias_titulares, categorias_dados, origem, origem_detalhe, dado_sensivel, dado_de_menor, alto_risco,
   compartilhamento, ativo, retencao_criterio, observacoes)
-SELECT 'TRAT-034', 'Quadro de pessoal: vínculo, chefia, gratificação e contrato', 'pessoal', ARRAY['servidores', 'servidor_cpf', 'servidor_vinculos', 'servidor_funcoes', 'terc_contratos', 'terc_postos', 'terc_posto_valores', 'pessoal_cadastradores', 'pessoal_acessos'],
+SELECT 'TRAT-035', 'Quadro de pessoal: vínculo, chefia, gratificação e contrato', 'pessoal', ARRAY['servidores', 'servidor_cpf', 'servidor_vinculos', 'servidor_funcoes', 'terc_contratos', 'terc_postos', 'terc_posto_valores', 'pessoal_cadastradores', 'pessoal_acessos'],
   'Saber quem trabalha na Secretaria, com que vínculo, por qual ato e por qual contrato, para gerir pessoas e fiscalizar os contratos de terceirização.', 'obrigacao_legal', 'Art. 7º, II e III, com o art. 23: gestão de pessoal e fiscalização de contratos pela administração pública.',
   ARRAY['servidores efetivos e comissionados', 'terceirizados', 'cedidos', 'temporários', 'estagiários', 'bolsistas e consultores'], ARRAY['nome', 'CPF', 'função', 'setor', 'foto (opcional)', 'vínculo e datas', 'cargo e matrícula', 'símbolo e gratificação', 'portaria e ato de nomeação', 'empresa, salário e custo do posto (terceirizado)', 'bolsa (estagiário e bolsista)'],
   'coleta_terceiro', 'Cadastro ou planilha enviados pela gestão de pessoas. A própria pessoa vê a ficha dela em Meus dados.', false, false, false,
   'Uso interno: Super Admin, secretário e adjunto, diretores (a própria diretoria; o da administração, todos) e até duas pessoas da gestão de pessoas. Cada ficha aberta fica registrada. Operadores: Supabase e Vercel.', true,
   'Enquanto durar o vínculo. O prazo de guarda depois da saída ainda será definido com a gestão de pessoas e o Jurídico.',
-  'Migration 481. CPF em tabela própria, mostrado só em parte e fora da trilha de auditoria. Salário de efetivo e de comissionado não é registrado. Organograma e PDF não mostram nada disto.'
-WHERE NOT EXISTS (SELECT 1 FROM lgpd_tratamentos WHERE codigo = 'TRAT-034');
-UPDATE lgpd_tratamentos SET observacoes = 'Migrations 468 e 481. O organograma mostra só nome, função, setor e foto. O vínculo e o CPF, desde a 481, estão no TRAT-034, com acesso próprio. Fotos em bucket privado.', atualizado_em = now() WHERE codigo = 'TRAT-033';
+  'Migration 482. CPF em tabela própria, mostrado só em parte e fora da trilha de auditoria. Salário de efetivo e de comissionado não é registrado. Organograma e PDF não mostram nada disto.'
+WHERE NOT EXISTS (SELECT 1 FROM lgpd_tratamentos WHERE codigo = 'TRAT-035');
+UPDATE lgpd_tratamentos SET observacoes = 'Migrations 468 e 482. O organograma mostra só nome, função, setor e foto. O vínculo e o CPF, desde a 482, estão no TRAT-035, com acesso próprio. Fotos em bucket privado.', atualizado_em = now() WHERE codigo = 'TRAT-033';

@@ -3738,7 +3738,7 @@ O organograma da SEMA está cadastrado inteiro. O cadastro é a tela; migration 
   - **O que o setor faz** fica em `unidade_funcoes` (sem policy nem GRANT). Vale para todos quando tem `fonte` (documento) ou aprovação; sem as duas é rascunho, e o texto só sai do banco para quem
     pode aprovar: a chefia do setor ou de cima (`_org_chefia`, qualquer tamanho de setor) e o Super Admin. Mudou o texto, a fonte cai. Texto escrito pelo Claude entra sempre como rascunho.
   - Setor novo nasce sem texto e aparece assim. As cores são do ramo ligado à Secretaria e só reforçam a sigla. De longe o desenho mostra a sigla; de perto, o nome.
-  - **Quem não tem conta** entra pelo Quadro de pessoal (ver a regra própria, migration 481). Não dá acesso a nada. O organograma mostra só nome, função, setor, chefia e foto: **`organograma_dados()` nunca devolve vínculo, portaria,
+  - **Quem não tem conta** entra pelo Quadro de pessoal (ver a regra própria, migration 482). Não dá acesso a nada. O organograma mostra só nome, função, setor, chefia e foto: **`organograma_dados()` nunca devolve vínculo, portaria,
     salário nem CPF**, e o PDF também não. O detalhe é pedido à parte (`pessoal_ficha`), ao abrir a pessoa, e só por quem pode.
     - Chefia com conta (`cargo_ocupacoes`) vence a marcada no Quadro, que só aparece no organograma ("Chefia só no organograma").
     - Foto só com a autorização da pessoa (o banco recusa sem ela), no bucket fechado `servidores`. Saiu da Secretaria: a foto e o arquivo são apagados. Fotos em lote: exige dois nomes iguais e uma pessoa só, e nunca troca
@@ -6628,7 +6628,21 @@ Bens da SEMA ligados aos projetos, vindo do DIMA (mesmo autor). Plano, decisões
 - Avisos no sino: `sistema` / `patrimonio_*` (termo, prazo, devolução e resposta levam a Meus bens; `patrimonio_inventario`, ao inventário; o resto, à ficha). Rotina diária `patrimonio-lembretes`. LGPD: TRAT-031.
 - Guardas: `bash supabase/tests/patrimonio/local/rodar.sh` (423), `tests/patrimonio.test.js` (35), `tests/patrimonio-modulos.test.js` (20), `tests/patrimonio-baixa.test.js` (29) e `tests/patrimonio-inventario.test.js` (38). `rodar.sh --exemplo` refaz os dados de `tests/fixtures/patrimonio.json`.
 
-## Regra do sistema — Quadro de pessoal (migration 481, 02/01/2027)
+## Regra do sistema — Todos os projetos (migration 481, 02/01/2027)
+O painel e a ficha dos projetos da Secretaria. Decisões do dono e etapas (contratos vêm depois) em `docs/projetos/plano.md`. Não confundir com os projetos do Mapa das UCs (`projetos_analise`, `projeto_*`, `pj`): aqui é tudo `prj`.
+- **REPOSITÓRIO PÚBLICO: valor, documento e nome reais só no banco.** Os testes usam dado inventado.
+- **A lista é uma só: `projetos_institucionais`** (a do Patrimônio). Encerrar num lado vale no outro, e o campo "Projeto" das reuniões é refeito por gatilho, também quando o nome muda. Projeto novo nunca pede programação.
+- Nenhuma tabela `prj_*` tem policy nem GRANT: tudo por função, erro `projetos: texto`. **Quem vê o quê = `_prj_papel`** (gere | cuida | ler | resumo), a única conta disso. `resumo` é toda a equipe de mesa: nome, vigência,
+  setor, responsável e andamento. Valor, entrega, prazo, documento e histórico não saem do banco para ela.
+- **Cada projeto se mede do seu jeito** (`medida`): entregas ou metas do ano, as duas em `prj_itens` (meta tem `ano`). Trava na primeira cadastrada. Meta `concluida` = cumprida por nós; `certificada` = o financiador confirmou.
+- **Fundo Amazônia e ASL só são lidos** (`_prj_andamento`, `_prj_prazos_abertos`), e só para quem abre a tela deles. Nunca copiar número nem avisar prazo deles por aqui.
+- **Barra = o que já foi concluído.** O que não diz isso (ASL) fica sem barra.
+- Avisos por `prj_rotina` (diária): prazo e entrega a 60, 30, 7 e 1 dia, vencido por quatro semanas; fim do projeto a 120, 60 e 30. Subtipos `prj_*`, com `projeto_codigo`.
+- Quem cuida ou acompanha um projeto vê os bens dele no Patrimônio (`_pat_escopo`).
+- Tela: `js/projetos.js` (contas e frases puras) e `js/projetos-tela.js`. Bucket privado `projetos`, `<código>/<uuid>.ext`. LGPD: TRAT-034.
+- Guardas: `bash supabase/tests/projetos/local/rodar.sh` (114), `tests/projetos.test.js` (28). `rodar.sh --exemplo` refaz `tests/fixtures/projetos.json`.
+
+## Regra do sistema — Quadro de pessoal (migration 482, 02/01/2027)
 `pages/quadro-pessoal.html` (Administrativo › Gestão de Pessoas): todos que trabalham na Secretaria, com ou sem conta, e o vínculo de cada um. Plano e as 8 decisões do dono em `docs/pessoal/plano.md`.
 - **REPOSITÓRIO PÚBLICO: nome, CPF, salário, empresa, contrato e portaria reais só no banco.** Os testes usam dados inventados.
 - Nenhuma tabela (`servidores`, `servidor_*`, `terc_*`, `pessoal_*`) tem policy ou GRANT: tudo por função, erro `pessoal: texto`.
@@ -6643,7 +6657,7 @@ Bens da SEMA ligados aos projetos, vindo do DIMA (mesmo autor). Plano, decisões
   sempre vazios (CHECK): são tabelas lidas por qualquer conta.
 - **Salário e custo são do posto do contrato, com data**: reajuste é linha nova; correção usa a mesma data, pede motivo e guarda o valor errado. Salário de efetivo e de comissionado não se registra (decisão do dono).
 - **Símbolos de cargo em comissão e faixas do auxílio dos efetivos = `servidor_simbolos`**, com valor e data; nenhum valor no código. Lei nova ou reajuste é linha com data nova, pela tela ("Cargos da lei"). Os valores da reforma que vale
-  a partir de 06/01/2027 vieram de notícias e nascem `conferido = false`: a ficha diz "a conferir" até alguém conferir com a lei. Fontes em `docs/pessoal/plano.md`.
+  a partir de 06/01/2027 vieram do projeto aprovado (PLC nº 33/2026) e nascem `conferido = false`: a ficha diz "a conferir" até alguém conferir com a lei publicada. Fontes e o que falta confirmar em `docs/pessoal/plano.md`.
 - **Efetivo ou cedido em cargo em comissão continua com o vínculo dele**: o cargo é `servidor_funcoes` com `especie = 'comissao'`, e a ficha nunca mostra o salário do cargo. Faixa do auxílio: uma por vez, nome e valor da tabela.
 - **Planilha lê duas tabelas, juntas ou separadas: contratos e pessoas.** Os contratos entram antes (`pessoal_importar_contratos`, todos ou nenhum), para cada pessoa achar o posto. "015/2024" e "15/2024" são o mesmo contrato (`_terc_numero`
   no banco, `srvNumero` na tela). Na dúvida sobre setor ou posto, pergunta; nunca adivinha. CPF em mais de um nome não entra em ninguém. **Coluna "Indicação" não é lida nem guardada.**
@@ -6651,8 +6665,8 @@ Bens da SEMA ligados aos projetos, vindo do DIMA (mesmo autor). Plano, decisões
 - Abrir ficha e baixar portaria ficam em `pessoal_acessos` (só o Super Admin vê). A portaria vai no bucket fechado `pessoal`, e o caminho só sai por `pessoal_arquivo`.
 - "Saiu da Secretaria" encerra o vínculo e **não** desativa a conta: avisa o Super Admin. A própria pessoa vê a ficha em Meus dados (`pessoal_minha`), sem o custo do posto.
 - O que falta em cada ficha = `_pes_falta`, única conta disso; a tela só escolhe o grupo (`PES_SIT`).
-- Telas: `js/pessoal.js` (regras e a parte fechada da ficha, também no organograma e em Meus dados), `-tela.js`, `-cargos.js` (`pcg`), `-contratos.js` (`pec`) e `-planilha.js` (`srv`). Sino: `sistema` / `pessoal_*`. LGPD: TRAT-034.
-- Guardas: `bash supabase/tests/pessoal/local/rodar.sh` (175) e `tests/pessoal.test.js` (49). `rodar.sh --exemplo` refaz `tests/fixtures/pessoal.json`.
+- Telas: `js/pessoal.js` (regras e a parte fechada da ficha, também no organograma e em Meus dados), `-tela.js`, `-cargos.js` (`pcg`), `-contratos.js` (`pec`) e `-planilha.js` (`srv`). Sino: `sistema` / `pessoal_*`. LGPD: TRAT-035.
+- Guardas: `bash supabase/tests/pessoal/local/rodar.sh` (176) e `tests/pessoal.test.js` (49). `rodar.sh --exemplo` refaz `tests/fixtures/pessoal.json`.
 
 ## Regra do sistema — Primeiros cadastros (migrations 476, 479 e 480, 31/12/2026)
 O roteiro que pergunta, um por vez, o que falta para usar cada módulo, e some quando está feito. Plano, decisões do dono e os passos em `docs/roteiro/plano.md`.

@@ -14,7 +14,7 @@ CREATE TABLE equipe_servidores (id uuid DEFAULT gen_random_uuid(), nome text, ca
 ALTER TABLE equipe_servidores ENABLE ROW LEVEL SECURITY;
 CREATE POLICY equipe_select ON equipe_servidores FOR SELECT USING (auth.uid() IS NOT NULL);
 INSERT INTO equipe_servidores (nome, cargo, tipo_vinculo) VALUES ('TIAGO  MELO', 'Gestor da unidade', 'comissionado'), ('Bia Castro', 'Bióloga', 'efetivo'), ('Ninguém Conhecido', 'Técnico', 'efetivo');
--- o passo dos Primeiros cadastros, só com o trecho que a 481 muda
+-- o passo dos Primeiros cadastros, só com o trecho que a 482 muda
 CREATE FUNCTION _rot_conta(p_passo text) RETURNS int LANGUAGE plpgsql STABLE AS $$ DECLARE falta int; BEGIN
   CASE p_passo WHEN 'servidores' THEN falta := (NOT EXISTS (SELECT 1 FROM servidores WHERE ativo))::int; ELSE falta := 0; END CASE; RETURN falta; END $$;
 -- a gestão de pessoas, abaixo da DAF, e quem trabalha nela: 13 e 14 (e a 15, conta desativada)

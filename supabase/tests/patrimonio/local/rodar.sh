@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Testa o Patrimônio (migrations 463, 467, 470, 473 e o que a 474 dos Chamados muda nele) num Postgres 16 local e descartável. Nada toca a produção.
+# Testa o Patrimônio (migrations 463, 467, 470, 473 e o que a 474 dos Chamados e a 481 dos Projetos mudam nele) num Postgres 16 local e descartável. Nada toca a produção.
 # rodar.sh --exemplo > tests/fixtures/patrimonio.json refaz os dados inventados dos testes de tela.
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"; RAIZ="$(cd "$DIR/../../../.." && pwd)"; T="$RAIZ/supabase/tests"; M="$RAIZ/supabase/migrations"; BIN="${PG_BIN:-/usr/lib/postgresql/16/bin}"
@@ -21,5 +21,6 @@ for m in 463_patrimonio 463_patrimonio; do "${PSQL[@]}" -f "$M/$m.sql"; done
 for m in 470_patrimonio_ocorrencia_baixa 470_patrimonio_ocorrencia_baixa 472_chamados_painel 473_patrimonio_inventario 473_patrimonio_inventario 474_chamados_vida_equipamento 474_chamados_vida_equipamento; do "${PSQL[@]}" -f "$M/$m.sql"; done
 "${PSQL[@]}" -f "$DIR/06_apoio.sql"
 if [ "${1:-}" = "--exemplo" ]; then "${PSQL[@]}" -f "$DIR/90_exemplo.sql"; exit; fi
+"${PSQL[@]}" -f "$M/481_projetos.sql"   # a lista de projetos é a mesma: mais três, e quem cuida de um projeto vê os bens dele
 export PGOPTIONS="-c client_min_messages=notice"
 "${PSQL[@]}" -f "$DIR/10_cadastro.sql" -f "$DIR/20_guarda.sql" -f "$DIR/30_modulos.sql" -f "$DIR/40_ocorrencia.sql" -f "$DIR/50_inventario.sql" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  //' | grep -E '^ok|FALHOU|ERROR|TUDO CERTO'

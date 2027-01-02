@@ -1871,9 +1871,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Natureza Especial",
+     "nota": "90% da remuneração da governadora",
      "quem": null,
+     "uso": "Secretário",
      "valor": null
     },
     {
@@ -1881,9 +1883,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Natureza Especial",
+     "nota": "80% da remuneração da governadora",
      "quem": null,
+     "uso": "Secretário adjunto",
      "valor": null
     },
     {
@@ -1891,9 +1895,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Especial",
+     "nota": null,
      "quem": null,
+     "uso": "Coordenadoria",
      "valor": 13318.34
     },
     {
@@ -1901,9 +1907,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Especial",
+     "nota": null,
      "quem": null,
+     "uso": "Assessoria especial",
      "valor": 19251.2
     },
     {
@@ -1911,9 +1919,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Especial",
+     "nota": null,
      "quem": null,
+     "uso": "Diretoria",
      "valor": 20586.35
     },
     {
@@ -1921,9 +1931,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Superior",
+     "nota": null,
      "quem": null,
+     "uso": null,
      "valor": 6232.98
     },
     {
@@ -1931,9 +1943,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Superior",
+     "nota": null,
      "quem": null,
+     "uso": null,
      "valor": 7167.93
     },
     {
@@ -1941,9 +1955,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Superior",
+     "nota": null,
      "quem": null,
+     "uso": null,
      "valor": 9479.58
     },
     {
@@ -1951,59 +1967,71 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "nota": null,
      "quem": null,
-     "valor": null
+     "uso": null,
+     "valor": 1902.62
     },
     {
      "codigo": "CDAI-2",
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "nota": null,
      "quem": null,
-     "valor": null
+     "uso": null,
+     "valor": 2663.66
     },
     {
      "codigo": "CDAI-3",
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "nota": null,
      "quem": null,
-     "valor": null
+     "uso": null,
+     "valor": 3462.76
     },
     {
      "codigo": "CDAI-4",
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "nota": null,
      "quem": null,
-     "valor": null
+     "uso": null,
+     "valor": 4328.46
     },
     {
      "codigo": "CDAI-5",
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "nota": null,
      "quem": null,
-     "valor": null
+     "uso": null,
+     "valor": 5194.15
     },
     {
      "codigo": "ASE-1",
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "efetivo",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Auxílio de Serviço Especial",
+     "nota": null,
      "quem": "Secretário",
+     "uso": null,
      "valor": 433.15
     },
     {
@@ -2011,9 +2039,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "efetivo",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Auxílio de Serviço Especial",
+     "nota": null,
      "quem": "Secretário",
+     "uso": null,
      "valor": 606.41
     },
     {
@@ -2021,9 +2051,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "efetivo",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Auxílio de Serviço Especial",
+     "nota": null,
      "quem": "Secretário",
+     "uso": null,
      "valor": 848.97
     },
     {
@@ -2031,9 +2063,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "efetivo",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Auxílio de Serviço Especial",
+     "nota": null,
      "quem": "Secretário",
+     "uso": null,
      "valor": 1188.56
     },
     {
@@ -2041,9 +2075,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "efetivo",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Auxílio de Serviço Especial",
+     "nota": null,
      "quem": "Secretário",
+     "uso": null,
      "valor": 1545.13
     },
     {
@@ -2051,9 +2087,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "efetivo",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Auxílio de Serviço Especial",
+     "nota": null,
      "quem": "Secretário",
+     "uso": null,
      "valor": 2008.67
     },
     {
@@ -2061,19 +2099,23 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "efetivo",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Auxílio de Serviço Especial",
+     "nota": null,
      "quem": "Governo do Estado",
-     "valor": null
+     "uso": null,
+     "valor": 3329.58
     },
     {
      "codigo": "ASE-8",
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "efetivo",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Auxílio de Serviço Especial",
+     "nota": null,
      "quem": "Governo do Estado",
+     "uso": null,
      "valor": 4812.8
     },
     {
@@ -2081,10 +2123,144 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "efetivo",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Auxílio de Serviço Especial",
+     "nota": null,
      "quem": "Governo do Estado",
+     "uso": null,
      "valor": 5146.59
+    },
+    {
+     "codigo": "FCPE-1",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 120.0
+    },
+    {
+     "codigo": "FCPE-2",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 240.0
+    },
+    {
+     "codigo": "FCPE-3",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 360.0
+    },
+    {
+     "codigo": "FCPE-4",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 480.0
+    },
+    {
+     "codigo": "FCPE-5",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 600.0
+    },
+    {
+     "codigo": "FCPE-6",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 720.0
+    },
+    {
+     "codigo": "FCPE-7",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 840.0
+    },
+    {
+     "codigo": "FCPE-8",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 960.0
+    },
+    {
+     "codigo": "FCPE-9",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 1080.0
+    },
+    {
+     "codigo": "FCPE-10",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 1200.0
+    },
+    {
+     "codigo": "FCPE-11",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 2500.0
     }
    ],
    "tipos": [
@@ -4176,9 +4352,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Natureza Especial",
+     "nota": "90% da remuneração da governadora",
      "quem": null,
+     "uso": "Secretário",
      "valor": null
     },
     {
@@ -4186,9 +4364,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Natureza Especial",
+     "nota": "80% da remuneração da governadora",
      "quem": null,
+     "uso": "Secretário adjunto",
      "valor": null
     },
     {
@@ -4196,9 +4376,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Especial",
+     "nota": null,
      "quem": null,
+     "uso": "Coordenadoria",
      "valor": 13318.34
     },
     {
@@ -4206,9 +4388,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Especial",
+     "nota": null,
      "quem": null,
+     "uso": "Assessoria especial",
      "valor": 19251.2
     },
     {
@@ -4216,9 +4400,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Especial",
+     "nota": null,
      "quem": null,
+     "uso": "Diretoria",
      "valor": 20586.35
     },
     {
@@ -4226,9 +4412,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Superior",
+     "nota": null,
      "quem": null,
+     "uso": null,
      "valor": 6232.98
     },
     {
@@ -4236,9 +4424,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Superior",
+     "nota": null,
      "quem": null,
+     "uso": null,
      "valor": 7167.93
     },
     {
@@ -4246,9 +4436,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Superior",
+     "nota": null,
      "quem": null,
+     "uso": null,
      "valor": 9479.58
     },
     {
@@ -4256,59 +4448,71 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "nota": null,
      "quem": null,
-     "valor": null
+     "uso": null,
+     "valor": 1902.62
     },
     {
      "codigo": "CDAI-2",
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "nota": null,
      "quem": null,
-     "valor": null
+     "uso": null,
+     "valor": 2663.66
     },
     {
      "codigo": "CDAI-3",
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "nota": null,
      "quem": null,
-     "valor": null
+     "uso": null,
+     "valor": 3462.76
     },
     {
      "codigo": "CDAI-4",
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "nota": null,
      "quem": null,
-     "valor": null
+     "uso": null,
+     "valor": 4328.46
     },
     {
      "codigo": "CDAI-5",
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "nota": null,
      "quem": null,
-     "valor": null
+     "uso": null,
+     "valor": 5194.15
     },
     {
      "codigo": "ASE-1",
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "efetivo",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Auxílio de Serviço Especial",
+     "nota": null,
      "quem": "Secretário",
+     "uso": null,
      "valor": 433.15
     },
     {
@@ -4316,9 +4520,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "efetivo",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Auxílio de Serviço Especial",
+     "nota": null,
      "quem": "Secretário",
+     "uso": null,
      "valor": 606.41
     },
     {
@@ -4326,9 +4532,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "efetivo",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Auxílio de Serviço Especial",
+     "nota": null,
      "quem": "Secretário",
+     "uso": null,
      "valor": 848.97
     },
     {
@@ -4336,9 +4544,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "efetivo",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Auxílio de Serviço Especial",
+     "nota": null,
      "quem": "Secretário",
+     "uso": null,
      "valor": 1188.56
     },
     {
@@ -4346,9 +4556,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "efetivo",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Auxílio de Serviço Especial",
+     "nota": null,
      "quem": "Secretário",
+     "uso": null,
      "valor": 1545.13
     },
     {
@@ -4356,9 +4568,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "efetivo",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Auxílio de Serviço Especial",
+     "nota": null,
      "quem": "Secretário",
+     "uso": null,
      "valor": 2008.67
     },
     {
@@ -4366,19 +4580,23 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "efetivo",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Auxílio de Serviço Especial",
+     "nota": null,
      "quem": "Governo do Estado",
-     "valor": null
+     "uso": null,
+     "valor": 3329.58
     },
     {
      "codigo": "ASE-8",
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "efetivo",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Auxílio de Serviço Especial",
+     "nota": null,
      "quem": "Governo do Estado",
+     "uso": null,
      "valor": 4812.8
     },
     {
@@ -4386,10 +4604,144 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "efetivo",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Auxílio de Serviço Especial",
+     "nota": null,
      "quem": "Governo do Estado",
+     "uso": null,
      "valor": 5146.59
+    },
+    {
+     "codigo": "FCPE-1",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 120.0
+    },
+    {
+     "codigo": "FCPE-2",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 240.0
+    },
+    {
+     "codigo": "FCPE-3",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 360.0
+    },
+    {
+     "codigo": "FCPE-4",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 480.0
+    },
+    {
+     "codigo": "FCPE-5",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 600.0
+    },
+    {
+     "codigo": "FCPE-6",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 720.0
+    },
+    {
+     "codigo": "FCPE-7",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 840.0
+    },
+    {
+     "codigo": "FCPE-8",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 960.0
+    },
+    {
+     "codigo": "FCPE-9",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 1080.0
+    },
+    {
+     "codigo": "FCPE-10",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 1200.0
+    },
+    {
+     "codigo": "FCPE-11",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 2500.0
     }
    ],
    "tipos": [
@@ -5597,9 +5949,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Natureza Especial",
+     "nota": "90% da remuneração da governadora",
      "quem": null,
+     "uso": "Secretário",
      "valor": null
     },
     {
@@ -5607,9 +5961,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Natureza Especial",
+     "nota": "80% da remuneração da governadora",
      "quem": null,
+     "uso": "Secretário adjunto",
      "valor": null
     },
     {
@@ -5617,9 +5973,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Especial",
+     "nota": null,
      "quem": null,
+     "uso": "Coordenadoria",
      "valor": 13318.34
     },
     {
@@ -5627,9 +5985,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Especial",
+     "nota": null,
      "quem": null,
+     "uso": "Assessoria especial",
      "valor": 19251.2
     },
     {
@@ -5637,9 +5997,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Especial",
+     "nota": null,
      "quem": null,
+     "uso": "Diretoria",
      "valor": 20586.35
     },
     {
@@ -5647,9 +6009,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Superior",
+     "nota": null,
      "quem": null,
+     "uso": null,
      "valor": 6232.98
     },
     {
@@ -5657,9 +6021,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Superior",
+     "nota": null,
      "quem": null,
+     "uso": null,
      "valor": 7167.93
     },
     {
@@ -5667,9 +6033,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Superior",
+     "nota": null,
      "quem": null,
+     "uso": null,
      "valor": 9479.58
     },
     {
@@ -5677,59 +6045,71 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "nota": null,
      "quem": null,
-     "valor": null
+     "uso": null,
+     "valor": 1902.62
     },
     {
      "codigo": "CDAI-2",
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "nota": null,
      "quem": null,
-     "valor": null
+     "uso": null,
+     "valor": 2663.66
     },
     {
      "codigo": "CDAI-3",
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "nota": null,
      "quem": null,
-     "valor": null
+     "uso": null,
+     "valor": 3462.76
     },
     {
      "codigo": "CDAI-4",
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "nota": null,
      "quem": null,
-     "valor": null
+     "uso": null,
+     "valor": 4328.46
     },
     {
      "codigo": "CDAI-5",
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "comissao",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "nota": null,
      "quem": null,
-     "valor": null
+     "uso": null,
+     "valor": 5194.15
     },
     {
      "codigo": "ASE-1",
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "efetivo",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Auxílio de Serviço Especial",
+     "nota": null,
      "quem": "Secretário",
+     "uso": null,
      "valor": 433.15
     },
     {
@@ -5737,9 +6117,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "efetivo",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Auxílio de Serviço Especial",
+     "nota": null,
      "quem": "Secretário",
+     "uso": null,
      "valor": 606.41
     },
     {
@@ -5747,9 +6129,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "efetivo",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Auxílio de Serviço Especial",
+     "nota": null,
      "quem": "Secretário",
+     "uso": null,
      "valor": 848.97
     },
     {
@@ -5757,9 +6141,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "efetivo",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Auxílio de Serviço Especial",
+     "nota": null,
      "quem": "Secretário",
+     "uso": null,
      "valor": 1188.56
     },
     {
@@ -5767,9 +6153,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "efetivo",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Auxílio de Serviço Especial",
+     "nota": null,
      "quem": "Secretário",
+     "uso": null,
      "valor": 1545.13
     },
     {
@@ -5777,9 +6165,11 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "efetivo",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Auxílio de Serviço Especial",
+     "nota": null,
      "quem": "Secretário",
+     "uso": null,
      "valor": 2008.67
     },
     {
@@ -5787,19 +6177,23 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "efetivo",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Auxílio de Serviço Especial",
+     "nota": null,
      "quem": "Governo do Estado",
-     "valor": null
+     "uso": null,
+     "valor": 3329.58
     },
     {
      "codigo": "ASE-8",
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "efetivo",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Auxílio de Serviço Especial",
+     "nota": null,
      "quem": "Governo do Estado",
+     "uso": null,
      "valor": 4812.8
     },
     {
@@ -5807,10 +6201,144 @@
      "conferido": false,
      "desde": "2027-01-06",
      "especie": "efetivo",
-     "fonte": "Notícias sobre a reforma, 12/2026",
+     "fonte": "Projeto de Lei Complementar nº 33/2026",
      "grupo": "Auxílio de Serviço Especial",
+     "nota": null,
      "quem": "Governo do Estado",
+     "uso": null,
      "valor": 5146.59
+    },
+    {
+     "codigo": "FCPE-1",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 120.0
+    },
+    {
+     "codigo": "FCPE-2",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 240.0
+    },
+    {
+     "codigo": "FCPE-3",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 360.0
+    },
+    {
+     "codigo": "FCPE-4",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 480.0
+    },
+    {
+     "codigo": "FCPE-5",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 600.0
+    },
+    {
+     "codigo": "FCPE-6",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 720.0
+    },
+    {
+     "codigo": "FCPE-7",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 840.0
+    },
+    {
+     "codigo": "FCPE-8",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 960.0
+    },
+    {
+     "codigo": "FCPE-9",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 1080.0
+    },
+    {
+     "codigo": "FCPE-10",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 1200.0
+    },
+    {
+     "codigo": "FCPE-11",
+     "conferido": false,
+     "desde": "2023-03-01",
+     "especie": "efetivo",
+     "fonte": "Lei Complementar nº 419/2022, Anexo IV",
+     "grupo": "Função de Confiança do Poder Executivo",
+     "nota": "A reforma troca o anexo que trazia estes valores: confirme se continuam",
+     "quem": "Secretário",
+     "uso": null,
+     "valor": 2500.0
     }
    ],
    "tipos": [

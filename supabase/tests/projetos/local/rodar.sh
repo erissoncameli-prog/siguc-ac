@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Testa Todos os projetos (migration 481) num Postgres 16 local e descartável. Nada toca a produção.
+# rodar.sh --exemplo > tests/fixtures/projetos.json refaz os dados inventados dos testes de tela.
+set -euo pipefail
+DIR="$(cd "$(dirname "$0")" && pwd)"; RAIZ="$(cd "$DIR/../../../.." && pwd)"; T="$RAIZ/supabase/tests"; M="$RAIZ/supabase/migrations"; BIN="${PG_BIN:-/usr/lib/postgresql/16/bin}"
+TMP="$(mktemp -d)"; chmod 755 "$TMP"; chown postgres "$TMP"; PORTA="${PORTA:-54381}"
+trap 'su postgres -c "$BIN/pg_ctl -D $TMP/data -m immediate stop" >/dev/null 2>&1 || true; rm -rf "$TMP"' EXIT
+su postgres -c "$BIN/initdb -D $TMP/data -A trust -U postgres -E UTF8 --locale=C.UTF-8" >/dev/null
+su postgres -c "$BIN/pg_ctl -D $TMP/data -o '-p $PORTA -k $TMP -c jit=off -c fsync=off' -l $TMP/log -w start" >/dev/null
+PSQL=(psql -h "$TMP" -p "$PORTA" -U postgres -d postgres -v ON_ERROR_STOP=1 -q -X -t)
+export PGOPTIONS="-c client_min_messages=warning"
+# o que os projetos usam do resto do sistema, na ordem em que nasceu: setores e reuniões, Fundo Amazônia, ASL, Patrimônio e Chamados (o sino)
+"${PSQL[@]}" -f "$T/pulso/local/00_stub.sql" -f "$M/447_pulso_equipe.sql" -f "$T/tarefas/local/00_stub.sql" -f "$T/tarefas/local/05_pessoas.sql"
+for m in 448_tarefas 450_tarefas_atividades 451_reunioes_presenca 452_comunicados; do "${PSQL[@]}" -f "$M/$m.sql"; done
+"${PSQL[@]}" -f "$T/patrimonio/local/00_stub.sql" -f "$M/384_fundo_amazonia.sql" -f "$M/385_fundo_amazonia_relatorio.sql" -f "$M/418_asl.sql" -f "$M/429_asl_temas.sql" -f "$T/patrimonio/local/05_dados.sql" -f "$M/463_patrimonio.sql" -f "$T/patrimonio/local/07_modulos.sql" -f "$M/467_patrimonio_modulos.sql"
+"${PSQL[@]}" -c "INSERT INTO unidades_organizacionais (id, sigla, nome, tipo, pai_id) SELECT md5(s)::uuid, s, n, 'divisao', id FROM unidades_organizacionais, (VALUES ('DITEC', 'Divisão de Tecnologia da Informação'), ('ASPLAC', 'Assessoria de Planejamento e Convênios')) z(s, n) WHERE sigla = 'DAF'" \
+  -f "$M/457_presenca_modelo_sema.sql" -f "$M/458_painel_reunioes.sql" -f "$M/461_estrutura_o_que_e_setor.sql" -f "$M/466_chamados_ti.sql" -f "$DIR/05_dados.sql"
+# duas vezes: rodar de novo não pode quebrar nem duplicar
+for m in 481_projetos 481_projetos; do "${PSQL[@]}" -f "$M/$m.sql"; done
+"${PSQL[@]}" -f "$T/patrimonio/local/06_apoio.sql"
+if [ "${1:-}" = "--exemplo" ]; then "${PSQL[@]}" -f "$DIR/90_exemplo.sql"; exit; fi
+export PGOPTIONS="-c client_min_messages=notice"
+"${PSQL[@]}" -f "$DIR/10_projetos.sql" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  //' | grep -E '^ok|FALHOU|ERROR|TUDO CERTO'

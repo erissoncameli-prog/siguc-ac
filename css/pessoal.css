@@ -54,11 +54,12 @@ body.mesa .imt-janela .srv-tab thead th { font-size: 12.5px; }
 .srv-posto { display: block; }
 .srv-posto + .srv-posto { margin-top: 6px; }
 /* a tabela de cargos e faixas da lei */
-.pcg-tab th[scope="row"] { padding: 9px 14px; font-size: 13.5px; font-weight: 600; text-align: left; white-space: nowrap; color: var(--txt); background: none; }
+.pcg-tab th[scope="row"] { padding: 9px 14px; font-size: 13.5px; font-weight: 600; text-align: left; color: var(--txt); background: none; }
+.srv-tab.pcg-tab th[scope="row"] small { font-size: 12.5px; font-weight: 500; color: var(--txt-2); }
 body.mesa .pcg-tab .pcg-g { padding: 9px 14px; font-size: 13.5px; font-weight: 700; text-align: left; text-transform: none; letter-spacing: 0; color: var(--txt); background: var(--sup-2); }
 body.mesa .pcg-tab .pcg-g small { font-size: 12.5px; font-weight: 500; color: var(--txt-2); }
 .pcg-tab input { max-width: 150px; text-align: right; font-variant-numeric: tabular-nums; }
-.pcg-tab td small { display: block; }
+.pcg-tab td small, .pcg-tab th small { display: block; white-space: normal; }
 .pcg-mais { margin: 12px 0; font-size: 14px; }
 .pcg-mais summary { min-height: 32px; padding: 6px 0; cursor: pointer; font-weight: 600; color: var(--pri-600); }
 .srv-fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 10px; max-height: 46vh; overflow: auto; }

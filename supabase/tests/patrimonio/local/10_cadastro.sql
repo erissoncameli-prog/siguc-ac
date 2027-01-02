@@ -9,7 +9,7 @@ DO $$ DECLARE r record; BEGIN
   PERFORM ok(NOT EXISTS (SELECT 1 FROM pg_proc WHERE (proname LIKE '\_pat\_%' OR proname = 'pat_lembretes') AND has_function_privilege('authenticated', oid, 'EXECUTE')), 'peças internas e a rotina fechadas a quem entrou');
   PERFORM ok(NOT EXISTS (SELECT 1 FROM pg_proc WHERE proname ~ '^_?pat_' AND NOT coalesce(array_to_string(proconfig, ',') LIKE '%search_path%', false)), 'search_path fixo em todas');
   PERFORM ok((SELECT count(*) FROM fa_itens WHERE gera_bem) = 5 AND NOT (SELECT gera_bem FROM fa_itens WHERE codigo = '1.4'), 'itens que geram bem marcados pela rubrica');
-  PERFORM ok((SELECT count(*) FROM projetos_institucionais) = 2 AND (SELECT count(*) FROM pat_categorias) = 7 AND (SELECT count(*) FROM lgpd_tratamentos WHERE codigo = 'TRAT-031') = 1, 'rodar duas vezes não duplica');
+  PERFORM ok((SELECT count(*) FROM projetos_institucionais WHERE itens IS NOT NULL) = 2 AND (SELECT count(*) FROM pat_categorias) = 7 AND (SELECT count(*) FROM lgpd_tratamentos WHERE codigo = 'TRAT-031') = 1, 'rodar duas vezes não duplica');
 END $$;
 -- ── o que os projetos compraram, antes de qualquer ficha ──
 SELECT eu(15);
@@ -31,7 +31,7 @@ SELECT eu(15);
 INSERT INTO t SELECT 'sala', pat_local_salvar(NULL, '  Sala 3,   sede ', NULL); INSERT INTO t SELECT 'dep', pat_local_salvar(NULL, 'Depósito', (SELECT id FROM unidades_conservacao LIMIT 1));
 SELECT ok((SELECT nome FROM pat_locais WHERE id = c('sala')) = 'Sala 3, sede', 'espaço a mais some do nome');
 SELECT recusa('SELECT pat_local_salvar(NULL, ''sala 3, SEDE'', NULL)', 'Já existe', 'lugar repetido');
-SELECT ok(pat_projeto_salvar(NULL, '{"nome": "Projeto Sem Tela", "titularidade": "sema"}') = 'projeto-3', 'projeto novo');
+SELECT ok(pat_projeto_salvar(NULL, '{"nome": "Projeto Sem Tela", "titularidade": "sema"}') = 'projeto-6', 'projeto novo');
 SELECT recusa('SELECT pat_projeto_salvar(NULL, ''{"nome": "asl fase 2", "titularidade": "sema"}'')', 'Já existe', 'projeto repetido');
 SELECT recusa('SELECT pat_projeto_salvar(''asl-fase-2'', ''{"nome": "ASL Fase 2"}'')', 'de quem', 'titularidade obrigatória');
 -- ── entrada pela nota: uma nota, dois itens do plano ──
@@ -67,7 +67,7 @@ SELECT ok((plano('11.13')->>'com_ficha')::int = 3 AND (plano('11.14')->>'com_fic
 SELECT ok(pat_nota_usada(repeat('1', 44)) = 'SEMA-000001 a SEMA-000005', 'nota já usada é reconhecida');
 SELECT recusa($q$ SELECT pat_entrada(jsonb_build_object('id', c('e2'), 'origem', 'projeto', 'adquirido_em', '2026-05-10', 'local_id', c('sala'), 'nota', jsonb_build_object('chave', repeat('1', 44)), 'linhas', jsonb_build_array(linha(c('e2'), 'Outro', 'maquinas', 1, 1, 'fundo-amazonia', '11.13')))) $q$, 'já foi cadastrada: SEMA-000001', 'mesma nota não entra duas vezes');
 -- ── ASL, projeto sem plano, doação e nota que falta ──
-SELECT ok(pat_entrada(jsonb_build_object('id', c('e2'), 'origem', 'projeto', 'adquirido_em', '2026-06-01', 'local_id', c('dep'), 'linhas', jsonb_build_array(linha(c('e2'), 'Soprador', 'maquinas', 2, 5000.5, 'asl-fase-2', '0007'), linha(c('e2'), 'Mesa', 'mobiliario', 1, 300, 'projeto-3', NULL))))->>'faixa' = 'SEMA-000006 a SEMA-000008', 'ASL e projeto sem plano na mesma entrada');
+SELECT ok(pat_entrada(jsonb_build_object('id', c('e2'), 'origem', 'projeto', 'adquirido_em', '2026-06-01', 'local_id', c('dep'), 'linhas', jsonb_build_array(linha(c('e2'), 'Soprador', 'maquinas', 2, 5000.5, 'asl-fase-2', '0007'), linha(c('e2'), 'Mesa', 'mobiliario', 1, 300, 'projeto-6', NULL))))->>'faixa' = 'SEMA-000006 a SEMA-000008', 'ASL e projeto sem plano na mesma entrada');
 SELECT ok(pat_entrada(jsonb_build_object('id', c('e3'), 'origem', 'doacao', 'origem_detalhe', 'Órgão X, termo 5', 'adquirido_em', '2026-06-01', 'local_id', c('dep'), 'linhas', jsonb_build_array(linha(c('e3'), 'Barco', 'veiculos', 1, 0, NULL, NULL))))->>'faixa' = 'SEMA-000009', 'doação, sem projeto e com valor zero');
 SELECT ok((f(6)->>'nota_pendente')::boolean AND NOT (f(9)->>'nota_pendente')::boolean AND f(9)->'compra' = 'null', 'nota pendente só em compra');
 SELECT recusa($q$ SELECT pat_entrada_nota(bem(6), jsonb_build_object('numero', '9', 'chave', repeat('1', 44), 'caminho', arq(c('e2'), 8, 'pdf'))) $q$, 'outra entrada', 'nota de outra entrada não serve');

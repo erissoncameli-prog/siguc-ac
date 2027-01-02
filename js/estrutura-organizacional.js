@@ -167,7 +167,7 @@ async function estIniciar() {
     passo: c => estCred(c) === 'vence' ? { texto: 'Se a pessoa ainda precisa desta tela, renove. Senão, deixe vencer: o acesso some sozinho.', acao: 'renovar', rotulo: 'Renovar' } : null, corpo: estCredCorpo, acao: estCredAcao })
   EST.abas = cadAbas(T)
   const { ver, item } = imtLerEndereco()
-  if (ver === 'servidores') { location.replace('quadro-pessoal.html' + (item ? '?item=' + encodeURIComponent(item) : '')); return }   // a aba virou tela própria (migration 481)
+  if (ver === 'servidores') { location.replace('quadro-pessoal.html' + (item ? '?item=' + encodeURIComponent(item) : '')); return }   // a aba virou tela própria (migration 482)
   await EST.abas.ir(ver)
   await estCarregar(item)
 }

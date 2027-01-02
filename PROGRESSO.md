@@ -7,12 +7,17 @@
 
 - **Quadro de pessoal, etapas 1 e 2 (02/01): construídas, só no ramo `claude/gallant-fermi-2t8r5m`. Nada aplicado em produção, nada na `main`.** Uma lista só para quem tem e quem não tem conta, com vínculo, portaria, gratificação,
   contratos de terceirização e planilha; o que é fechado só aparece para Super Admin, secretário e diretores. Regra no `CLAUDE.md`; as 8 decisões do dono em `docs/pessoal/plano.md`. A aba "Servidores sem conta" virou esta tela.
-  **Próximo passo, com o "sim" do dono**: passar a migration 481 em produção numa transação desfeita, aplicar, e só então juntar à `main`. Nenhum app de campo muda de versão.
+  **Próximo passo, com o "sim" do dono**: passar a migration 482 em produção numa transação desfeita, aplicar, e só então juntar à `main`. Nenhum app de campo muda de versão.
   **Só o dono pode**: dizer quem da DIGEP vai cadastrar (hoje nenhuma conta tem lotação lá). **Cargos ficam como estão**: toda a gestão será nomeada de novo (dono, 02/01), então não registrar nem cobrar adjunto e diretores agora.
   Depois, a etapa 3 (avisos do que vence e relatórios).
-  Acrescentado em 02/01, também só no ramo: tabela de cargos e faixas da reforma de 2027 (valores de notícias, a conferir com a lei), cargo em comissão de quem é efetivo, auxílio ASE, fonte e valores do contrato, e leitura da planilha de
+  Acrescentado em 02/01, também só no ramo: tabela de cargos e faixas da reforma de 2027 (valores do PLC nº 33/2026, a conferir quando a lei sair no Diário Oficial), cargo em comissão de quem é efetivo, auxílio ASE, fonte e valores do contrato, e leitura da planilha de
   terceirizados do dono, com contratos e pessoas na mesma aba. A planilha não foi gravada: entra pela tela, depois de publicar. Pesquisa e fontes em `docs/pessoal/plano.md`.
 - **Consultas ao banco aprovadas sozinhas (02/01, pedido do dono)**: só leitura, e o próprio banco recusa gravar. Regra no `CLAUDE.md`. Vale nas sessões que tiverem o `.claude/settings.json` da `main`.
+- **Todos os projetos, etapa 1 (02/01, na `main` com o "sim" do dono)**: painel com os cinco projetos, ficha por entregas ou por metas do ano, prazos, equipe, documentos e avisos no
+  sino. Regra no `CLAUDE.md`; decisões e etapas em `docs/projetos/plano.md`. **Migration 481 JÁ aplicada** e conferida: as 33 funções iguais às do arquivo, nenhuma aberta a visitante, e o caminho com as contas reais numa transação desfeita
+  (22 contas abrem, 2 mudam). REM, Progestão e Fundo Clima entraram só com o nome. Nenhum app de campo muda de versão. Próxima: etapa 2, contratos.
+  **Só o dono pode**: dizer quem responde por cada projeto, se o REM ainda vale, em que pé está o Fundo Clima e as metas do Progestão.
+  Também pedido em 01/01: roteiro do vídeo demonstrativo do Sigabio, entregue num documento à parte; a gravação não começou e espera as decisões que estão no fim dele.
 - **Primeiros cadastros, etapa 3 e última (31/12, na `main` com o "sim" do dono)**: foto e telefone de cada pessoa, contrato dos monitores, prazos da norma de pesquisa, quem recebe o
   relatório dos rios e o aviso no sino do que vence todo ano (rotina diária `renovacoes-diario`, 05h47 no Acre). **Migration 480 JÁ aplicada** e conferida: as 13 funções iguais às do arquivo, nenhuma
   aberta a visitante, e o caminho com as 22 contas de mesa numa transação desfeita. A lista de e-mails dos rios saiu de Configurações, que era lida sem login (estava vazia). Quadro em `docs/roteiro/plano.md`. Nenhum app de campo muda de versão.

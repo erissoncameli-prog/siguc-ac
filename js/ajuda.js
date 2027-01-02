@@ -28,7 +28,7 @@
     'relatorios-biomonitor': 'biomonitor', 'analise-cientifica-biomonitor': 'biomonitor', 'admin-biomonitor': 'biomonitor',
     'agua-campanha': 'agua', 'agua-mapa': 'agua', 'agua-pontos': 'agua', 'agua-laudos': 'agua', 'agua-conferencia': 'agua', 'agua-relatorios': 'agua',
     'rh-bacias': 'agua', 'rh-estacoes': 'agua', 'rh-boletim': 'agua', 'ar-qualidade': 'agua',
-    'socio-questionarios': 'projetos', 'fundo-amazonia': 'projetos', 'asl': 'projetos',
+    'socio-questionarios': 'projetos', 'projetos': 'projetos', 'fundo-amazonia': 'projetos', 'asl': 'projetos',
     'quadro-pessoal': 'pessoal',
     'patrimonio': 'patrimonio', 'meus-bens': 'patrimonio', 'patrimonio-inventario': 'patrimonio',
     'usuarios': 'sistema', 'historico-acessos': 'sistema', 'estrutura-organizacional': 'sistema', 'configuracoes': 'sistema', 'saude-sistema': 'sistema', 'meus-dados': 'sistema',

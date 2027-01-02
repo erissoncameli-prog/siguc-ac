@@ -1,4 +1,4 @@
-// Quadro de pessoal: regras e pedaços da ficha que a tela, o organograma e Meus dados usam. Prefixo pes. Banco: migration 481.
+// Quadro de pessoal: regras e pedaços da ficha que a tela, o organograma e Meus dados usam. Prefixo pes. Banco: migration 482.
 // Quem vê o quê é decidido no banco. Aqui nunca chega o CPF inteiro nem ficha fora do acesso da pessoa.
 
 // ── Regras puras ────────────────────────────────────────────────────
@@ -55,7 +55,7 @@ function pesVinculoLinhas(v) {
     ...v.campos.map(c => [c.r, pesCampoTexto(c, v)]),
     [v.rotulo_desde, esc(pesDia(v.desde))], [v.rotulo_prazo || 'Prazo', esc(pesDia(v.previsto_ate))], ['Observação', esc(v.observacao || '')]]
 }
-const PES_RECEBE = [['cargo', 'Pela remuneração do cargo em comissão'], ['efetivo', 'Pela remuneração do cargo efetivo, com a parte que a lei prevê']]
+const PES_RECEBE = [['cargo', 'Pela remuneração do cargo em comissão'], ['efetivo', 'Pelos vencimentos do cargo de origem']]
 // O valor da faixa vem da tabela da lei; o salário de cargo em comissão não é mostrado (decisão do dono)
 const pesValorAto = f => f.valor != null ? esc(pesReais(f.valor)) : f.tabela ? (f.tabela.valor != null ? `${esc(pesReais(f.tabela.valor))} <small>pela tabela da lei${f.tabela.conferido ? '' : ', a conferir'}</small>` : 'A tabela da lei ainda está sem este valor') : ''
 const pesAtoLinhas = f => [['Símbolo', esc(f.simbolo || '')], ['Como recebe', esc((PES_RECEBE.find(o => o[0] === f.recebe) || [0, ''])[1])], ['Valor por mês', pesValorAto(f)], [f.especie === 'comissao' ? 'Ato de nomeação' : 'Portaria', esc([f.portaria, f.portaria_data && 'de ' + pesDia(f.portaria_data)].filter(Boolean).join(', '))], ['Diário Oficial', esc(f.doe || '')], ['Observação', esc(f.observacao || '')]]
