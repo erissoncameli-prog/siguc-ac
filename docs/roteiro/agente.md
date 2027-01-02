@@ -7,7 +7,7 @@ Pedido do dono em 02/01/2027: um agente que acompanhe toda função nova e faça
 | Etapa | O que entrega | Situação |
 |---|---|---|
 | 1 | O agente, a lista de decisões, a trava e a pausa das chefias | no ar desde 02/01/2027 |
-| 2 | Primeiro trabalho do agente: as perguntas de Contratos e Projetos e o acerto de quatro antigas | pronta; espera o "sim" para ir ao ar |
+| 2 | Primeiro trabalho do agente: as perguntas de Contratos e Projetos e o acerto de quatro antigas | no ar desde 02/01/2027 |
 | 3 | A ronda de segunda-feira | |
 
 ## Decisões do dono

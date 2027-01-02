@@ -5,8 +5,9 @@
 
 ## Estado atual — 02/01/2027
 
-- **Agente dos Primeiros cadastros, etapa 2 (02/01, só no ramo `claude/adoring-hamilton-jiho70`; espera o "sim" do dono)**: três perguntas novas (quem cuida dos contratos, quais contratos estão valendo, quem responde por cada projeto) e quatro
-  antigas acertadas. **Migration 486 NÃO aplicada** (ensaiada em produção numa transação desfeita, com as 22 contas). Ordem: site, depois a migration. Nenhum app de campo muda de versão. Próxima: etapa 3, a ronda de segunda-feira.
+- **Agente dos Primeiros cadastros, etapa 2 (no ar em 02/01, com o "sim" do dono)**: três perguntas novas (quem cuida dos contratos, quais contratos estão valendo, quem responde por cada projeto) e quatro antigas acertadas.
+  Passos em `docs/roteiro/plano.md`. **Migration 486 JÁ aplicada** e conferida. Nenhum app de campo mudou de versão. **Só o dono pode**: escolher quem cuida dos contratos e quem responde por REM, Progestão e Fundo Clima (o REM vai ter nova
+  fase). Próxima: etapa 3, a ronda de segunda-feira, só quando ele pedir.
 - **Contratos, etapa 3 (no ar em 02/01, com o "sim" do dono)**: conferência do mês, problemas, empenho e pagamento (SICAF), termo aditivo com o limite da lei, prorrogação e encerramento com avaliação.
   Regra no `CLAUDE.md`, decisões em `docs/projetos/plano.md`. **Migration 485 JÁ aplicada** e conferida: arquivo igual pela impressão digital, 18 tabelas fechadas, nada aberto a visitante, e o caminho inteiro com contas reais numa transação
   desfeita (22 contas abrem; quem só vê o resumo não recebe mês, problema, pagamento nem termo). Nenhum app de campo mudou de versão.
