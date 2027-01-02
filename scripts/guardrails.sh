@@ -110,6 +110,14 @@ else
   verde "✓ Nenhum PDF, Word ou Excel real no repositório."
 fi
 
+# 10. CRÍTICO: módulo ou tabela nova sem decisão no roteiro de Primeiros cadastros (docs/roteiro/decisoes.json)
+if node scripts/roteiro-decisoes.js; then
+  verde "✓ Todo módulo e toda tabela nova tem decisão em Primeiros cadastros."
+else
+  vermelho "✗ CRÍTICO: falta decidir o que muda em Primeiros cadastros (agente primeiros-cadastros)."
+  FALHAS=$((FALHAS+1))
+fi
+
 echo "──────────────────────────────────────────────────────"
 echo "Falhas críticas: $FALHAS | Avisos: $AVISOS"
 
