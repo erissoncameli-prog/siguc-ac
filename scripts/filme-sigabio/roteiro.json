@@ -1,0 +1,21 @@
+{
+  "fim_marca": 7.0,
+  "cenas": [
+    {"n": "pergunta", "titulo": "A pergunta", "antes": 2.2, "depois": 1.2, "fala": "Uma área de floresta acaba de cair. | É dentro de uma unidade de conservação? | Já tem embargo? | Alguém autorizou?"},
+    {"n": "problema", "titulo": "O problema", "antes": 0.5, "depois": 1.0, "fala": "As respostas existem. | Só que cada uma está em um lugar: | nos sites dos órgãos, | na planilha, | no papel que voltou do campo."},
+    {"n": "sigabio", "titulo": "O Sigabio", "antes": 0.9, "depois": 1.4, "fala": "O Sigabio junta tudo isso. | É o sistema de gestão ambiental | da Secretaria do Meio Ambiente do Acre."},
+    {"n": "mapa", "titulo": "O mapa", "antes": 0.6, "depois": 1.3, "fala": "Tudo começa no mapa. | Você escolhe o que quer ver. | Toca em um ponto, | e ele conta o que há ali. | Desenha uma área, | e recebe o relatório pronto, | com a fonte de cada dado."},
+    {"n": "vigilancia", "titulo": "A vigilância", "antes": 0.6, "depois": 1.2, "fala": "Todo dia, o sistema busca | os alertas dos satélites e o cadastro rural. | Entrou um cadastro novo em uma unidade estadual? | O gestor é avisado. | E o pedido ao IMAC | é montado e acompanhado ali mesmo."},
+    {"n": "campo", "titulo": "O campo", "antes": 0.7, "depois": 1.4, "fala": "Na floresta, o sinal some, | mas o trabalho não para. | O brigadista, | o monitor, | o técnico da água | e o motorista | registram tudo no celular. | Quando a internet volta, | cada registro chega à Secretaria."},
+    {"n": "vida", "titulo": "A vida e a água", "antes": 0.8, "depois": 1.4, "fala": "Os ninhos nas praias. | Os filhotes que voltam para a água. | A qualidade dos rios. | O que antes ficava em planilha | agora está no mesmo lugar, | e vira histórico."},
+    {"n": "familias", "titulo": "As famílias", "antes": 0.6, "depois": 1.3, "fala": "Cuidar da floresta é também | conhecer quem vive nela. | No Diagnóstico Socioeconômico, | a equipe ouve as comunidades. | As respostas viram números, | sem expor nenhuma família."},
+    {"n": "ciencia", "titulo": "A ciência e o público", "antes": 0.6, "depois": 1.2, "fala": "O pesquisador faz o pedido pela internet | e acompanha cada etapa. | E qualquer pessoa pode consultar | a qualidade da água | e os estudos feitos nas unidades estaduais."},
+    {"n": "quem", "titulo": "Quem é quem", "antes": 0.6, "depois": 1.2, "fala": "E por que cadastrar cada setor da Secretaria? | Porque é essa estrutura que diz | quem aprova, | quem acompanha | e quem recebe cada aviso. | Mudou a chefia? | Muda uma vez, | e o sistema acompanha."},
+    {"n": "equipe", "titulo": "O dia da equipe", "antes": 0.6, "depois": 1.2, "fala": "Assim, cada tarefa tem dono e prazo. | Cada reunião deixa registro: | a pessoa aponta o celular | e assina a presença. | E, no Pulso da Equipe, | cada um diz como está o trabalho, | sem se identificar."},
+    {"n": "casa", "titulo": "A casa em ordem", "antes": 0.5, "depois": 1.0, "fala": "A viagem, | o equipamento, | o chamado de informática: | tudo com responsável e com histórico."},
+    {"n": "projetos", "titulo": "Os projetos", "antes": 0.6, "depois": 1.3, "fala": "Os projetos também estão juntos. | Fundo Amazônia, | ASL, | REM, | Progestão, | Fundo Clima | e os que ainda virão. | Cada um com seus prazos | e com quem responde por ele."},
+    {"n": "contratos", "titulo": "Os contratos", "antes": 0.5, "depois": 1.2, "fala": "O próximo passo são os contratos. | Da água mineral à grande aquisição: | quanto já foi usado, | quanto resta | e quando vence."},
+    {"n": "resposta", "titulo": "A resposta", "antes": 0.9, "depois": 1.2, "fala": "E aquela área? | Está dentro da unidade. | Tem embargo. | E não há autorização na base do IBAMA. | Três respostas, | em uma tela só."},
+    {"n": "fecho", "titulo": "O fecho", "antes": 0.6, "depois": 0.6, "fala": "A informação em um lugar só. | O registro feito uma vez. | E a memória, que fica. | Sigabio: | da floresta ao contrato."}
+  ]
+}

@@ -5,11 +5,12 @@
 
 ## Estado atual — 02/01/2027
 
+- **Vídeo de apresentação do Sigabio (02/01, no ramo)**: 4 minutos, 16 cenas, com a voz do dono (decisão dele). Roteiro no documento (aba "Roteiro de 4 minutos"); código e como refazer em `scripts/filme-sigabio/README.md`.
+  Prévia sem voz entregue na conversa. **Falta o "sim" do dono** ao texto e ao custo da voz (cerca de 2.400 créditos do ElevenLabs); depois gravar, acertar o tempo, versão final e corte vertical. Vídeo, voz e telas não ficam no repositório.
 - **Todos os projetos, etapa 1 (02/01, na `main` com o "sim" do dono)**: painel com os cinco projetos, ficha por entregas ou por metas do ano, prazos, equipe, documentos e avisos no
   sino. Regra no `CLAUDE.md`; decisões e etapas em `docs/projetos/plano.md`. **Migration 481 JÁ aplicada** e conferida: as 33 funções iguais às do arquivo, nenhuma aberta a visitante, e o caminho com as contas reais numa transação desfeita
   (22 contas abrem, 2 mudam). REM, Progestão e Fundo Clima entraram só com o nome. Nenhum app de campo muda de versão. Próxima: etapa 2, contratos.
   **Só o dono pode**: dizer quem responde por cada projeto, se o REM ainda vale, em que pé está o Fundo Clima e as metas do Progestão.
-  Também pedido em 01/01: roteiro do vídeo demonstrativo do Sigabio, entregue num documento à parte; a gravação não começou e espera as decisões que estão no fim dele.
 - **Primeiros cadastros, etapa 3 e última (31/12, na `main` com o "sim" do dono)**: foto e telefone de cada pessoa, contrato dos monitores, prazos da norma de pesquisa, quem recebe o
   relatório dos rios e o aviso no sino do que vence todo ano (rotina diária `renovacoes-diario`, 05h47 no Acre). **Migration 480 JÁ aplicada** e conferida: as 13 funções iguais às do arquivo, nenhuma
   aberta a visitante, e o caminho com as 22 contas de mesa numa transação desfeita. A lista de e-mails dos rios saiu de Configurações, que era lida sem login (estava vazia). Quadro em `docs/roteiro/plano.md`. Nenhum app de campo muda de versão.
