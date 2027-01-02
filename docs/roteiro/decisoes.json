@@ -1,7 +1,6 @@
 {
   "leia": "Uma decisão por módulo ou tabela nova, feita pelo agente primeiros-cadastros. Saídas: passo, aviso, nada, proposta (falta programar), pendente (espera o dono). Conferência: node scripts/roteiro-decisoes.js --lista. Até a migration 480 o roteiro foi levantado tela a tela (docs/roteiro/plano.md).",
   "desde": 480,
-  "ronda": {"ate": null},
   "decisoes": [
     {"de": "481_projetos", "itens": ["modulo:projetos", "projetos_institucionais.responsavel_id"], "saida": "passo", "passos": ["responsavel-projeto"], "motivo": "Só projeto em andamento e sem tela própria. Encerrar o projeto também o tira da conta."},
     {"de": "481_projetos", "itens": ["projetos_institucionais.medida", "projetos_institucionais.situacao", "projetos_institucionais.objetivo", "projetos_institucionais.sei", "projetos_institucionais.inicio", "projetos_institucionais.fim", "projetos_institucionais.valor", "projetos_institucionais.setor_id", "projetos_institucionais.versao"], "saida": "nada", "motivo": "A ficha do projeto pede ao responsável; antes dele vem a pergunta de quem responde por cada projeto."},

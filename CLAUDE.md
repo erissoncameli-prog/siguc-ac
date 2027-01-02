@@ -6724,6 +6724,7 @@ O roteiro que pergunta, um por vez, o que falta para usar cada módulo, e some q
   chefias estão assim desde 02/01/2027, até saírem as portarias.
 - **Agente `primeiros-cadastros`** (`.claude/agents/primeiros-cadastros.md`; decisões do dono em `docs/roteiro/agente.md`): **chamar antes de pedir o "sim" do dono** em toda entrega que crie ou mude módulo, tabela, tela de cadastro ou regra de quem
   pode o quê, e quando uma decisão dele mudar o que se cobra das pessoas. Ele decide (pergunta, aviso no sino, nada, proposta ou pendente), ajusta, testa e anota em `docs/roteiro/decisoes.json`. **Nunca publica**: o ajuste vai no mesmo "sim" da entrega.
+  - **Ronda de segunda-feira** (tarefa agendada, só numa das contas): uma sessão nova segue a seção "Ronda" do agente, com `node scripts/roteiro-decisoes.js --ronda`. Prepara no ramo dela, nunca publica.
   - Sessão aberta antes de o arquivo existir não acha o agente pelo nome: usar `general-purpose` com "leia e siga `.claude/agents/primeiros-cadastros.md`".
   - **A trava recusa**: módulo ou tabela nova sem decisão não vai para a `main` (`.claude/hooks/antes-de-publicar.mjs`, antes do envio; `scripts/guardrails.sh`, item 10, no GitHub). Coluna nova não trava, mas aparece em
     `node scripts/roteiro-decisoes.js --lista`. Nunca pôr uma decisão só para passar: o motivo é lido na ronda.

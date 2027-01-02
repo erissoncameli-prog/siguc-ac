@@ -4,7 +4,7 @@ const { spawnSync } = require('child_process')
 const fs = require('fs')
 const os = require('os')
 const path = require('path')
-const { novidades, tabelasLidas, conferir, ler } = require('../scripts/roteiro-decisoes.js')
+const { novidades, tabelasLidas, conferir, ler, semana } = require('../scripts/roteiro-decisoes.js')
 
 const RAIZ = path.join(__dirname, '..'), HOOK = path.join(RAIZ, '.claude/hooks/antes-de-publicar.mjs')
 const CONTA = { nome: '476_roteiro.sql', sql: "CREATE OR REPLACE FUNCTION _rot_conta(p text) RETURNS int AS $$ SELECT count(*) FROM frota_veiculos v JOIN brigadas b ON true $$;\nCREATE OR REPLACE FUNCTION ct_rotina() RETURNS int AS $$ SELECT 1 $$;" }
@@ -77,6 +77,25 @@ test.describe('a decisão', () => {
     expect(spawnSync('node', ['scripts/roteiro-decisoes.js', '--lista'], { cwd: RAIZ, encoding: 'utf8' }).status).toBe(0)
     expect(fs.readFileSync(path.join(RAIZ, 'scripts/guardrails.sh'), 'utf8')).toContain('node scripts/roteiro-decisoes.js')
     expect(fs.readFileSync(path.join(RAIZ, '.claude/settings.json'), 'utf8')).toContain('antes-de-publicar.mjs')
+  })
+})
+
+test.describe('a ronda da semana', () => {
+  const projeto = () => {
+    const d = fs.mkdtempSync(path.join(os.tmpdir(), 'ronda-')), cria = (f, t = 'x') => { fs.mkdirSync(path.dirname(path.join(d, f)), { recursive: true }); fs.writeFileSync(path.join(d, f), t) }
+    const git = (a, dias = 0) => { const em = new Date(Date.now() - dias * 864e5).toISOString(), r = spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@exemplo.invalid', '-c', 'commit.gpgsign=false', ...a], { cwd: d, encoding: 'utf8', env: { ...process.env, GIT_AUTHOR_DATE: em, GIT_COMMITTER_DATE: em } }); expect(r.status, r.stderr).toBe(0) }
+    git(['init', '-q', '-b', 'main']); return { d, cria, salva: (dias, f) => { cria(f, f + dias); git(['add', '-A']); git(['commit', '-q', '-m', f], dias) }, git }
+  }
+  test('só o que entrou nos últimos oito dias', () => {
+    const p = projeto(); p.salva(30, 'supabase/migrations/470_velha.sql'); p.salva(9, 'pages/velha.html'); p.salva(7, 'supabase/migrations/490_nova.sql'); p.salva(7, 'supabase/migrations/470_velha.sql'); p.salva(1, 'pages/nova.html')
+    expect(semana(p.d, 8, 'main')).toMatchObject({ commits: 3, migrations: ['490_nova'], paginas: ['pages/nova.html'] }); fs.rmSync(p.d, { recursive: true })
+  })
+  test('histórico curto: diz que não dá, em vez de tratar tudo como novo', () => {
+    const p = projeto(); p.salva(30, 'supabase/migrations/470_velha.sql'); p.salva(1, 'supabase/migrations/490_nova.sql')
+    const curta = p.d + '-curta'; expect(spawnSync('git', ['clone', '-q', '--depth', '1', 'file://' + p.d, curta]).status).toBe(0)
+    expect(semana(curta)).toBe(null)
+    spawnSync('git', ['fetch', '-q', '--unshallow'], { cwd: curta }); expect(semana(curta).migrations).toEqual(['490_nova'])
+    fs.rmSync(p.d, { recursive: true }); fs.rmSync(curta, { recursive: true })
   })
 })
 

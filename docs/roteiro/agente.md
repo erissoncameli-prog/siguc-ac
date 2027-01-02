@@ -8,7 +8,7 @@ Pedido do dono em 02/01/2027: um agente que acompanhe toda função nova e faça
 |---|---|---|
 | 1 | O agente, a lista de decisões, a trava e a pausa das chefias | no ar desde 02/01/2027 |
 | 2 | Primeiro trabalho do agente: as perguntas de Contratos e Projetos e o acerto de quatro antigas | no ar desde 02/01/2027 |
-| 3 | A ronda de segunda-feira | |
+| 3 | A ronda de segunda-feira | em teste |
 
 ## Decisões do dono
 
@@ -29,15 +29,17 @@ Pedido do dono em 02/01/2027: um agente que acompanhe toda função nova e faça
 | Conferência | `scripts/roteiro-decisoes.js` | compara a lista com o que as migrations criam desde a 481 |
 | Trava no envio | `.claude/hooks/antes-de-publicar.mjs` | recusa o envio para a `main` sem decisão; ramo de trabalho passa |
 | Trava no GitHub | `scripts/guardrails.sh`, item 10 | a segunda conferência, para quem enviar por outro caminho |
+| Ronda | tarefa agendada "Ronda dos Primeiros cadastros" (segundas, 6h33 no Acre) + `node scripts/roteiro-decisoes.js --ronda` | segue a seção "Ronda" do agente, numa sessão nova, e manda o resumo ao dono |
 | Pausa | migration 485 (`485_roteiro_pausa`) | `roteiro_feitos.como = 'pausado'`, com o motivo |
 
 - A conferência também acusa migration que apague ou renomeie algo numa tabela que o roteiro lê (`muda:<tabela>`): isso derrubaria a tela de Primeiros cadastros de todos.
 - Coluna nova não trava, mas aparece na lista: "quem responde por cada projeto" nasceu como coluna.
+- **A ronda** compara com a `main` de oito dias atrás, pela data: não guarda nada entre uma semana e outra. Envia ajuste só ao ramo de trabalho da sessão dela. Mudou o que ela faz = mudar a seção "Ronda" do agente, não o texto da tarefa agendada.
 - Conferência com defeito não segura o trabalho no computador; o GitHub confere de novo.
 
 ## Testes
 
-`tests/roteiro-decisoes.test.js` (a conferência e as duas travas), `tests/roteiro.test.js` (a pausa na tela) e `bash supabase/tests/roteiro/local/rodar.sh` (a pausa no banco).
+`tests/roteiro-decisoes.test.js` (a conferência, a ronda e as duas travas), `tests/roteiro.test.js` (a pausa na tela) e `bash supabase/tests/roteiro/local/rodar.sh` (a pausa no banco).
 
 ## A primeira prova (02/01/2027)
 

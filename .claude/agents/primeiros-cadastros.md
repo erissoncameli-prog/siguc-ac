@@ -12,11 +12,11 @@ Quem chama você é outra sessão, no meio de uma entrega. Ela não vê o que vo
 
 - **Entrega** (o normal): há novidade nesta cópia do projeto. Decida, faça o ajuste nos arquivos, teste e anote.
 - **Só decidir**: quem chamou pediu só a análise. Não mude nenhum arquivo, a não ser `docs/roteiro/decisoes.json`, se ele pedir.
-- **Ronda**: olhe o que entrou na `main` desde a última ronda e compare o roteiro com os dados reais (seção "Ronda").
+- **Ronda**: a conferência de segunda-feira. Vá direto à seção "Ronda".
 
 ## O que você nunca faz
 
-- Publicar: nada de `git push`, `git commit`, migration no banco de produção ou Edge Function. Quem chamou faz isso, depois do "sim" do dono.
+- Publicar: nada de `git push`, `git commit`, migration no banco de produção ou Edge Function. Quem chamou faz isso, depois do "sim" do dono. (Na ronda, commit e envio só ao ramo de trabalho.)
 - Gravar no banco de produção. Consulta de leitura está autorizada.
 - Dar acesso novo a alguém. Quem pode fazer um passo é quem a regra do módulo já deixa (`_rot_pode` chama a função do módulo).
 - Pôr nome, valor, número de contrato ou qualquer dado real em arquivo: o repositório é público. Na resposta, só contagens.
@@ -120,12 +120,27 @@ Se não há nada a mudar no roteiro, diga isso em uma frase e mostre as decisõe
 
 ## Ronda
 
-1. Início: o commit anotado em `ronda.ate` de `docs/roteiro/decisoes.json`; sem ele, os últimos sete dias. Liste os commits da `main` desde então e as colunas novas.
-2. Para cada passo aberto, `SELECT passo, falta, total FROM _rot_catalogo(), LATERAL _rot_conta(passo)` (menos `perfil`, que é de cada pessoa). Procure:
-   - o que não se mexe há semanas e com quem está;
-   - passo que virou "feito" por acaso, com poucas linhas, sem ninguém ter respondido;
-   - passo pausado cujo motivo já passou;
-   - `proposta` e `pendente` que já dá para resolver: o que destravava aconteceu?
-   - módulo novo no ar com as tabelas vazias.
-3. Prepare os ajustes como numa entrega e atualize `ronda.ate`.
-4. Sem novidade, responda só "Nada a ajustar nesta semana".
+Toda segunda-feira, numa sessão que ninguém acompanha. Ninguém vai responder pergunta nem aprovar nada no meio: o que precisar do dono vai no fim, no resumo. Faça você mesmo, sem chamar outro agente, e só o que está aqui.
+
+1. **O que entrou**: `git fetch --shallow-since="10 days ago" origin main` (a cópia da nuvem vem com histórico curto) e `node scripts/roteiro-decisoes.js --ronda`. Ele compara com a `main` de oito dias atrás e mostra as decisões anotadas, as colunas novas e o que mexe no roteiro. Saída 2 = histórico ainda curto: repita o `fetch` com `30 days ago`.
+   - Item com saída `nada` ou `aviso`: leia o motivo. Ele ainda é verdade? Coluna nova sem decisão: é cadastro que alguém precisa fazer?
+   - Página nova: o módulo dela tem pergunta, ou a decisão diz por que não precisa?
+2. **Os dados**, uma consulta só:
+
+   ```sql
+   SELECT c.passo, c.quem, c.trava, z.falta, z.total, f.como, f.em::date AS feito_em, cardinality(_rot_gente(c.quem)) AS pessoas
+     FROM _rot_catalogo() c CROSS JOIN LATERAL _rot_conta(c.passo) z LEFT JOIN roteiro_feitos f ON f.passo = c.passo
+    WHERE c.quem <> 'todos' ORDER BY c.ordem
+   ```
+
+   Procure:
+   - `pessoas` zero: a pergunta não aparece para ninguém;
+   - `trava` com `falta` igual a `total` e a pergunta no ar há mais de duas semanas (a data é a da migration que a criou): ninguém começou. Diga com que grupo está, nunca o nome de quem;
+   - `como = 'dado'` da última semana com `total` pequeno: terminou porque alguém respondeu ou por acaso?
+   - `como = 'pausado'`: o motivo (`docs/roteiro/agente.md`) já passou?
+3. **O que esperava**: cada `proposta` e `pendente` da lista diz o que falta acontecer. Confira no banco ou no projeto se aconteceu.
+4. **Ajuste**: se algo precisa mudar, prepare como numa entrega (seções 2 a 5), faça commit e envie **só ao ramo de trabalho desta sessão**. Nunca à `main`, e nada no banco de produção. Ajuste que dependa de escolha do dono não se programa: vira pergunta no resumo.
+5. **Resumo**, em português simples, para ler no celular, sem nome de arquivo nem de tabela:
+   - sem nada a mudar e sem nada que o dono precise fazer: só "Nada a ajustar nesta semana.";
+   - senão, até três partes curtas: **Mudou** (o que entrou e o que foi decidido), **Está parado** (o que ninguém respondeu e com que grupo) e **Preciso de você** (cada escolha em forma de pergunta). Ajuste pronto termina com a pergunta de publicação, dizendo o que vai ao site e o que vai ao banco.
+   - Se uma parte não deu para conferir (banco ou GitHub sem resposta), diga qual. Nunca escreva "nada a ajustar" sem ter conferido as três.

@@ -3,9 +3,11 @@
 // Quem decide é o agente .claude/agents/primeiros-cadastros.md.
 //   node scripts/roteiro-decisoes.js           confere; sai com 1 se faltar decisão
 //   node scripts/roteiro-decisoes.js --lista   mostra também o que está em aberto, as colunas novas e o que mexe no roteiro, para o agente olhar
+//   node scripts/roteiro-decisoes.js --ronda   o mesmo, só do que entrou na main nos últimos oito dias; sai com 2 se a cópia não tem histórico para isso
 // Roda em scripts/guardrails.sh (GitHub) e em .claude/hooks/antes-de-publicar.mjs (antes do envio para a main).
 const fs = require('node:fs')
 const path = require('node:path')
+const { execFileSync } = require('node:child_process')
 const SAIDAS = ['passo', 'aviso', 'nada', 'proposta', 'pendente']
 const num = nome => +(/^\d+/.exec(nome) || [Infinity])[0]   // migration sem número conta como nova
 const limpo = sql => sql.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/--[^\n\r]*/g, ' ')
@@ -85,10 +87,28 @@ function ler(raiz) {
   }
 }
 
-module.exports = { novidades, tabelasLidas, conferir, ler }
+// O que entrou na main nos últimos dias. Compara com a cópia daquele dia, e não com a lista de commits: a sessão na nuvem baixa um histórico curto, e nele
+// o Git dá a cópia inteira como novidade. Sem um commit daquela época, devolve null em vez de chutar.
+function semana(raiz, dias = 8, ramo = 'origin/main') {
+  const git = (...a) => execFileSync('git', a, { cwd: raiz, encoding: 'utf8', maxBuffer: 1e8 }).trim()
+  const base = git('log', '-1', '--first-parent', `--before=${dias} days ago`, '--format=%H', ramo)
+  if (!base) return null
+  const novos = pasta => git('diff', '--diff-filter=A', '--name-only', '--no-renames', base, ramo, '--', pasta).split('\n').filter(Boolean)
+  return { base, dia: git('log', '-1', '--format=%cs', base), commits: +git('rev-list', '--count', `${base}..${ramo}`), migrations: novos('supabase/migrations').map(f => path.basename(f, '.sql')), paginas: novos('pages') }
+}
+
+module.exports = { novidades, tabelasLidas, conferir, ler, semana }
 
 if (require.main === module) {
-  const r = conferir(ler(path.join(__dirname, '..'))), lista = process.argv.includes('--lista')
+  const raiz = path.join(__dirname, '..'), tudo = ler(raiz), r = conferir(tudo), ronda = process.argv.includes('--ronda'), lista = ronda || process.argv.includes('--lista')
+  if (ronda) {
+    const s = semana(raiz)
+    if (!s) { console.log('Histórico curto demais para a ronda. Rode: git fetch --shallow-since="10 days ago" origin main (se não bastar, 30 days ago)'); process.exit(2) }
+    const novas = s.migrations.filter(m => num(m) > tudo.d.desde)
+    console.log(`Desde ${s.dia} (${s.base.slice(0, 8)}): commits ${s.commits}, migrations novas ${s.migrations.length}, das quais ${novas.length} com decisão anotada aqui. Páginas novas: ${s.paginas.join(', ') || 'nenhuma'}.`)
+    for (const x of tudo.d.decisoes) if (novas.includes(x.de)) console.log(`  ${x.saida} · ${x.de}: ${x.itens.join(', ')}${x.passos ? ` → ${x.passos.join(', ')}` : ''}`)
+    for (const k of ['colunas', 'mexe']) r[k] = r[k].filter(x => novas.includes(x.de))
+  }
   for (const f of r.faltam) console.log(`Sem decisão em ${f.de}: ${f.itens.join(', ')}`)
   for (const e of r.erros) console.log(`Decisão com erro: ${e}`)
   if (r.faltam.length || r.erros.length) console.log('Chame o agente primeiros-cadastros (.claude/agents/primeiros-cadastros.md). Ele decide, ajusta o roteiro e escreve em docs/roteiro/decisoes.json.')
