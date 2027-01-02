@@ -5,8 +5,8 @@
 
 ## Estado atual — 02/01/2027
 
-- **Agente dos Primeiros cadastros, etapa 3, a ronda de segunda-feira (02/01, só no ramo `claude/adoring-hamilton-jiho70`; espera o "sim" do dono)**: a tarefa "Ronda dos Primeiros cadastros" já existe nesta conta (segundas, 6h33 no Acre;
-  primeira em 04/01) e lê as instruções da `main`, que ainda são as antigas. **Só o dono pode**: na página da tarefa (claude.ai/code/routines), ligar o repositório e o conector do Supabase. Sem migration; nenhuma tela muda.
+- **Agente dos Primeiros cadastros, etapa 3, a ronda de segunda-feira (na `main` em 02/01, com o "sim" do dono)**: a tarefa "Ronda dos Primeiros cadastros" existe nesta conta (segundas, 6h33 no Acre;
+  primeira em 04/01) e segue a seção "Ronda" do agente. **Só o dono pode**: na página da tarefa (claude.ai/code/routines), ligar o repositório e o conector do Supabase. Sem migration; nenhuma tela muda.
 - **Agente dos Primeiros cadastros, etapa 2 (no ar em 02/01, com o "sim" do dono)**: três perguntas novas (quem cuida dos contratos, quais contratos estão valendo, quem responde por cada projeto) e quatro antigas acertadas.
   Passos em `docs/roteiro/plano.md`. **Migration 486 JÁ aplicada** e conferida. Nenhum app de campo mudou de versão. **Só o dono pode**: escolher quem cuida dos contratos e quem responde por REM, Progestão e Fundo Clima (o REM vai ter nova
   fase).

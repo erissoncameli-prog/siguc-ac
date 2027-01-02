@@ -8,7 +8,7 @@ Pedido do dono em 02/01/2027: um agente que acompanhe toda função nova e faça
 |---|---|---|
 | 1 | O agente, a lista de decisões, a trava e a pausa das chefias | no ar desde 02/01/2027 |
 | 2 | Primeiro trabalho do agente: as perguntas de Contratos e Projetos e o acerto de quatro antigas | no ar desde 02/01/2027 |
-| 3 | A ronda de segunda-feira | tarefa criada e provada em 02/01/2027; espera o "sim" para as instruções irem à `main` |
+| 3 | A ronda de segunda-feira | no ar desde 02/01/2027; falta o dono ligar o repositório e o Supabase na tarefa |
 
 ## Decisões do dono
 
