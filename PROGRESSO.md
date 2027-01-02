@@ -7,7 +7,7 @@
 
 - **Lei da reforma no Quadro de pessoal (no ar em 02/01, com o "sim" do dono)**: a Lei Complementar nº 528/2027 saiu no Diário Oficial nº 14.428. Os valores batem com os do sistema e ficam conferidos; as funções de confiança (FCPE) ficam sem
   valor a partir de 06/01, porque a lei trocou o anexo delas; entra o vínculo "Empregado público". **Migration 488 JÁ aplicada** e conferida, depois do ensaio em transação desfeita. Detalhes em `docs/pessoal/plano.md`. Nenhum app de campo muda de versão.
-  **Só o dono pode**: registrar o secretário e o adjunto nomeados e rever a conta de quem saiu, em Estrutura Organizacional e em Usuários.
+  Secretário e adjunto nomeados em 02/01 já registrados no banco, a pedido do dono, com o decreto de cada um (falta o vínculo deles). **Só o dono pode**: rever a conta de Super Admin do secretário anterior e criar a conta do adjunto.
 - **Contratos, etapa 4 e última (no ar em 02/01, com o "sim" do dono)**: bem do Patrimônio que nasce da entrega, contrato de combustível igual ao da Frota, contratos na ficha do projeto, relatório em PDF e Excel. Regra no `CLAUDE.md`,
   decisões em `docs/projetos/plano.md`. **Migration 487 JÁ aplicada** e conferida: as 97 funções iguais às do arquivo pela impressão digital, 19 tabelas fechadas, nada aberto a visitante, e o caminho inteiro numa transação desfeita (22 contas
   abrem; 20 só veem o resumo, sem valor). Nenhum app de campo mudou de versão. **Na Frota**, prorrogar, aumentar e encerrar contrato passou a ser em Contratos.
