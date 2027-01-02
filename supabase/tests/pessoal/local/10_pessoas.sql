@@ -24,7 +24,7 @@ DO $$ BEGIN UPDATE cargos SET simbolo = 'X-1'; RAISE EXCEPTION 'FALHOU: símbolo
 SELECT ok(_rot_conta('servidores') = 1, 'quem tem conta não encerra o passo "quem não usa o Sigabio"');
 
 -- ── nada aberto ──
-SELECT ok(NOT EXISTS (SELECT 1 FROM unnest(ARRAY['servidores', 'servidor_cpf', 'terc_contratos', 'terc_postos', 'terc_posto_valores', 'servidor_vinculo_tipos', 'servidor_vinculos', 'servidor_funcoes', 'servidor_cargo_simbolos', 'pessoal_cadastradores', 'pessoal_acessos']) t, unnest(ARRAY['anon', 'authenticated']) r
+SELECT ok(NOT EXISTS (SELECT 1 FROM unnest(ARRAY['servidores', 'servidor_cpf', 'terc_contratos', 'terc_postos', 'terc_posto_valores', 'servidor_simbolos', 'servidor_vinculo_tipos', 'servidor_vinculos', 'servidor_funcoes', 'servidor_cargo_simbolos', 'pessoal_cadastradores', 'pessoal_acessos']) t, unnest(ARRAY['anon', 'authenticated']) r
   WHERE has_table_privilege(r, t, 'SELECT, INSERT, UPDATE, DELETE')), 'nenhuma tabela aberta');
 SELECT ok(NOT EXISTS (SELECT 1 FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND (proname LIKE 'pessoal\_%' OR proname LIKE '\_pes\_%' OR proname LIKE '\_terc\_%') AND has_function_privilege('anon', oid, 'EXECUTE')), 'visitante não executa nada'),
   ok(NOT EXISTS (SELECT 1 FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND (proname LIKE '\_pes\_%' OR proname LIKE '\_terc\_%' OR proname = '_servidor_gravar') AND has_function_privilege('authenticated', oid, 'EXECUTE')), 'e as peças internas não são chamadas de fora'),

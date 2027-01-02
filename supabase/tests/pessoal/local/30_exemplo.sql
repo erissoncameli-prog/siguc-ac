@@ -16,7 +16,7 @@ TRUNCATE servidor_vinculos, servidor_funcoes, servidor_cpf, servidores CASCADE;
 UPDATE usuarios SET cargo = CASE nome_completo WHEN 'Carlos Lima' THEN 'Geógrafo' WHEN 'Tiago Melo' THEN 'Gestor da unidade' END WHERE nome_completo <> 'Bia Castro';
 
 SELECT eu(7), pessoal_cadastrador(p(13), true); SELECT eu(13);
-SELECT pessoal_contrato('{"empresa":"Limpa Tudo Ltda.","numero":"10/2025","cnpj":"11222333000181","inicio":"2025-01-01","fim":"2027-12-31","objeto":"Limpeza e copa das unidades da sede."}'::jsonb), pessoal_contrato('{"empresa":"Asseio Bom","numero":"4/2024","inicio":"2024-06-01","fim":"2026-10-31"}'::jsonb), pessoal_contrato('{"empresa":"Vigia Certo","numero":"7/2026","inicio":"2026-08-01"}'::jsonb);
+SELECT pessoal_contrato('{"empresa":"Limpa Tudo Ltda.","numero":"10/2025","cnpj":"11222333000181","inicio":"2025-01-01","fim":"2027-12-31","objeto":"Limpeza e copa das unidades da sede.","fonte":"Tesouro Estadual","valor_global":"350000","valor_mensal":"13530"}'::jsonb), pessoal_contrato('{"empresa":"Asseio Bom","numero":"4/2024","inicio":"2024-06-01","fim":"2026-10-31"}'::jsonb), pessoal_contrato('{"empresa":"Vigia Certo","numero":"7/2026","inicio":"2026-08-01"}'::jsonb);
 CREATE FUNCTION con(n text) RETURNS uuid LANGUAGE sql AS $$ SELECT id FROM terc_contratos WHERE numero = n $$;
 CREATE FUNCTION pos(n text, c text) RETURNS uuid LANGUAGE sql AS $$ SELECT id FROM terc_postos WHERE nome = n AND contrato_id = con(c) $$;
 SELECT pessoal_posto(jsonb_build_object('contrato', con('10/2025'), 'nome', 'Servente de limpeza', 'jornada', '44 h por semana', 'quantidade', 3, 'salario', '1500', 'custo', '4200', 'desde', '2025-01-01'));
@@ -36,6 +36,8 @@ SELECT pessoal_vinculo(jsonb_build_object('servidor', p(1), 'tipo', 'comissionad
 INSERT INTO storage.objects (bucket_id, name) VALUES ('pessoal', p(1) || '/00000000-0000-0000-0000-0000000000aa.pdf');
 SELECT pessoal_funcao(jsonb_build_object('servidor', p(1), 'especie', 'chefia', 'unidade_id', uni('DIMA'), 'simbolo', 'X-3', 'portaria', 'Portaria nº 12/2026', 'portaria_data', '2026-03-02', 'doe', 'DOE nº 14.101', 'arquivo', p(1) || '/00000000-0000-0000-0000-0000000000aa.pdf', 'sha256', repeat('a', 64))),
   pessoal_funcao(jsonb_build_object('servidor', p(3), 'especie', 'gratificacao', 'nome', 'Função gratificada', 'simbolo', 'G-1', 'valor', '800', 'portaria', 'Portaria nº 20/2026', 'desde', '2026-04-01'));
+SELECT pessoal_funcao(jsonb_build_object('servidor', srv('Rosa Pio'), 'especie', 'comissao', 'nome', 'Assessora técnica', 'simbolo', 'CDAS-1', 'recebe', 'efetivo', 'portaria', 'Decreto nº 31/2026', 'desde', '2026-11-03')),
+  pessoal_funcao(jsonb_build_object('servidor', srv('Rosa Pio'), 'especie', 'gratificacao', 'simbolo', 'ASE-3', 'portaria', 'Portaria nº 88/2026', 'desde', '2026-11-03'));
 SELECT eu(1), pessoal_ficha(p(3)); SELECT eu(7);
 UPDATE pessoal_acessos SET ultima = '2026-12-15T14:00:00Z', dia = '2026-12-15'; UPDATE pessoal_cadastradores SET desde = '2026-12-01T13:00:00Z';
 CREATE FUNCTION fichas() RETURNS jsonb LANGUAGE sql AS $$ SELECT jsonb_object_agg(x->>'id', pessoal_ficha((x->>'id')::uuid) || CASE WHEN pessoal_nivel() = 'editar' AND (SELECT perfil FROM usuarios WHERE id = auth.uid()) = 'super_admin' THEN jsonb_build_object('acessos', CASE WHEN x->>'nome' = 'Tiago Melo' THEN '[{"nome":"Diana Prado","o_que":"ficha","ultima":"2026-12-15T14:00:00Z","vezes":1}]' ELSE '[]' END::jsonb) ELSE '{}' END) FROM jsonb_array_elements(pessoal_quadro()->'pessoas') x $$;

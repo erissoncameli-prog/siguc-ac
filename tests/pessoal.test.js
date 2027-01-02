@@ -9,11 +9,12 @@ const quadro = P.DADOS.admin.quadro, pes = n => quadro.pessoas.find(p => p.nome 
 const abrir = (page, nome, op = {}) => P.abrir(page, { ...op, busca: nome ? '?item=' + pes(nome) : op.busca || '' })
 const args = async (page, fn) => (await P.pedidos(page, fn)).map(r => r.args)
 const ficha = page => page.locator('#pesl-ficha'), acao = (page, a) => ficha(page).locator(`[data-imt-acao="${a}"]`).first()
+const acao2 = (page, a) => page.locator(`#pec-ficha [data-imt-acao="${a}"]`).first()
 const salvar = page => page.locator('.imt-form [data-ok], .imt-janela [data-ok]').first().click()
 const grupos = (page, id = 'pesl') => page.locator(`#${id}-grupos`).evaluate(e => [...e.querySelectorAll('.imt-grupo, .imt-linha')].length && e.innerText)
-const planilha = async (page, texto, nome = 'lista.csv') => { await page.locator('[data-srv="planilha"]').first().click(); await page.setInputFiles('#srv-arq', { name: nome, mimeType: 'text/csv', buffer: Buffer.isBuffer(texto) ? texto : Buffer.from(texto) }) }
+const planilha = async (page, texto, nome = 'lista.csv') => { await page.locator('[data-srv="planilha"]:visible').first().click(); await page.setInputFiles('#srv-arq', { name: nome, mimeType: 'text/csv', buffer: Buffer.isBuffer(texto) ? texto : Buffer.from(texto) }) }
 const linhas = page => page.locator('.srv-tab tbody tr').evaluateAll(l => Object.fromEntries(l.map(e => [...e.cells].map(c => c.innerText.replace(/\s+/g, ' ').trim())).map(c => [c[0], c[3]])))
-const imagens = async (page, ...nomes) => { await page.locator('[data-srv="fotos"]').first().click(); await page.setInputFiles('#srv-fotos', nomes.map(name => ({ name, mimeType: 'image/jpeg', buffer: /heic/.test(name) ? Buffer.from('x') : jpg }))) }
+const imagens = async (page, ...nomes) => { await page.locator('[data-srv="fotos"]:visible').first().click(); await page.setInputFiles('#srv-fotos', nomes.map(name => ({ name, mimeType: 'image/jpeg', buffer: /heic/.test(name) ? Buffer.from('x') : jpg }))) }
 
 // ── Regras ──────────────────────────────────────────────────────────
 test('regras: valor em reais, CPF e a ordem do que falta', () => {
@@ -42,6 +43,29 @@ test('regras da planilha: títulos, vínculo, data, posto e quem fica de fora', 
   expect(r.setor).toEqual(['a', 'a', 'a', null, null])
   expect(r.csv).toEqual([['Nome', 'Setor'], ['Silva; Ana', 'DEP'], ['Diz "oi"', 'linha\r\nquebrada']])
   expect(r.fotos).toEqual(['Maria da Silva Costa', null, 'João Sá', null])
+})
+
+// As duas tabelas numa aba só, como o setor de contratos manda: empresa e valores só na primeira linha de cada contrato
+const DUAS = ['TABELA CONTRATO', 'ITEM;EMPRESA;FONTE;Nº CONTRATO;VALOR GLOBAL;VALOR MENSAL;DATA INÍCIO;DATA TÉRMINO;POSTO;VALOR MENSAL POR POSTO;SALÁRIO;QUANTIDADE DE POSTO',
+  '1;SERVIÇOS EXEMPLO;FUNDO 200;015/2024;120000;9.000,00;23/10/2026;23/10/2027;Técnico em Geodesia e Cartografia;4.000,00;2.000,00;1', ';;;;;;;;Assistente Técnico Administrativo;2.500,00;1.200,00;2',
+  '2;OUTRA EXEMPLO;;77/2024 (em substituição) - SEDES;;4.000,00;;;Supervisor e Programador de Informática.;4.000,00;2.000,00;1', ';;;;;;;;Gerente;4.000,00;1.000,00;1', ';;;;TABELA PESSOAL;;;;;;;',
+  'ITEM;N° CONTRATO;Coluna1;NOME;CPF;POSTO;MUNICIPIO;LOTAÇÃO;INDICAÇÃO', '1;15/2024;;ANA EXEMPLO;123.456.789-09;TÉC. EM GEODESIA E CARTOGRAFIA;RIO BRANCO;DIMA/DUC;Fulano de Tal', '2;015/2024;;BRUNO EXEMPLO;111.444.777-35;ASSISTENTE TÉCNICO ADM;RIO BRANCO;SEDE;Fulano de Tal',
+  '3;015/2024;;CAIO EXEMPLO;111.444.777-35;ASSISTENTE TÉCNICO ADM;RIO BRANCO;SEDE;', '4;77/2024;;DORA EXEMPLO;;SUPERVISOR DE TI;FEIJÓ;SEDE;', '5;77/2024;;EVA EXEMPLO;;RECEPCIONISTA;FEIJÓ;SEDE;'].join('\n')
+
+test('regras dos contratos: lê as duas tabelas da mesma aba, número, posto abreviado, setor de dentro e o que conferir', async ({ page }) => {
+  await abrir(page)
+  const r = await page.evaluate(csv => {
+    const x = srvLer([srvCsv(csv.replace(/^TABELA CONTRATO\n/, 'TABELA CONTRATO;;;;;;;;;;;\n'))]), setores = [{ id: 's', sigla: 'SEC', nome: 'Secretaria', tipo: 'secretaria', ativo: true }, { id: 'c', sigla: 'CEN', nome: 'Centro', tipo: 'centro', ativo: true, pai_id: 's' }, { id: 'u', sigla: 'GEO', nome: 'Unidade', tipo: 'setor', ativo: true, pai_id: 'c' }, { id: 'o', sigla: 'OUT', nome: 'Outro', tipo: 'setor', ativo: true, pai_id: 's' }]
+    const c = { postos: ['Nível Superior I', 'Nível Superior II', 'Assistente administrativo', 'Assistente Técnico Administrativo', 'Motorista de Automóveis Oficial', 'Assistente de suporte Técnico de T.I'].map(nome => ({ id: nome, nome })) }
+    return { contratos: x.contratos, pessoas: x.pessoas.map(p => [p.nome, p.funcao, p.setor, p.vinculo, p.dados.municipio].join(' | ')), tudo: JSON.stringify(x), avisos: x.contratos.map(y => srvContratoAvisos(y, x.pessoas)), numeros: ['015/2024', 'Nº 15/2024', '77/2024 (em substituição)', 'CT-5'].map(srvNumero),
+      setor: ['CEN/GEO', 'GEO/CEN', 'SEC - SEDE', 'CEN/OUT', 'SEC'].map(t => srvSetor(t, setores)), posto: ['NIVEL SUPERIOR I', 'NÍVEL SUPERIOR', 'ASSISTENTE TEC. ADM', 'MOTORISTA', 'ASSIST. SUPORTE TÉC. TI', 'ASSISTENTE', 'SUPERVISOR'].map(posto => (srvPostoDe({ posto }, c) || {}).id || null) }
+  }, DUAS)
+  expect(r.contratos[0]).toEqual({ empresa: 'Serviços Exemplo', numero: '015/2024', observacao: null, fonte: 'FUNDO 200', valor_global: '120000.00', valor_mensal: '9000.00', inicio: '2026-10-23', fim: '2027-10-23', postos: [{ nome: 'Técnico em Geodesia e Cartografia', salario: '2000.00', custo: '4000.00', quantidade: 1 }, { nome: 'Assistente Técnico Administrativo', salario: '1200.00', custo: '2500.00', quantidade: 2 }] })
+  expect([r.contratos.length, r.contratos[1].numero, r.contratos[1].observacao, r.contratos[1].postos.map(p => p.nome)]).toEqual([2, '77/2024', '(em substituição) - SEDES', ['Supervisor e Programador de Informática', 'Gerente']])
+  expect(r.pessoas[0]).toBe('Ana Exemplo | Téc. em Geodesia e Cartografia | DIMA/DUC | Terceirizado | Rio Branco'); expect(r.pessoas.length).toBe(5); expect(r.tudo).not.toContain('Fulano')   // quem indicou a pessoa não é lido
+  expect(r.avisos).toEqual([[], ['o valor mensal é o de quem está na lista; todos os postos somam R$ 8.000,00', 'custo alto para o salário: Gerente']].map(l => l.map(t => t.replace('R$ ', 'R$\u00a0'))))
+  expect(r.numeros).toEqual(['15/2024', '15/2024', '77/2024', 'ct 5']); expect(r.setor).toEqual(['u', 'u', null, null, 's'])
+  expect(r.posto).toEqual(['Nível Superior I', null, 'Assistente Técnico Administrativo', 'Motorista de Automóveis Oficial', 'Assistente de suporte Técnico de T.I', null, null])
 })
 
 // ── Lista e ficha ───────────────────────────────────────────────────
@@ -134,10 +158,42 @@ test('chefia: a portaria salva sem arquivo, com arquivo vai antes a impressão d
 
 test('gratificação: existe sem chefia, com valor, e termina com data', async ({ page }) => {
   await abrir(page, 'Tiago Melo'); await acao(page, 'gratificacao').click(); await salvar(page); await expect(page.getByText('Falta preencher: Qual gratificação').last()).toBeVisible()
-  await page.fill('#ato-nome', 'Adicional de teste'); await page.fill('#ato-valor', '1.050'); await salvar(page)
+  await expect(page.locator('#ato-nome')).toBeHidden(); await page.selectOption('#ato-qual', 'outra'); await page.fill('#ato-nome', 'Adicional de teste'); await page.fill('#ato-valor', '1.050'); await salvar(page)
   await expect.poll(async () => (await args(page, 'pessoal_funcao')).length).toBe(1); expect((await args(page, 'pessoal_funcao'))[0].p).toMatchObject({ especie: 'gratificacao', nome: 'Adicional de teste', valor: '1050.00', portaria: null })
   await acao(page, 'grat-fim').click(); await page.fill('#fim-ate', '2026-01-01'); await salvar(page); await expect(page.getByText('O último dia é antes do começo').last()).toBeVisible()
   await page.fill('#fim-ate', '2026-12-15'); await salvar(page); await expect.poll(async () => (await args(page, 'pessoal_gratificacao_fim')).length).toBe(1)
+})
+
+test('auxílio da lei: escolhe a faixa, e o nome e o valor ficam por conta da tabela', async ({ page }) => {
+  await abrir(page, 'Rosa Pio'); await expect(ficha(page)).toContainText('R$ 848,97 pela tabela da lei, a conferir')
+  await acao(page, 'grat-editar').click(); await expect(page.locator('#ato-qual')).toHaveValue('ASE-3'); await expect(page.locator('#ato-valor')).toBeHidden()
+  const ops = (await page.locator('#ato-qual option').allInnerTexts()).map(t => t.replace(/\u00a0/g, ' ')); expect(ops).toContain('ASE-8 · R$ 4.812,80 · concede: Governo do Estado'); expect(ops).toContain('ASE-7 · concede: Governo do Estado'); expect(ops.pop()).toBe('Outra')
+  await page.selectOption('#ato-qual', 'ASE-4'); await salvar(page); await expect.poll(async () => (await args(page, 'pessoal_funcao')).length).toBe(1)
+  expect((await args(page, 'pessoal_funcao'))[0].p).toMatchObject({ especie: 'gratificacao', simbolo: 'ASE-4', nome: null, valor: null, id: P.DADOS.admin.fichas[pes('Rosa Pio')].gratificacoes[0].id })
+})
+
+test('efetivo em cargo em comissão: continua efetivo, escolhe o símbolo da lei e como recebe; quem é comissionado não tem o botão', async ({ page }) => {
+  await abrir(page, 'Rosa Pio'); const s = ficha(page).locator('.imt-sec', { hasText: 'Assessora técnica' })
+  await expect(ficha(page).locator('.pes-parte.fechado')).toContainText('Efetivo'); for (const x of ['CDAS-1', 'Pela remuneração do cargo efetivo', 'Decreto nº 31/2026']) await expect(s).toContainText(x)
+  await expect(s).not.toContainText('R$')   // o salário do cargo não é mostrado
+  await acao(page, 'comissao').click(); await page.fill('#ato-nome', 'Chefe de divisão'); expect(await page.locator('#ato-simbolo option').count()).toBe(14)
+  await page.selectOption('#ato-simbolo', 'CDAS-2'); await page.selectOption('#ato-recebe', 'cargo'); await salvar(page); await expect.poll(async () => (await args(page, 'pessoal_funcao')).length).toBe(1)
+  expect((await args(page, 'pessoal_funcao'))[0].p).toMatchObject({ especie: 'comissao', nome: 'Chefe de divisão', simbolo: 'CDAS-2', recebe: 'cargo', portaria: null })
+  await abrir(page, 'Tiago Melo'); await expect(acao(page, 'gratificacao')).toBeVisible(); await expect(acao(page, 'comissao')).toHaveCount(0)
+  await acao(page, 'corrigir').click(); await expect(page.locator('#vin-comissionado__simbolo')).toHaveValue('X-1')   // símbolo de antes da lei continua valendo
+})
+
+test('tabela da lei: avisa o que falta conferir, grava só o que mudou e pede a lei para marcar como conferido', async ({ page }) => {
+  await abrir(page); const abre = () => page.locator('[data-srv="tabela"]:visible').first().click(), j = page.locator('.imt-janela'), ok = j.locator('[data-ok]')
+  await abre(); await expect(j.locator('.alert')).toContainText('22 valores ainda não foram conferidos com a lei, e 8 estão em branco'); await ok.click(); await expect(page.getByText('Nada foi mudado.').last()).toBeVisible()
+  await page.fill('[data-pcg="NES-1"]', 'mil'); await ok.click(); await expect(page.getByText('Confira o valor do NES-1.').last()).toBeVisible(); await page.fill('[data-pcg="NES-1"]', '21.000,00')
+  await page.fill('[data-pcg="ASE-1"]', ''); await ok.click(); await expect(page.getByText('O valor do ASE-1 ficou em branco.').last()).toBeVisible(); await page.fill('[data-pcg="ASE-1"]', '433,15')
+  await j.locator('summary').click(); await page.fill('#pcg-n-codigo', 'fg-1'); await ok.click(); await expect(page.getByText('Diga o nome do novo símbolo.').last()).toBeVisible(); await page.selectOption('#pcg-n-especie', 'efetivo'); await page.fill('#pcg-n-grupo', 'Função gratificada'); await page.fill('#pcg-n-valor', '300')
+  await ok.click(); await expect(j).toHaveCount(0)
+  expect((await args(page, 'pessoal_simbolos'))[0].p).toEqual({ desde: '2027-01-06', fonte: '', conferido: false, linhas: [{ codigo: 'NES-1', valor: '21000.00' }, { codigo: 'fg-1', especie: 'efetivo', grupo: 'Função gratificada', valor: '300.00' }] })
+  await abre(); await page.check('#pcg-ok'); await ok.click(); await expect(page.getByText('Diga em qual lei ou decreto você conferiu.').last()).toBeVisible(); await page.fill('#pcg-fonte', 'Lei Complementar nº 0/2026'); await ok.click(); await expect(j).toHaveCount(0)
+  const p = (await args(page, 'pessoal_simbolos'))[1].p; expect(p.conferido).toBe(true); expect(p.linhas.length).toBe(16)
+  await P.abrir(page, { visao: 'diretora' }); await expect(page.locator('[data-srv="tabela"]')).toHaveCount(0)
 })
 
 test('saiu: pede data e motivo, avisa da conta ativa e diz ao Super Admin o que fazer', async ({ page }) => {
@@ -195,6 +251,16 @@ test('contratos: trocar de empresa já sugere o posto de mesmo nome', async ({ p
   expect((await args(page, 'pessoal_trocar_contrato'))[0]).toEqual({ p_de: con('4/2024').id, p_para: con('10/2025').id, p_desde: '2026-11-01', p_postos: { [posto('4/2024', 'Servente de limpeza')]: posto('10/2025', 'Servente de limpeza') } })
 })
 
+test('contratos: fonte, valor mensal e global; avisa quando o valor mensal não bate com os postos', async ({ page }) => {
+  await abrir(page, null, { busca: '?ver=contratos&item=' + con('10/2025').id }); const f = page.locator('#pec-ficha')
+  for (const x of ['Tesouro Estadual', 'R$ 13.530,00', 'R$ 350.000,00']) await expect(f).toContainText(x)
+  await acao2(page, 'editar').click(); await expect(page.locator('#pec-valor_mensal')).toHaveValue('13.530,00'); await salvar(page); await expect(page.getByText('Nada foi mudado.').last()).toBeVisible()
+  await acao2(page, 'editar').click(); await page.fill('#pec-valor_global', '5.077.223,64'); await salvar(page); await expect.poll(async () => (await args(page, 'pessoal_contrato')).length).toBe(1)
+  expect((await args(page, 'pessoal_contrato'))[0].p).toEqual({ valor_global: '5077223.64', id: con('10/2025').id })
+  const r = await page.evaluate(() => { const c = (valor_mensal, gente) => pecCorpo({ valor_mensal, postos: [{ id: 'a', nome: 'Vigia', quantidade: 2, custo: 100, salario: 50, ativo: true, valores: [], gente: Array(gente).fill({ id: 'x', nome: 'Y', setores: [] }) }] }); return [c(200, 1), c(100, 1), c(150, 1)].map(h => h.includes('não bate com a soma')) })
+  expect(r).toEqual([false, false, true])   // todos os postos, só os ocupados, nenhum dos dois
+})
+
 // ── Planilha e fotos ────────────────────────────────────────────────
 test('planilha: mostra tudo antes, liga o posto, leva só vínculo e CPF de quem tem conta, e diz o que ficou de fora', async ({ page }) => {
   await abrir(page)
@@ -212,11 +278,26 @@ test('planilha: mostra tudo antes, liga o posto, leva só vínculo e CPF de quem
     { nome: 'Lino Reis', funcao: 'Vigia', unidade_id: uni('DAF'), chefia: false }])
 })
 
+test('planilha com contratos e pessoas: os contratos entram antes; setor pessoa por pessoa; posto que não achei eu pergunto', async ({ page }) => {
+  await abrir(page, null, { busca: '?ver=contratos' }); await planilha(page, DUAS); const ok = page.locator('.imt-janela [data-ok]'), passo = page.locator('.srv-passo')
+  await expect(passo).toHaveText('1 de 2 · Contratos'); await expect(page.locator('.srv-tab')).toContainText('Confira: custo alto para o salário: Gerente'); expect(await args(page, 'pessoal_importar_contratos')).toEqual([])
+  await ok.click(); await expect(passo).toHaveText('2 de 2 · Pessoas'); const p = (await args(page, 'pessoal_importar_contratos'))[0].p; expect(p.map(c => [c.numero, c.postos.length])).toEqual([['015/2024', 2], ['77/2024', 2]])
+  await expect(page.locator('.srv-resumo')).toHaveText('1 pessoa nova · 4 pessoas sem setor'); let l = await linhas(page); expect(l['Ana Exemplo']).toBe('Entra terceirizado, CPF')
+  await page.selectOption('[data-srv-de]', uni('DAF')); l = await linhas(page); expect(l['Bruno Exemplo']).toBe('Entra terceirizado; o mesmo CPF está em 2 pessoas da planilha: entra sem ele'); expect(l['Eva Exemplo']).toContain('não achei o posto')
+  await page.selectOption('[data-srv-po]', { label: 'Gerente' }); expect((await linhas(page))['Eva Exemplo']).toBe('Entra terceirizado')
+  await page.getByLabel('Setor de Dora Exemplo').selectOption(uni('DUC')); await expect(page.getByLabel('Setor de Dora Exemplo')).toBeFocused(); await ok.click(); await expect(page.locator('.imt-janela')).toHaveCount(0)
+  const g = (await args(page, 'pessoal_importar'))[0].p_linhas, d = n => g.find(x => x.nome === n)
+  expect(d('Ana Exemplo')).toMatchObject({ funcao: 'Técnico em Geodesia e Cartografia', unidade_id: uni('DUC'), cpf: '12345678909', vinculo: { tipo: 'terceirizado', posto_id: 'imp0-0', dados: { municipio: 'Rio Branco' } } })
+  expect(d('Dora Exemplo')).toMatchObject({ funcao: 'Supervisor e Programador de Informática', unidade_id: uni('DUC'), vinculo: { posto_id: 'imp1-0' } }); expect(d('Eva Exemplo')).toMatchObject({ unidade_id: uni('DAF'), vinculo: { posto_id: 'imp1-1' } }); expect(d('Bruno Exemplo').cpf).toBeUndefined(); expect(JSON.stringify(g)).not.toContain('Fulano')
+  await planilha(page, DUAS); await expect(page.locator('.srv-passo')).toHaveText('2 de 2 · Pessoas')   // os contratos já estão lá, iguais
+  expect(page.__erros).toEqual([])
+})
+
 test('planilha: o próprio modelo é lido de volta; CSV antigo e arquivo que não serve', async ({ page }) => {
-  await abrir(page); await page.locator('[data-srv="planilha"]').first().click()
+  await abrir(page); await page.locator('[data-srv="planilha"]:visible').first().click()
   const [d] = await Promise.all([page.waitForEvent('download'), page.click('#srv-modelo')]); expect(d.suggestedFilename()).toBe('sigabio-modelo-pessoal.xlsx')
-  await page.setInputFiles('#srv-arq', { name: 'modelo.xlsx', mimeType: 'application/octet-stream', buffer: fs.readFileSync(await d.path()) }); await expect(page.locator('.srv-tab tbody tr')).toHaveCount(3)
-  const l = await linhas(page); expect(l['Exemplo da Silva']).toBe('Entra efetivo'); expect(l['Outro Exemplo']).toContain('não achei o posto no cadastro de contratos'); expect(l['Terceiro Exemplo chefia']).toBe('Entra comissionado')
+  await page.setInputFiles('#srv-arq', { name: 'modelo.xlsx', mimeType: 'application/octet-stream', buffer: fs.readFileSync(await d.path()) }); await expect(page.locator('.srv-passo')).toHaveText('1 de 2 · Contratos'); await expect(page.locator('.srv-tab small.imt-alerta')).toHaveCount(0); await page.locator('.imt-janela [data-ok]').click(); await expect(page.locator('.srv-tab tbody tr')).toHaveCount(3)
+  const l = await linhas(page); expect(l['Exemplo da Silva']).toBe('Entra efetivo'); expect(l['Outro Exemplo']).toBe('Entra terceirizado'); expect(l['Terceiro Exemplo chefia']).toBe('Entra comissionado')
   await page.setInputFiles('#srv-arq', { name: 'antigo.csv', mimeType: 'text/csv', buffer: Buffer.from('Nome;Função;Setor\nJoão Conceição;Técnico;DAF', 'latin1') }); await expect(page.locator('.srv-tab tbody tr').first()).toContainText('João Conceição')
   for (const [name, t, frase] of [['x.csv', 'a;b\n1;2', 'Não achei os títulos Nome e Setor'], ['x.xls', 'x', 'formato antigo do Excel']]) { await page.setInputFiles('#srv-arq', { name, mimeType: 'text/csv', buffer: Buffer.from(t) }); await expect(page.locator('.imt-janela .alert')).toContainText(frase) }
   await expect(page.locator('.imt-janela [data-ok]')).toBeDisabled()
@@ -255,12 +336,15 @@ test('o endereço antigo da aba leva para cá', async ({ page }) => {
 })
 
 // ── Aparência ───────────────────────────────────────────────────────
-for (const tema of ['claro', 'escuro']) for (const largura of [1366, 390, 320]) test(`letra, contraste, largura e alvo de toque — ${largura}px ${tema}`, async ({ page }) => {
-  test.setTimeout(90000)
+const JANELAS = { planilha: page => planilha(page, 'Nome;Setor;Vínculo\nMaria da Silva;DAF;Efetivo\nPedro Reis;Compras;PJ'), 'planilha de contratos': page => planilha(page, DUAS), fotos: page => imagens(page, 'Marta Rios.jpg', 'a.heic'), 'tabela da lei': page => page.locator('[data-srv="tabela"]:visible').first().click(), 'quem cuida': page => page.locator('[data-srv="cuida"]:visible').first().click() }
+for (const tema of ['claro', 'escuro']) for (const largura of [1366, 390, 320]) {
   const i = n => '?item=' + pes(n), c = n => '?ver=contratos&item=' + con(n).id
-  await aparencia(page, { q: P.abrir }, [['q', ''], ['q', i('Marta Rios')], ['q', i('Diana Prado')], ['q', i('Tiago Melo')], ['q', i('Marta Rios'), 'corrigir'], ['q', i('Carlos Lima'), 'chefia'], ['q', '', 'novo'], ['q', c('10/2025')], ['q', c('10/2025'), 'valor'], ['q', c('4/2024'), 'trocar']], { tema, largura })
-  for (const [caso, faz] of [['planilha', () => planilha(page, 'Nome;Setor;Vínculo\nMaria da Silva;DAF;Efetivo\nPedro Reis;Compras;PJ')], ['fotos', () => imagens(page, 'Marta Rios.jpg', 'a.heic')], ['quem cuida', () => page.locator('[data-srv="cuida"]').first().click()]]) {
-    await P.abrir(page, { tema, largura, altura: 844 }); await page.locator('#pesl-grupos .imt-linha').first().waitFor(); await faz(); await page.locator('.srv-tab, [data-srv-foto="1"], #pes-cuida').first().waitFor(); await page.waitForTimeout(250)
-    expect.soft(await textosRuins(page, '.imt-ov *:not(.avatar-foto):not(:disabled, :disabled *)'), caso).toEqual([]); expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${caso} rola de lado`).toBeLessThanOrEqual(0)
-  }
-})
+  test(`aparência das fichas — ${largura}px ${tema}`, ({ page }) => aparencia(page, { q: P.abrir }, [['q', ''], ['q', i('Marta Rios')], ['q', i('Diana Prado')], ['q', i('Rosa Pio')], ['q', i('Tiago Melo')], ['q', c('10/2025')]], { tema, largura }))
+  test(`aparência dos formulários — ${largura}px ${tema}`, ({ page }) => aparencia(page, { q: P.abrir }, [['q', i('Marta Rios'), 'corrigir'], ['q', i('Carlos Lima'), 'chefia'], ['q', i('Rosa Pio'), 'comissao'], ['q', i('Rosa Pio'), 'grat-editar'], ['q', '', 'novo'], ['q', c('10/2025'), 'valor'], ['q', c('4/2024'), 'trocar']], { tema, largura }))
+  test(`aparência das janelas — ${largura}px ${tema}`, async ({ page }) => {
+    for (const [caso, faz] of Object.entries(JANELAS)) {
+      await P.abrir(page, { tema, largura, altura: 844 }); await page.locator('#pesl-grupos .imt-linha').first().waitFor(); await faz(page); await page.locator('.srv-tab, [data-srv-foto="1"], #pes-cuida').first().waitFor(); await page.waitForTimeout(250)
+      expect.soft(await textosRuins(page, '.imt-ov *:not(.avatar-foto):not(:disabled, :disabled *)'), caso).toEqual([]); expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${caso} rola de lado`).toBeLessThanOrEqual(0)
+    }
+  })
+}

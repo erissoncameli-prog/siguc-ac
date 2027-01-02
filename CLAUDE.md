@@ -6642,12 +6642,17 @@ Bens da SEMA ligados aos projetos, vindo do DIMA (mesmo autor). Plano, decisões
 - **Chefia sem portaria salva e é cobrada no alto da lista.** Quem chefia se registra na Estrutura Organizacional; a portaria, o símbolo e a gratificação, aqui (`servidor_funcoes`). `cargos.simbolo` e `cargo_ocupacoes.portaria` ficam
   sempre vazios (CHECK): são tabelas lidas por qualquer conta.
 - **Salário e custo são do posto do contrato, com data**: reajuste é linha nova; correção usa a mesma data, pede motivo e guarda o valor errado. Salário de efetivo e de comissionado não se registra (decisão do dono).
+- **Símbolos de cargo em comissão e faixas do auxílio dos efetivos = `servidor_simbolos`**, com valor e data; nenhum valor no código. Lei nova ou reajuste é linha com data nova, pela tela ("Cargos da lei"). Os valores da reforma que vale
+  a partir de 06/01/2027 vieram de notícias e nascem `conferido = false`: a ficha diz "a conferir" até alguém conferir com a lei. Fontes em `docs/pessoal/plano.md`.
+- **Efetivo ou cedido em cargo em comissão continua com o vínculo dele**: o cargo é `servidor_funcoes` com `especie = 'comissao'`, e a ficha nunca mostra o salário do cargo. Faixa do auxílio: uma por vez, nome e valor da tabela.
+- **Planilha lê duas tabelas, juntas ou separadas: contratos e pessoas.** Os contratos entram antes (`pessoal_importar_contratos`, todos ou nenhum), para cada pessoa achar o posto. "015/2024" e "15/2024" são o mesmo contrato (`_terc_numero`
+  no banco, `srvNumero` na tela). Na dúvida sobre setor ou posto, pergunta; nunca adivinha. CPF em mais de um nome não entra em ninguém. **Coluna "Indicação" não é lida nem guardada.**
 - **CPF só em `servidor_cpf`, sem gatilho de trilha** (ela guardaria o número). Nenhuma função devolve o CPF inteiro, nem para o Super Admin.
 - Abrir ficha e baixar portaria ficam em `pessoal_acessos` (só o Super Admin vê). A portaria vai no bucket fechado `pessoal`, e o caminho só sai por `pessoal_arquivo`.
 - "Saiu da Secretaria" encerra o vínculo e **não** desativa a conta: avisa o Super Admin. A própria pessoa vê a ficha em Meus dados (`pessoal_minha`), sem o custo do posto.
 - O que falta em cada ficha = `_pes_falta`, única conta disso; a tela só escolhe o grupo (`PES_SIT`).
-- Telas: `js/pessoal.js` (regras e a parte fechada da ficha, também no organograma e em Meus dados), `-tela.js`, `-contratos.js` (prefixo `pec`) e `-planilha.js` (`srv`). Sino: `sistema` / `pessoal_*`. LGPD: TRAT-034.
-- Guardas: `bash supabase/tests/pessoal/local/rodar.sh` (141) e `tests/pessoal.test.js` (31). `rodar.sh --exemplo` refaz `tests/fixtures/pessoal.json`.
+- Telas: `js/pessoal.js` (regras e a parte fechada da ficha, também no organograma e em Meus dados), `-tela.js`, `-cargos.js` (`pcg`), `-contratos.js` (`pec`) e `-planilha.js` (`srv`). Sino: `sistema` / `pessoal_*`. LGPD: TRAT-034.
+- Guardas: `bash supabase/tests/pessoal/local/rodar.sh` (175) e `tests/pessoal.test.js` (49). `rodar.sh --exemplo` refaz `tests/fixtures/pessoal.json`.
 
 ## Regra do sistema — Primeiros cadastros (migrations 476, 479 e 480, 31/12/2026)
 O roteiro que pergunta, um por vez, o que falta para usar cada módulo, e some quando está feito. Plano, decisões do dono e os passos em `docs/roteiro/plano.md`.

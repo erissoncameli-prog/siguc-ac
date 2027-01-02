@@ -15,6 +15,9 @@ const pecVivo = c => !(pecFim(c) && pecFim(c) < imtDia())
 const pecPostos = c => c.postos.filter(p => p.ativo)
 const pecGente = c => c.postos.reduce((t, p) => t + p.gente.length, 0)
 const pecPrevistas = c => pecPostos(c).reduce((t, p) => t + p.quantidade, 0)
+// Custo de quem está cadastrado. Nulo se alguém está em posto sem custo.
+const pecOcupado = c => c.postos.every(p => !p.gente.length || p.custo != null) ? c.postos.reduce((t, p) => t + p.gente.length * (p.custo || 0), 0) : null
+const _pecIgual = (a, b) => a != null && b != null && Math.abs(a - b) < 0.05
 // Custo do que foi contratado, não de quem está cadastrado. Nulo se algum posto está sem custo: soma pela metade enganaria.
 const pecCusto = c => pecPostos(c).length && pecPostos(c).every(p => p.custo != null) ? pecPostos(c).reduce((t, p) => t + p.quantidade * p.custo, 0) : null
 function pecSit(c) {
@@ -23,15 +26,17 @@ function pecSit(c) {
   return !l.length ? 'posto' : l.some(p => p.salario == null || p.custo == null) ? 'valor' : l.some(p => p.gente.length < p.quantidade) ? 'vaga' : 'ok'
 }
 const PEC_DEF = {
-  campos: { situacao: { titulo: 'Situação', valor: pecSit, opcoes: PEC_SIT }, empresa: { titulo: 'Empresa', valor: c => c.empresa, nome: c => c.empresa } },
-  texto: c => [c.empresa, c.numero, c.objeto, c.processo, ...c.postos.flatMap(p => [p.nome, ...p.gente.map(g => g.nome)])].join(' '),
+  campos: { situacao: { titulo: 'Situação', valor: pecSit, opcoes: PEC_SIT }, empresa: { titulo: 'Empresa', valor: c => c.empresa, nome: c => c.empresa }, fonte: { titulo: 'Fonte de recurso', valor: c => c.fonte || '', nome: c => c.fonte, sem: 'Sem fonte informada' } },
+  texto: c => [c.empresa, c.numero, c.objeto, c.processo, c.fonte, ...c.postos.flatMap(p => [p.nome, ...p.gente.map(g => g.nome)])].join(' '),
   ordenar: l => [...l].sort((a, b) => a.empresa.localeCompare(b.empresa, 'pt-BR') || a.numero.localeCompare(b.numero, 'pt-BR', { numeric: true })),
 }
+const _pecValor = (k, r, dica) => pesCampoValor(k, r, '', { valor: c => pesDigitado(c[k]), antes: c => c[k] == null ? null : Number(c[k]).toFixed(2), limpa: t => pesValorAte(t, 1e9), ver: false, ph: '', dica })
 const PEC_CAMPOS = [
   { k: 'empresa', r: 'Empresa', obr: true, largo: true, sug: () => PES.contratos.map(c => c.empresa) }, { k: 'numero', r: 'Número do contrato', obr: true, ph: '10/2026' },
   { k: 'cnpj', r: 'CNPJ', ph: '00.000.000/0000-00', limpa: s => s.replace(/\D/g, ''), confere: v => v && v.length !== 14 ? 'O CNPJ tem 14 números.' : '', ver: c => esc((c.cnpj || '').replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5')) },
   { k: 'inicio', r: 'Início', t: 'data' }, { k: 'fim', r: 'Fim da vigência', t: 'data', dica: 'Com os aditivos.', confere: (v, d) => v && d.inicio && v < d.inicio ? 'O fim é antes do início.' : '' },
-  { k: 'processo', r: 'Processo' }, { k: 'objeto', r: 'Objeto', t: 'area', linhas: 2 }, { k: 'observacao', r: 'Observação', t: 'area', linhas: 2 },
+  { k: 'fonte', r: 'Fonte de recurso', ph: 'Tesouro Estadual', sug: () => PES.contratos.map(c => c.fonte), confere: v => v && v.length > 80 ? 'Use até 80 letras na fonte.' : '' }, { k: 'processo', r: 'Processo' },
+  _pecValor('valor_mensal', 'Valor mensal', 'O que está no contrato.'), _pecValor('valor_global', 'Valor global', 'De toda a vigência, com os aditivos.'), { k: 'objeto', r: 'Objeto', t: 'area', linhas: 2 }, { k: 'observacao', r: 'Observação', t: 'area', linhas: 2 },
 ]
 const PEC_POSTO = p => [
   { k: 'nome', r: 'Posto', obr: true, novo: p ? p.nome : '', ph: 'Servente de limpeza', sug: () => PES.contratos.flatMap(c => c.postos.map(x => x.nome)) }, { k: 'jornada', r: 'Jornada', novo: p ? p.jornada : '', ph: '44 h por semana' },
@@ -47,7 +52,7 @@ const pecConfere = async x => !(x.salario && x.custo && +x.custo < +x.salario) |
 function pecTela(comum, el) {
   const muda = PES.q.cadastra
   return cadTela({ ...comum, id: 'pec', el, chave: 'siguc_pessoal_contratos_tela', um: 'contrato', varios: 'contratos', buscar: 'Buscar empresa, contrato, posto ou pessoa…', vazia: 'Nenhum contrato ainda. Cadastre a empresa, os postos e os valores; depois, ligue cada pessoa ao posto dela.',
-    def: PEC_DEF, lista: () => PES.contratos, agrupar: { situacao: 'Situação', empresa: 'Empresa' }, novo: muda ? { rotulo: 'Novo contrato', abrir: () => pecForm() } : null,
+    def: PEC_DEF, lista: () => PES.contratos, agrupar: { situacao: 'Situação', empresa: 'Empresa', fonte: 'Fonte de recurso' }, novo: muda ? { rotulo: 'Novo contrato', abrir: () => pecForm() } : null,
     linha: c => ({ titulo: c.empresa, meta: esc(`Contrato ${c.numero}${pecFim(c) ? ` · até ${pesDia(pecFim(c))}` : ''}`), sit: PEC_SIT[pecSit(c)].curto || PEC_SIT[pecSit(c)].rotulo, nivel: PEC_NIVEL[pecSit(c)], extra: esc(`${pecGente(c)} de ${pecPrevistas(c)} pessoas`) }),
     cabeca: c => `Contrato ${c.numero}`, titulo: c => c.empresa, sub: c => esc(`Contrato ${c.numero}`), sit: c => [PEC_SIT[pecSit(c)].rotulo, PEC_NIVEL[pecSit(c)]], passo: pecPasso, corpo: pecCorpo, acao: pecAcao })
 }
@@ -60,7 +65,7 @@ function pecPasso(c) {
   return null
 }
 function pecCorpo(c) {
-  const muda = PES.q.cadastra, custo = pecCusto(c), vivo = pecVivo(c)
+  const muda = PES.q.cadastra, custo = pecCusto(c), ocupado = pecOcupado(c), vivo = pecVivo(c), difere = c.valor_mensal != null && custo != null && !_pecIgual(c.valor_mensal, custo) && !_pecIgual(c.valor_mensal, ocupado)
   const posto = p => {
     const falta = p.quantidade - p.gente.length, id = ` data-id="${esc(p.id)}"`, antigos = p.valores.filter(v => v.anulado || v.desde !== p.valor_desde)
     return `<article class="pec-posto${p.ativo ? '' : ' fora'}"><h5>${esc(p.nome)}${p.jornada ? ` <small>${esc(p.jornada)}</small>` : ''}${p.ativo ? '' : ' <small>desativado</small>'}</h5>
@@ -70,7 +75,8 @@ function pecCorpo(c) {
       ${antigos.length ? `<details><summary>Outros valores (${antigos.length})</summary><ul class="pec-antes">${antigos.map(v => `<li${v.anulado ? ' class="fora"' : ''}>${esc(pesDia(v.desde))}: salário ${esc(pesReais(v.salario) || '—')}, custo ${esc(pesReais(v.custo) || '—')}${v.anulado ? ' (corrigido)' : ''}${v.motivo ? `<small>${esc(v.motivo)}</small>` : ''}</li>`).join('')}</ul></details>` : ''}
       ${muda ? `<div class="imt-docs">${p.ativo ? cadBtn('valor', 'Reajuste ou correção', id) + cadBtn('posto', 'Editar', id) + (p.gente.length ? '' : cadBtn('posto-fora', 'Desativar', id)) : cadBtn('posto-volta', 'Reativar', id)}</div>` : ''}</article>`
   }
-  return imtSec('Resumo', imtDl([['Pessoas', `${pecGente(c)} de ${pecPrevistas(c)} previstas`], ['Custo por mês', custo == null ? '' : `<b>${esc(pesReais(custo))}</b> <small>pelo que foi contratado</small>`]]))
+  return imtSec('Resumo', imtDl([['Pessoas', `${pecGente(c)} de ${pecPrevistas(c)} previstas`], ['Custo por mês', custo == null ? '' : `<b>${esc(pesReais(custo))}</b> <small>somando os postos contratados</small>`], ['De quem está cadastrado', ocupado && !_pecIgual(ocupado, custo) ? esc(pesReais(ocupado)) + ' <small>por mês</small>' : ''],
+    ['Valor mensal', c.valor_mensal == null ? '' : `${esc(pesReais(c.valor_mensal))}${difere ? ' <small class="imt-erro">não bate com a soma dos postos: confira</small>' : ''}`], ['Valor global', esc(pesReais(c.valor_global))]]))
     + `<section class="imt-sec"><h4>Postos</h4>${c.postos.length ? [...c.postos].sort((a, b) => b.ativo - a.ativo).map(posto).join('') : '<p class="imt-nota">Nenhum ainda.</p>'}${muda && vivo ? `<div class="imt-docs">${cadBtn('posto', 'Novo posto')}</div>` : ''}</section>`
     + cadFicha(PEC_CAMPOS, c, { titulo: 'Contrato', mais: { Contrato: [['Encerrado em', esc(pesDia(c.encerrado_em))]] }, botoes: muda ? cadBtn('editar', 'Editar') + (pecGente(c) ? cadBtn('trocar', 'Trocou a empresa: passar a equipe') : '') + (c.encerrado_em ? cadBtn('reabrir', 'Não foi encerrado') : vivo ? cadBtn('encerrar', 'Encerrado antes do fim') : '') : '' })
 }
@@ -113,4 +119,4 @@ function pecTrocar(c) {
   cadAbrir(o)
 }
 
-if (typeof module !== 'undefined') module.exports = { pecSit, pecCusto }
+if (typeof module !== 'undefined') module.exports = { pecSit, pecCusto, pecOcupado }

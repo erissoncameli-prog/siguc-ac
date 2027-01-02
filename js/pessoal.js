@@ -20,12 +20,13 @@ function pesSit(p) {
   return Object.keys(PES_SIT).find(k => c.includes(k)) || (p.ativo ? 'ok' : 'saiu')
 }
 // "1.650,50", "R$ 1650,5" ou "1650.50" → "1650.50". Vazio → null; o que não é valor → NaN.
-function pesValor(t) {
+function pesValorAte(t, max) {
   const s = String(t ?? '').replace(/R\$|\s/g, '')
   if (!s) return null
   const n = s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : /^\d{1,3}(\.\d{3})+$/.test(s) ? s.replace(/\./g, '') : s
-  return /^\d{1,7}(\.\d{1,2})?$/.test(n) && +n <= 1000000 ? (+n).toFixed(2) : NaN
+  return /^\d{1,10}(\.\d{1,2})?$/.test(n) && +n <= max ? (+n).toFixed(2) : NaN
 }
+const pesValor = t => pesValorAte(t, 1000000)
 const pesDigitado = v => v == null || v === '' ? '' : Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const pesReais = v => v == null || v === '' ? '' : Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 // A mesma conta do banco, para avisar antes de enviar
@@ -54,15 +55,19 @@ function pesVinculoLinhas(v) {
     ...v.campos.map(c => [c.r, pesCampoTexto(c, v)]),
     [v.rotulo_desde, esc(pesDia(v.desde))], [v.rotulo_prazo || 'Prazo', esc(pesDia(v.previsto_ate))], ['Observação', esc(v.observacao || '')]]
 }
-const pesAtoLinhas = f => [['Símbolo', esc(f.simbolo || '')], ['Valor por mês', esc(pesReais(f.valor))], ['Portaria', esc([f.portaria, f.portaria_data && 'de ' + pesDia(f.portaria_data)].filter(Boolean).join(', '))], ['Diário Oficial', esc(f.doe || '')], ['Observação', esc(f.observacao || '')]]
+const PES_RECEBE = [['cargo', 'Pela remuneração do cargo em comissão'], ['efetivo', 'Pela remuneração do cargo efetivo, com a parte que a lei prevê']]
+// O valor da faixa vem da tabela da lei; o salário de cargo em comissão não é mostrado (decisão do dono)
+const pesValorAto = f => f.valor != null ? esc(pesReais(f.valor)) : f.tabela ? (f.tabela.valor != null ? `${esc(pesReais(f.tabela.valor))} <small>pela tabela da lei${f.tabela.conferido ? '' : ', a conferir'}</small>` : 'A tabela da lei ainda está sem este valor') : ''
+const pesAtoLinhas = f => [['Símbolo', esc(f.simbolo || '')], ['Como recebe', esc((PES_RECEBE.find(o => o[0] === f.recebe) || [0, ''])[1])], ['Valor por mês', pesValorAto(f)], [f.especie === 'comissao' ? 'Ato de nomeação' : 'Portaria', esc([f.portaria, f.portaria_data && 'de ' + pesDia(f.portaria_data)].filter(Boolean).join(', '))], ['Diário Oficial', esc(f.doe || '')], ['Observação', esc(f.observacao || '')]]
 const pesPeriodo = (a, b) => a || b ? `${a ? pesDia(a) : 'sem data'} a ${b ? pesDia(b) : 'hoje'}` : ''
-// botoes: { vinculo(v), chefia(c), gratificacao(g) } → html; sem eles, só leitura (organograma e Meus dados)
+// botoes: { vinculo(v), chefia(c), comissao(g), gratificacao(g) } → html; sem eles, só leitura (organograma e Meus dados)
 function pesFechadoHTML(f, botoes = {}) {
-  const b = (k, x) => botoes[k] ? `<div class="imt-docs">${botoes[k](x)}</div>` : '', ato = (x, k) => x && x.arquivo ? `<button type="button" class="btn btn-sm btn-secondary" data-pes-arquivo="${esc(x.id)}">${bico('file-text')} Abrir a portaria</button>` : ''
+  const b = (k, x) => botoes[k] ? `<div class="imt-docs">${botoes[k](x)}</div>` : '', ato = x => x && x.arquivo ? `<button type="button" class="btn btn-sm btn-secondary" data-pes-arquivo="${esc(x.id)}">${bico('file-text')} Abrir ${x.especie === 'comissao' ? 'o ato' : 'a portaria'}</button>` : ''
   const falta = `<span class="imt-erro">Falta informar</span>`
+  const atos = (l, k, rotulo) => l.map(g => `<div class="pes-ato"><p><b>${esc(g.nome)}</b>${g.desde ? ` <small>desde ${esc(pesDia(g.desde))}</small>` : ''}</p>${imtDl(pesAtoLinhas(g))}${g.portaria ? '' : `<p>${rotulo}: ${falta}</p>`}${ato(g) || botoes[k] ? `<div class="imt-docs">${ato(g)}${botoes[k] ? botoes[k](g) : ''}</div>` : ''}</div>`).join('')
   return imtSec('Vínculo', f.vinculo ? imtDl(pesVinculoLinhas(f.vinculo)) + b('vinculo', f.vinculo) : f.ativo ? `<p class="imt-nota">Ainda não informado.</p>${b('vinculo', null)}` : '')
     + imtSec('Chefia', f.chefias.map(c => `<div class="pes-ato"><p><b>${esc(c.sigla)}</b> ${esc(c.setor)}${c.desde ? ` <small>desde ${esc(pesDia(c.desde))}</small>` : ''}</p>${imtDl((c.ato ? pesAtoLinhas(c.ato) : []).filter(l => l[0] !== 'Portaria' || l[1]))}${c.ato && c.ato.portaria ? '' : `<p>Portaria: ${falta}</p>`}${ato(c.ato) || b('chefia', c) ? `<div class="imt-docs">${ato(c.ato)}${botoes.chefia ? botoes.chefia(c) : ''}</div>` : ''}</div>`).join(''))
-    + imtSec('Gratificação', f.gratificacoes.map(g => `<div class="pes-ato"><p><b>${esc(g.nome)}</b>${g.desde ? ` <small>desde ${esc(pesDia(g.desde))}</small>` : ''}</p>${imtDl(pesAtoLinhas(g))}${g.portaria ? '' : `<p>Portaria: ${falta}</p>`}${ato(g) || botoes.gratificacao ? `<div class="imt-docs">${ato(g)}${botoes.gratificacao ? botoes.gratificacao(g) : ''}</div>` : ''}</div>`).join(''))
+    + imtSec('Cargo em comissão', atos(f.comissoes, 'comissao', 'Ato de nomeação')) + imtSec('Gratificação', atos(f.gratificacoes, 'gratificacao', 'Portaria'))
     + imtSec('CPF', f.cpf ? `<p class="imt-nota"><span class="imt-cod">${esc(f.cpf)}</span> Aparece só em parte, para todos.</p>` : '')
     + imtSec('Vínculos anteriores', f.anteriores.length ? `<ul class="cad-itens pes-antes">${f.anteriores.map(v => `<li><span><b>${esc(v.nome)}${v.posto ? `, ${esc(v.posto.empresa)}` : ''}</b><span class="imt-meta">${esc([pesPeriodo(v.desde, v.ate), v.posto && v.posto.nome, v.motivo_fim].filter(Boolean).join(' · '))}</span></span></li>`).join('')}</ul>` : '')
 }

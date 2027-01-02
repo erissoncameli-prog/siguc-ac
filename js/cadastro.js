@@ -7,6 +7,7 @@
 //   ops: [[valor, rótulo]] ou função(d) · vazio: rótulo da opção em branco · atual(d): rótulo do valor guardado que não está nas opções
 //   novo: valor inicial · valor(d): de onde ler, quando não é d[k] · trava(d): frase; o campo aparece, não muda e não vai no pedido
 //   se: [coluna, v => bool]: só aparece (e só é pedido) conforme o valor de um campo anterior; escondido, grava vazio
+//   antes(d): o valor guardado, quando a tela o mostra escrito de outro jeito (valor em reais): é com ele que se vê se mudou
 //   sug(): valores já usados, oferecidos enquanto se escreve · limpa(texto): o que é gravado no lugar do que foi escrito
 //   maiusculas: grava em letra grande · confere(v, dados, d): frase do que está errado · sec: seção da ficha · ver(d): html na ficha (false = fora dela)
 
@@ -83,7 +84,7 @@ function cadMudou(campos, d, dados) {
   const chave = v => _cadVazio(v) ? 'null' : JSON.stringify(Array.isArray(v) ? [...v].sort() : v), r = {}
   for (const c of cadDe(campos, d)) {
     if (!(c.k in dados)) continue
-    const antes = cadValor(c, d), ord = c.t === 'lista' ? JSON.stringify : chave
+    const antes = c.antes ? c.antes(d) : cadValor(c, d), ord = c.t === 'lista' ? JSON.stringify : chave
     if (c.t === 'sim' ? !!antes !== dados[c.k] : (_cadVazio(antes) && _cadVazio(dados[c.k])) ? false : ord(_cadIgualar(c, antes)) !== ord(_cadIgualar(c, dados[c.k]))) r[c.k] = dados[c.k]
   }
   return r

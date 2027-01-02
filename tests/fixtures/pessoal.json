@@ -6,6 +6,7 @@
     "empresa": "Asseio Bom",
     "encerrado_em": null,
     "fim": "2026-10-31",
+    "fonte": null,
     "id": "10000000-0000-4000-8000-000000000002",
     "inicio": "2024-06-01",
     "numero": "4/2024",
@@ -41,13 +42,16 @@
       ]
      }
     ],
-    "processo": null
+    "processo": null,
+    "valor_global": null,
+    "valor_mensal": null
    },
    {
     "cnpj": "11222333000181",
     "empresa": "Limpa Tudo Ltda.",
     "encerrado_em": null,
     "fim": "2027-12-31",
+    "fonte": "Tesouro Estadual",
     "id": "10000000-0000-4000-8000-000000000001",
     "inicio": "2025-01-01",
     "numero": "10/2025",
@@ -102,20 +106,25 @@
       ]
      }
     ],
-    "processo": null
+    "processo": null,
+    "valor_global": 350000.0,
+    "valor_mensal": 13530.0
    },
    {
     "cnpj": null,
     "empresa": "Vigia Certo",
     "encerrado_em": null,
     "fim": null,
+    "fonte": null,
     "id": "10000000-0000-4000-8000-000000000003",
     "inicio": "2026-08-01",
     "numero": "7/2026",
     "objeto": null,
     "observacao": null,
     "postos": [],
-    "processo": null
+    "processo": null,
+    "valor_global": null,
+    "valor_mensal": null
    }
   ],
   "fichas": {
@@ -138,8 +147,10 @@
        "observacao": null,
        "portaria": "Portaria nº 12/2026",
        "portaria_data": "2026-03-02",
+       "recebe": null,
        "sigla": "DIMA",
        "simbolo": "X-3",
+       "tabela": null,
        "unidade_id": "30e232fe-4a64-4b16-1819-616f1ee7a80f",
        "valor": null
       },
@@ -150,6 +161,7 @@
       "unidade_id": "30e232fe-4a64-4b16-1819-616f1ee7a80f"
      }
     ],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [],
@@ -182,7 +194,7 @@
        "cobra": true,
        "k": "simbolo",
        "r": "Símbolo",
-       "t": "texto"
+       "t": "simbolo"
       },
       {
        "cobra": true,
@@ -239,6 +251,7 @@
       "unidade_id": "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9"
      }
     ],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -282,6 +295,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -307,8 +321,10 @@
       "observacao": null,
       "portaria": "Portaria nº 20/2026",
       "portaria_data": null,
+      "recebe": null,
       "sigla": null,
       "simbolo": "G-1",
+      "tabela": null,
       "unidade_id": null,
       "valor": 800.0
      }
@@ -337,7 +353,7 @@
        "cobra": true,
        "k": "simbolo",
        "r": "Símbolo",
-       "t": "texto"
+       "t": "simbolo"
       },
       {
        "cobra": true,
@@ -391,6 +407,7 @@
       "unidade_id": "9711480b-985b-4559-f772-a11685af1d03"
      }
     ],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -436,6 +453,7 @@
       "unidade_id": "892c43a7-7506-9af3-b6cb-0693a6eb1814"
      }
     ],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -472,6 +490,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -504,6 +523,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -538,6 +558,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -570,6 +591,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -604,6 +626,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -636,6 +659,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -668,6 +692,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -700,6 +725,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -731,7 +757,14 @@
     "anteriores": [
      {
       "ate": "2024-12-31",
-      "campos": [],
+      "campos": [
+       {
+        "k": "municipio",
+        "ph": "Rio Branco",
+        "r": "Município onde trabalha",
+        "t": "texto"
+       }
+      ],
       "dados": {},
       "desde": "2024-06-01",
       "id": "10000000-0000-4000-8000-000000000016",
@@ -760,6 +793,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": false,
     "cpf": "***.456.789-**",
     "falta": [],
@@ -781,7 +815,14 @@
     "usuario_id": null,
     "vinculo": {
      "ate": null,
-     "campos": [],
+     "campos": [
+      {
+       "k": "municipio",
+       "ph": "Rio Branco",
+       "r": "Município onde trabalha",
+       "t": "texto"
+      }
+     ],
      "dados": {},
      "desde": "2025-01-01",
      "id": "10000000-0000-4000-8000-000000000017",
@@ -813,6 +854,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": false,
     "cpf": null,
     "falta": [
@@ -839,7 +881,14 @@
     "usuario_id": null,
     "vinculo": {
      "ate": null,
-     "campos": [],
+     "campos": [
+      {
+       "k": "municipio",
+       "ph": "Rio Branco",
+       "r": "Município onde trabalha",
+       "t": "texto"
+      }
+     ],
      "dados": {},
      "desde": "2024-06-01",
      "id": "10000000-0000-4000-8000-000000000018",
@@ -880,6 +929,27 @@
       "unidade_id": "eef4d4bf-4972-6e27-aecf-9f53a4bf7787"
      }
     ],
+    "comissoes": [
+     {
+      "arquivo": false,
+      "ate": null,
+      "desde": "2026-11-03",
+      "doe": null,
+      "especie": "comissao",
+      "id": "10000000-0000-4000-8000-000000000026",
+      "motivo_fim": null,
+      "nome": "Assessora técnica",
+      "observacao": null,
+      "portaria": "Decreto nº 31/2026",
+      "portaria_data": null,
+      "recebe": "efetivo",
+      "sigla": null,
+      "simbolo": "CDAS-1",
+      "tabela": null,
+      "unidade_id": null,
+      "valor": null
+     }
+    ],
     "conta_ativa": false,
     "cpf": null,
     "falta": [
@@ -892,7 +962,30 @@
     "foto_em": null,
     "foto_por": null,
     "funcao": "Engenheira",
-    "gratificacoes": [],
+    "gratificacoes": [
+     {
+      "arquivo": false,
+      "ate": null,
+      "desde": "2026-11-03",
+      "doe": null,
+      "especie": "gratificacao",
+      "id": "10000000-0000-4000-8000-000000000027",
+      "motivo_fim": null,
+      "nome": "Auxílio de Serviço Especial",
+      "observacao": null,
+      "portaria": "Portaria nº 88/2026",
+      "portaria_data": null,
+      "recebe": null,
+      "sigla": null,
+      "simbolo": "ASE-3",
+      "tabela": {
+       "conferido": false,
+       "valor": 848.97
+      },
+      "unidade_id": null,
+      "valor": null
+     }
+    ],
     "id": "10000000-0000-4000-8000-000000000012",
     "nasceu_da_conta": null,
     "nome": "Rosa Pio",
@@ -945,6 +1038,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": false,
     "cpf": null,
     "falta": [
@@ -1019,6 +1113,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": false,
     "cpf": null,
     "falta": [
@@ -1084,6 +1179,7 @@
     "ativo": false,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": false,
     "cpf": null,
     "falta": [],
@@ -1769,6 +1865,228 @@
      "tipo": "nucleo"
     }
    ],
+   "simbolos": [
+    {
+     "codigo": "NES-1",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Natureza Especial",
+     "quem": null,
+     "valor": null
+    },
+    {
+     "codigo": "NES-2",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Natureza Especial",
+     "quem": null,
+     "valor": null
+    },
+    {
+     "codigo": "CDAE-1",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Especial",
+     "quem": null,
+     "valor": 13318.34
+    },
+    {
+     "codigo": "CDAE-2",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Especial",
+     "quem": null,
+     "valor": 19251.2
+    },
+    {
+     "codigo": "CDAE-3",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Especial",
+     "quem": null,
+     "valor": 20586.35
+    },
+    {
+     "codigo": "CDAS-1",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Superior",
+     "quem": null,
+     "valor": 6232.98
+    },
+    {
+     "codigo": "CDAS-2",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Superior",
+     "quem": null,
+     "valor": 7167.93
+    },
+    {
+     "codigo": "CDAS-3",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Superior",
+     "quem": null,
+     "valor": 9479.58
+    },
+    {
+     "codigo": "CDAI-1",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "quem": null,
+     "valor": null
+    },
+    {
+     "codigo": "CDAI-2",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "quem": null,
+     "valor": null
+    },
+    {
+     "codigo": "CDAI-3",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "quem": null,
+     "valor": null
+    },
+    {
+     "codigo": "CDAI-4",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "quem": null,
+     "valor": null
+    },
+    {
+     "codigo": "CDAI-5",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "quem": null,
+     "valor": null
+    },
+    {
+     "codigo": "ASE-1",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "efetivo",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Auxílio de Serviço Especial",
+     "quem": "Secretário",
+     "valor": 433.15
+    },
+    {
+     "codigo": "ASE-2",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "efetivo",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Auxílio de Serviço Especial",
+     "quem": "Secretário",
+     "valor": 606.41
+    },
+    {
+     "codigo": "ASE-3",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "efetivo",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Auxílio de Serviço Especial",
+     "quem": "Secretário",
+     "valor": 848.97
+    },
+    {
+     "codigo": "ASE-4",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "efetivo",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Auxílio de Serviço Especial",
+     "quem": "Secretário",
+     "valor": 1188.56
+    },
+    {
+     "codigo": "ASE-5",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "efetivo",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Auxílio de Serviço Especial",
+     "quem": "Secretário",
+     "valor": 1545.13
+    },
+    {
+     "codigo": "ASE-6",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "efetivo",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Auxílio de Serviço Especial",
+     "quem": "Secretário",
+     "valor": 2008.67
+    },
+    {
+     "codigo": "ASE-7",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "efetivo",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Auxílio de Serviço Especial",
+     "quem": "Governo do Estado",
+     "valor": null
+    },
+    {
+     "codigo": "ASE-8",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "efetivo",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Auxílio de Serviço Especial",
+     "quem": "Governo do Estado",
+     "valor": 4812.8
+    },
+    {
+     "codigo": "ASE-9",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "efetivo",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Auxílio de Serviço Especial",
+     "quem": "Governo do Estado",
+     "valor": 5146.59
+    }
+   ],
    "tipos": [
     {
      "ativo": true,
@@ -1807,7 +2125,7 @@
        "cobra": true,
        "k": "simbolo",
        "r": "Símbolo",
-       "t": "texto"
+       "t": "simbolo"
       },
       {
        "cobra": true,
@@ -1837,7 +2155,14 @@
     },
     {
      "ativo": true,
-     "campos": [],
+     "campos": [
+      {
+       "k": "municipio",
+       "ph": "Rio Branco",
+       "r": "Município onde trabalha",
+       "t": "texto"
+      }
+     ],
      "cobra_prazo": false,
      "codigo": "terceirizado",
      "desde": "Começou em",
@@ -2009,6 +2334,7 @@
     "empresa": "Asseio Bom",
     "encerrado_em": null,
     "fim": "2026-10-31",
+    "fonte": null,
     "id": "10000000-0000-4000-8000-000000000002",
     "inicio": "2024-06-01",
     "numero": "4/2024",
@@ -2044,13 +2370,16 @@
       ]
      }
     ],
-    "processo": null
+    "processo": null,
+    "valor_global": null,
+    "valor_mensal": null
    },
    {
     "cnpj": "11222333000181",
     "empresa": "Limpa Tudo Ltda.",
     "encerrado_em": null,
     "fim": "2027-12-31",
+    "fonte": "Tesouro Estadual",
     "id": "10000000-0000-4000-8000-000000000001",
     "inicio": "2025-01-01",
     "numero": "10/2025",
@@ -2105,20 +2434,25 @@
       ]
      }
     ],
-    "processo": null
+    "processo": null,
+    "valor_global": 350000.0,
+    "valor_mensal": 13530.0
    },
    {
     "cnpj": null,
     "empresa": "Vigia Certo",
     "encerrado_em": null,
     "fim": null,
+    "fonte": null,
     "id": "10000000-0000-4000-8000-000000000003",
     "inicio": "2026-08-01",
     "numero": "7/2026",
     "objeto": null,
     "observacao": null,
     "postos": [],
-    "processo": null
+    "processo": null,
+    "valor_global": null,
+    "valor_mensal": null
    }
   ],
   "fichas": {
@@ -2141,8 +2475,10 @@
        "observacao": null,
        "portaria": "Portaria nº 12/2026",
        "portaria_data": "2026-03-02",
+       "recebe": null,
        "sigla": "DIMA",
        "simbolo": "X-3",
+       "tabela": null,
        "unidade_id": "30e232fe-4a64-4b16-1819-616f1ee7a80f",
        "valor": null
       },
@@ -2153,6 +2489,7 @@
       "unidade_id": "30e232fe-4a64-4b16-1819-616f1ee7a80f"
      }
     ],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [],
@@ -2185,7 +2522,7 @@
        "cobra": true,
        "k": "simbolo",
        "r": "Símbolo",
-       "t": "texto"
+       "t": "simbolo"
       },
       {
        "cobra": true,
@@ -2242,6 +2579,7 @@
       "unidade_id": "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9"
      }
     ],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -2278,6 +2616,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -2303,8 +2642,10 @@
       "observacao": null,
       "portaria": "Portaria nº 20/2026",
       "portaria_data": null,
+      "recebe": null,
       "sigla": null,
       "simbolo": "G-1",
+      "tabela": null,
       "unidade_id": null,
       "valor": 800.0
      }
@@ -2333,7 +2674,7 @@
        "cobra": true,
        "k": "simbolo",
        "r": "Símbolo",
-       "t": "texto"
+       "t": "simbolo"
       },
       {
        "cobra": true,
@@ -2387,6 +2728,7 @@
       "unidade_id": "9711480b-985b-4559-f772-a11685af1d03"
      }
     ],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -2432,6 +2774,7 @@
       "unidade_id": "892c43a7-7506-9af3-b6cb-0693a6eb1814"
      }
     ],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -2468,6 +2811,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -2500,6 +2844,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -2534,6 +2879,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -2566,6 +2912,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -2600,6 +2947,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -2632,6 +2980,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -2664,6 +3013,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -2696,6 +3046,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -2727,7 +3078,14 @@
     "anteriores": [
      {
       "ate": "2024-12-31",
-      "campos": [],
+      "campos": [
+       {
+        "k": "municipio",
+        "ph": "Rio Branco",
+        "r": "Município onde trabalha",
+        "t": "texto"
+       }
+      ],
       "dados": {},
       "desde": "2024-06-01",
       "id": "10000000-0000-4000-8000-000000000016",
@@ -2756,6 +3114,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": false,
     "cpf": "***.456.789-**",
     "falta": [],
@@ -2777,7 +3136,14 @@
     "usuario_id": null,
     "vinculo": {
      "ate": null,
-     "campos": [],
+     "campos": [
+      {
+       "k": "municipio",
+       "ph": "Rio Branco",
+       "r": "Município onde trabalha",
+       "t": "texto"
+      }
+     ],
      "dados": {},
      "desde": "2025-01-01",
      "id": "10000000-0000-4000-8000-000000000017",
@@ -2809,6 +3175,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": false,
     "cpf": null,
     "falta": [
@@ -2835,7 +3202,14 @@
     "usuario_id": null,
     "vinculo": {
      "ate": null,
-     "campos": [],
+     "campos": [
+      {
+       "k": "municipio",
+       "ph": "Rio Branco",
+       "r": "Município onde trabalha",
+       "t": "texto"
+      }
+     ],
      "dados": {},
      "desde": "2024-06-01",
      "id": "10000000-0000-4000-8000-000000000018",
@@ -2876,6 +3250,27 @@
       "unidade_id": "eef4d4bf-4972-6e27-aecf-9f53a4bf7787"
      }
     ],
+    "comissoes": [
+     {
+      "arquivo": false,
+      "ate": null,
+      "desde": "2026-11-03",
+      "doe": null,
+      "especie": "comissao",
+      "id": "10000000-0000-4000-8000-000000000026",
+      "motivo_fim": null,
+      "nome": "Assessora técnica",
+      "observacao": null,
+      "portaria": "Decreto nº 31/2026",
+      "portaria_data": null,
+      "recebe": "efetivo",
+      "sigla": null,
+      "simbolo": "CDAS-1",
+      "tabela": null,
+      "unidade_id": null,
+      "valor": null
+     }
+    ],
     "conta_ativa": false,
     "cpf": null,
     "falta": [
@@ -2888,7 +3283,30 @@
     "foto_em": null,
     "foto_por": null,
     "funcao": "Engenheira",
-    "gratificacoes": [],
+    "gratificacoes": [
+     {
+      "arquivo": false,
+      "ate": null,
+      "desde": "2026-11-03",
+      "doe": null,
+      "especie": "gratificacao",
+      "id": "10000000-0000-4000-8000-000000000027",
+      "motivo_fim": null,
+      "nome": "Auxílio de Serviço Especial",
+      "observacao": null,
+      "portaria": "Portaria nº 88/2026",
+      "portaria_data": null,
+      "recebe": null,
+      "sigla": null,
+      "simbolo": "ASE-3",
+      "tabela": {
+       "conferido": false,
+       "valor": 848.97
+      },
+      "unidade_id": null,
+      "valor": null
+     }
+    ],
     "id": "10000000-0000-4000-8000-000000000012",
     "nasceu_da_conta": null,
     "nome": "Rosa Pio",
@@ -2941,6 +3359,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": false,
     "cpf": null,
     "falta": [
@@ -3015,6 +3434,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": false,
     "cpf": null,
     "falta": [
@@ -3080,6 +3500,7 @@
     "ativo": false,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": false,
     "cpf": null,
     "falta": [],
@@ -3749,6 +4170,228 @@
      "tipo": "nucleo"
     }
    ],
+   "simbolos": [
+    {
+     "codigo": "NES-1",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Natureza Especial",
+     "quem": null,
+     "valor": null
+    },
+    {
+     "codigo": "NES-2",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Natureza Especial",
+     "quem": null,
+     "valor": null
+    },
+    {
+     "codigo": "CDAE-1",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Especial",
+     "quem": null,
+     "valor": 13318.34
+    },
+    {
+     "codigo": "CDAE-2",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Especial",
+     "quem": null,
+     "valor": 19251.2
+    },
+    {
+     "codigo": "CDAE-3",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Especial",
+     "quem": null,
+     "valor": 20586.35
+    },
+    {
+     "codigo": "CDAS-1",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Superior",
+     "quem": null,
+     "valor": 6232.98
+    },
+    {
+     "codigo": "CDAS-2",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Superior",
+     "quem": null,
+     "valor": 7167.93
+    },
+    {
+     "codigo": "CDAS-3",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Superior",
+     "quem": null,
+     "valor": 9479.58
+    },
+    {
+     "codigo": "CDAI-1",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "quem": null,
+     "valor": null
+    },
+    {
+     "codigo": "CDAI-2",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "quem": null,
+     "valor": null
+    },
+    {
+     "codigo": "CDAI-3",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "quem": null,
+     "valor": null
+    },
+    {
+     "codigo": "CDAI-4",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "quem": null,
+     "valor": null
+    },
+    {
+     "codigo": "CDAI-5",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "quem": null,
+     "valor": null
+    },
+    {
+     "codigo": "ASE-1",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "efetivo",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Auxílio de Serviço Especial",
+     "quem": "Secretário",
+     "valor": 433.15
+    },
+    {
+     "codigo": "ASE-2",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "efetivo",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Auxílio de Serviço Especial",
+     "quem": "Secretário",
+     "valor": 606.41
+    },
+    {
+     "codigo": "ASE-3",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "efetivo",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Auxílio de Serviço Especial",
+     "quem": "Secretário",
+     "valor": 848.97
+    },
+    {
+     "codigo": "ASE-4",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "efetivo",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Auxílio de Serviço Especial",
+     "quem": "Secretário",
+     "valor": 1188.56
+    },
+    {
+     "codigo": "ASE-5",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "efetivo",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Auxílio de Serviço Especial",
+     "quem": "Secretário",
+     "valor": 1545.13
+    },
+    {
+     "codigo": "ASE-6",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "efetivo",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Auxílio de Serviço Especial",
+     "quem": "Secretário",
+     "valor": 2008.67
+    },
+    {
+     "codigo": "ASE-7",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "efetivo",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Auxílio de Serviço Especial",
+     "quem": "Governo do Estado",
+     "valor": null
+    },
+    {
+     "codigo": "ASE-8",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "efetivo",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Auxílio de Serviço Especial",
+     "quem": "Governo do Estado",
+     "valor": 4812.8
+    },
+    {
+     "codigo": "ASE-9",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "efetivo",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Auxílio de Serviço Especial",
+     "quem": "Governo do Estado",
+     "valor": 5146.59
+    }
+   ],
    "tipos": [
     {
      "ativo": true,
@@ -3787,7 +4430,7 @@
        "cobra": true,
        "k": "simbolo",
        "r": "Símbolo",
-       "t": "texto"
+       "t": "simbolo"
       },
       {
        "cobra": true,
@@ -3817,7 +4460,14 @@
     },
     {
      "ativo": true,
-     "campos": [],
+     "campos": [
+      {
+       "k": "municipio",
+       "ph": "Rio Branco",
+       "r": "Município onde trabalha",
+       "t": "texto"
+      }
+     ],
      "cobra_prazo": false,
      "codigo": "terceirizado",
      "desde": "Começou em",
@@ -4004,8 +4654,10 @@
        "observacao": null,
        "portaria": "Portaria nº 12/2026",
        "portaria_data": "2026-03-02",
+       "recebe": null,
        "sigla": "DIMA",
        "simbolo": "X-3",
+       "tabela": null,
        "unidade_id": "30e232fe-4a64-4b16-1819-616f1ee7a80f",
        "valor": null
       },
@@ -4016,6 +4668,7 @@
       "unidade_id": "30e232fe-4a64-4b16-1819-616f1ee7a80f"
      }
     ],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [],
@@ -4048,7 +4701,7 @@
        "cobra": true,
        "k": "simbolo",
        "r": "Símbolo",
-       "t": "texto"
+       "t": "simbolo"
       },
       {
        "cobra": true,
@@ -4105,6 +4758,7 @@
       "unidade_id": "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9"
      }
     ],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -4141,6 +4795,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -4166,8 +4821,10 @@
       "observacao": null,
       "portaria": "Portaria nº 20/2026",
       "portaria_data": null,
+      "recebe": null,
       "sigla": null,
       "simbolo": "G-1",
+      "tabela": null,
       "unidade_id": null,
       "valor": 800.0
      }
@@ -4196,7 +4853,7 @@
        "cobra": true,
        "k": "simbolo",
        "r": "Símbolo",
-       "t": "texto"
+       "t": "simbolo"
       },
       {
        "cobra": true,
@@ -4250,6 +4907,7 @@
       "unidade_id": "9711480b-985b-4559-f772-a11685af1d03"
      }
     ],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -4295,6 +4953,7 @@
       "unidade_id": "892c43a7-7506-9af3-b6cb-0693a6eb1814"
      }
     ],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -4331,6 +4990,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -4363,6 +5023,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": true,
     "cpf": null,
     "falta": [
@@ -4404,6 +5065,27 @@
       "unidade_id": "eef4d4bf-4972-6e27-aecf-9f53a4bf7787"
      }
     ],
+    "comissoes": [
+     {
+      "arquivo": false,
+      "ate": null,
+      "desde": "2026-11-03",
+      "doe": null,
+      "especie": "comissao",
+      "id": "10000000-0000-4000-8000-000000000026",
+      "motivo_fim": null,
+      "nome": "Assessora técnica",
+      "observacao": null,
+      "portaria": "Decreto nº 31/2026",
+      "portaria_data": null,
+      "recebe": "efetivo",
+      "sigla": null,
+      "simbolo": "CDAS-1",
+      "tabela": null,
+      "unidade_id": null,
+      "valor": null
+     }
+    ],
     "conta_ativa": false,
     "cpf": null,
     "falta": [
@@ -4416,7 +5098,30 @@
     "foto_em": null,
     "foto_por": null,
     "funcao": "Engenheira",
-    "gratificacoes": [],
+    "gratificacoes": [
+     {
+      "arquivo": false,
+      "ate": null,
+      "desde": "2026-11-03",
+      "doe": null,
+      "especie": "gratificacao",
+      "id": "10000000-0000-4000-8000-000000000027",
+      "motivo_fim": null,
+      "nome": "Auxílio de Serviço Especial",
+      "observacao": null,
+      "portaria": "Portaria nº 88/2026",
+      "portaria_data": null,
+      "recebe": null,
+      "sigla": null,
+      "simbolo": "ASE-3",
+      "tabela": {
+       "conferido": false,
+       "valor": 848.97
+      },
+      "unidade_id": null,
+      "valor": null
+     }
+    ],
     "id": "10000000-0000-4000-8000-000000000012",
     "nasceu_da_conta": null,
     "nome": "Rosa Pio",
@@ -4469,6 +5174,7 @@
     "ativo": true,
     "chefia": false,
     "chefias": [],
+    "comissoes": [],
     "conta_ativa": false,
     "cpf": null,
     "falta": [
@@ -4885,6 +5591,228 @@
      "tipo": "nucleo"
     }
    ],
+   "simbolos": [
+    {
+     "codigo": "NES-1",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Natureza Especial",
+     "quem": null,
+     "valor": null
+    },
+    {
+     "codigo": "NES-2",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Natureza Especial",
+     "quem": null,
+     "valor": null
+    },
+    {
+     "codigo": "CDAE-1",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Especial",
+     "quem": null,
+     "valor": 13318.34
+    },
+    {
+     "codigo": "CDAE-2",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Especial",
+     "quem": null,
+     "valor": 19251.2
+    },
+    {
+     "codigo": "CDAE-3",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Especial",
+     "quem": null,
+     "valor": 20586.35
+    },
+    {
+     "codigo": "CDAS-1",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Superior",
+     "quem": null,
+     "valor": 6232.98
+    },
+    {
+     "codigo": "CDAS-2",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Superior",
+     "quem": null,
+     "valor": 7167.93
+    },
+    {
+     "codigo": "CDAS-3",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Superior",
+     "quem": null,
+     "valor": 9479.58
+    },
+    {
+     "codigo": "CDAI-1",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "quem": null,
+     "valor": null
+    },
+    {
+     "codigo": "CDAI-2",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "quem": null,
+     "valor": null
+    },
+    {
+     "codigo": "CDAI-3",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "quem": null,
+     "valor": null
+    },
+    {
+     "codigo": "CDAI-4",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "quem": null,
+     "valor": null
+    },
+    {
+     "codigo": "CDAI-5",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "comissao",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Chefia, Direção e Assessoramento Intermediário",
+     "quem": null,
+     "valor": null
+    },
+    {
+     "codigo": "ASE-1",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "efetivo",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Auxílio de Serviço Especial",
+     "quem": "Secretário",
+     "valor": 433.15
+    },
+    {
+     "codigo": "ASE-2",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "efetivo",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Auxílio de Serviço Especial",
+     "quem": "Secretário",
+     "valor": 606.41
+    },
+    {
+     "codigo": "ASE-3",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "efetivo",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Auxílio de Serviço Especial",
+     "quem": "Secretário",
+     "valor": 848.97
+    },
+    {
+     "codigo": "ASE-4",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "efetivo",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Auxílio de Serviço Especial",
+     "quem": "Secretário",
+     "valor": 1188.56
+    },
+    {
+     "codigo": "ASE-5",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "efetivo",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Auxílio de Serviço Especial",
+     "quem": "Secretário",
+     "valor": 1545.13
+    },
+    {
+     "codigo": "ASE-6",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "efetivo",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Auxílio de Serviço Especial",
+     "quem": "Secretário",
+     "valor": 2008.67
+    },
+    {
+     "codigo": "ASE-7",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "efetivo",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Auxílio de Serviço Especial",
+     "quem": "Governo do Estado",
+     "valor": null
+    },
+    {
+     "codigo": "ASE-8",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "efetivo",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Auxílio de Serviço Especial",
+     "quem": "Governo do Estado",
+     "valor": 4812.8
+    },
+    {
+     "codigo": "ASE-9",
+     "conferido": false,
+     "desde": "2027-01-06",
+     "especie": "efetivo",
+     "fonte": "Notícias sobre a reforma, 12/2026",
+     "grupo": "Auxílio de Serviço Especial",
+     "quem": "Governo do Estado",
+     "valor": 5146.59
+    }
+   ],
    "tipos": [
     {
      "ativo": true,
@@ -4923,7 +5851,7 @@
        "cobra": true,
        "k": "simbolo",
        "r": "Símbolo",
-       "t": "texto"
+       "t": "simbolo"
       },
       {
        "cobra": true,
@@ -4953,7 +5881,14 @@
     },
     {
      "ativo": true,
-     "campos": [],
+     "campos": [
+      {
+       "k": "municipio",
+       "ph": "Rio Branco",
+       "r": "Município onde trabalha",
+       "t": "texto"
+      }
+     ],
      "cobra_prazo": false,
      "codigo": "terceirizado",
      "desde": "Começou em",
@@ -5123,6 +6058,7 @@
   "ativo": true,
   "chefia": false,
   "chefias": [],
+  "comissoes": [],
   "conta_ativa": true,
   "cpf": null,
   "funcao": "Gestor da unidade",
@@ -5138,8 +6074,10 @@
     "nome": "Função gratificada",
     "portaria": "Portaria nº 20/2026",
     "portaria_data": null,
+    "recebe": null,
     "sigla": null,
     "simbolo": "G-1",
+    "tabela": null,
     "unidade_id": null,
     "valor": 800.0
    }
@@ -5165,7 +6103,7 @@
      "cobra": true,
      "k": "simbolo",
      "r": "Símbolo",
-     "t": "texto"
+     "t": "simbolo"
     },
     {
      "cobra": true,

@@ -52,4 +52,3 @@ SELECT ok((SELECT dados = '{"cargo": "Analista", "matricula": "55"}' AND desde =
 SELECT recusa(format('SELECT pessoal_importar(%L)', jsonb_build_array(jsonb_build_object('nome', 'Entra Não', 'unidade_id', uni('DAF')), jsonb_build_object('nome', 'Rosa Pio', 'unidade_id', uni('DUC'), 'vinculo', '{"tipo": "outro", "dados": {"qual": "Voluntária"}}'::jsonb))), 'vínculo diferente na planilha', 'já tem outro vínculo');
 SELECT ok(srv('Entra Não') IS NULL, 'e nada fica pela metade'), recusa(format('SELECT pessoal_importar(%L)', jsonb_build_array(jsonb_build_object('nome', 'Cpf Ruim', 'unidade_id', uni('DAF'), 'cpf', '123'))), 'CPF errado na planilha', 'não confere');
 SELECT eu(1), recusa('SELECT pessoal_importar(''[{}]'')', 'diretora não importa', 'Só quem cuida');
-DO $$ BEGIN RAISE NOTICE 'TUDO CERTO'; END $$;

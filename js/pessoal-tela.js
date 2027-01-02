@@ -1,5 +1,5 @@
 // Quadro de pessoal (Administrativo): a lista de todos, a ficha e os formulários. Regras em js/pessoal.js, contratos em js/pessoal-contratos.js,
-// planilha e fotos em js/pessoal-planilha.js. Prefixo pes. Tudo por função do banco (migration 481).
+// cargos e faixas da lei em js/pessoal-cargos.js, planilha e fotos em js/pessoal-planilha.js. Prefixo pes. Tudo por função do banco (migration 481).
 
 const PES = { q: null, contratos: [], T: {}, eu: null }
 const pesSetor = id => PES.q.setores.find(s => s.id === id)
@@ -33,18 +33,19 @@ async function pesIniciar() {
   PES.q = q
   cadMontar(gerarLayout('Quadro de pessoal', 'quadro-pessoal'), imtAbasHTML('pes', 'O que ver', [{ id: 'pessoas', rotulo: 'Pessoas', icone: 'users' }, ...(q.tudo ? [{ id: 'contratos', rotulo: 'Contratos', icone: 'file-text' }] : [])]))
   const comum = { acoes: document.getElementById('pes-acoes'), eu: eu.id }, T = PES.T
+  comum.clique = ev => { const x = ev.target.closest('[data-srv]'); if (x) ({ planilha: srvPlanilha, fotos: srvFotos, tabela: pcgTabela, cuida: pesCuida })[x.dataset.srv]() }
   const b = (e, acao, icone, rotulo) => e ? `<button type="button" class="imt-cab-b" data-srv="${acao}" aria-label="${rotulo}">${bico(icone)}</button>` : `<button type="button" class="btn btn-secondary" data-srv="${acao}">${bico(icone)} ${rotulo}</button>`
   T.pessoas = cadTela({ ...comum, id: 'pesl', el: document.getElementById('pes-pessoas'), chave: 'siguc_pessoal_tela', um: 'pessoa', varios: 'pessoas', fem: true, buscar: 'Buscar pessoa, função, setor ou empresa…', antigas: (n, on) => on ? 'Esconder quem saiu' : `Mostrar quem saiu (${n})`,
     vazia: 'Ninguém para mostrar.', def: PES_DEF, lista: () => PES.q.pessoas, agrupar: { situacao: 'O que falta', vinculo: 'Vínculo', lugar: 'Setor' }, agruparDe: q.cadastra ? 'situacao' : 'vinculo',
     novo: q.cadastra ? { rotulo: 'Nova pessoa', abrir: () => pesNova() } : null,
-    mais: e => (q.cadastra ? b(e, 'planilha', 'upload', 'Trazer planilha') + b(e, 'fotos', 'camera', 'Várias fotos') : '') + (q.admin ? b(e, 'cuida', 'key', 'Quem cuida') : ''),
-    clique: ev => { const x = ev.target.closest('[data-srv]'); if (x) ({ planilha: srvPlanilha, fotos: srvFotos, cuida: pesCuida })[x.dataset.srv]() },
+    mais: e => (q.cadastra ? b(e, 'planilha', 'upload', 'Trazer planilha') + b(e, 'fotos', 'camera', 'Várias fotos') + b(e, 'tabela', 'list', 'Cargos da lei') : '') + (q.admin ? b(e, 'cuida', 'key', 'Quem cuida') : ''),
+    clique: comum.clique,
     linha: p => { const k = pesSit(p), t = pesTipo(p.tipo); return { titulo: p.nome, meta: esc([p.funcao, pesSiglas(p)].filter(Boolean).join(' · ')), sit: k === 'ok' ? t.nome : PES_SIT[k].curto || PES_SIT[k].rotulo, nivel: k === 'ok' ? 'neutro' : PES_NIVEL[k], extra: esc([p.chefias.length ? 'Chefia' : '', k !== 'ok' && t ? t.nome : p.texto].filter(Boolean).join(' · ')) } },
     completar: async p => { const r = await pesRpc('pessoal_ficha', { p_id: p.id }); return r.error ? r : { data: r.data && { ...p, ...r.data } } },
     foto: p => pesMudaFoto(p) ? cadFotoHTML({ nome: p.nome }) : `<div class="avatar-foto-wrap pes-rosto" aria-hidden="true"><div class="avatar-foto-anel"></div><div class="avatar-foto">${esc(iniciais(p.nome))}${p.foto ? `<span ${fotoAttr(p.foto)}></span>` : ''}</div></div>`,
     aoDesenhar: f => { const p = T.pessoas.det; if (p && p.nome && pesMudaFoto(p)) cadFotoLigar(f, { nome: p.nome, url: p.foto, certo: 'Foto guardada. Já aparece no organograma.' }, x => pesTrocarFoto(p, x), () => pesCarregar(p.id)) },
     titulo: p => p.nome, sub: p => esc([p.funcao, pesSiglas(p)].filter(Boolean).join(' · ')), sit: p => { const k = pesSit(p); return [PES_SIT[k].um || PES_SIT[k].rotulo, PES_NIVEL[k]] }, passo: pesPasso, corpo: pesCorpo, acao: pesAcao })
-  if (q.tudo) T.contratos = pecTela(comum, document.getElementById('pes-contratos'))
+  if (q.tudo) T.contratos = pecTela({ ...comum, mais: e => q.cadastra ? b(e, 'planilha', 'upload', 'Trazer planilha') : '' }, document.getElementById('pes-contratos'))
   PES.abas = cadAbas(T)
   const { ver, item } = imtLerEndereco()
   await PES.abas.ir(ver)
@@ -69,7 +70,7 @@ function pesPasso(p) {
   if (!PES.q.cadastra || k === 'ok') return null
   if (k === 'saida') return PES.q.admin ? { texto: 'Saiu da Secretaria e ainda consegue entrar no Sigabio. Desative a conta em Usuários.', html: cadConta(p.usuario_id, 'Abrir a conta') } : { texto: 'Saiu da Secretaria e a conta continua ativa. Só o Super Admin desativa, e ele já foi avisado.' }
   if (k === 'setor') return p.conta_ativa ? { texto: `${frase}. O setor de quem tem conta se registra na Estrutura Organizacional${PES.q.admin ? '' : ', pelo Super Admin'}.`, html: PES.q.admin ? cadLink(`estrutura-organizacional.html?ver=pessoas&item=${encodeURIComponent(p.usuario_id)}`, 'Informar o setor') : '' } : { texto: 'O setor foi desativado e a pessoa sumiu do organograma. Diga onde ela trabalha agora.', acao: 'editar', rotulo: 'Escolher o setor' }
-  if (k === 'portaria') { const c = p.chefias.find(x => !(x.ato && x.ato.portaria)); return { texto: `${frase}.`, acao: c ? 'chefia' : 'grat-editar', rotulo: 'Informar a portaria' } }
+  if (k === 'portaria') { const c = p.chefias.find(x => !(x.ato && x.ato.portaria)), m = !c && p.comissoes.some(x => !x.portaria); return { texto: `${frase}.`, acao: c ? 'chefia' : m ? 'com-editar' : 'grat-editar', rotulo: m ? 'Informar o ato' : 'Informar a portaria' } }
   if (k === 'prazo') return { texto: `${frase}. ${/empresa/.test(frase) ? 'Mude a equipe de contrato na aba Contratos, ou registre a saída.' : 'Renovou: corrija o prazo. Terminou: registre a saída ou o novo vínculo.'}`, ...(/empresa/.test(frase) ? { acao: 'contrato', rotulo: 'Ver o contrato' } : { acao: 'corrigir', rotulo: 'Corrigir o prazo' }) }
   if (k === 'conta') return { texto: `Existe uma conta ativa com o nome ${p.parecida.nome}. Se for a mesma pessoa, ligue: ela aparece uma vez só.`, acao: 'ligar', rotulo: 'É a mesma pessoa' }
   if (k === 'vinculo') return { texto: 'Diga se é efetivo, comissionado, terceirizado ou outro. O formulário pede só o que aquele vínculo exige.', acao: 'novo-vinculo', rotulo: 'Informar o vínculo' }
@@ -81,6 +82,7 @@ function pesCorpo(p) {
   const botoes = muda ? {
     vinculo: v => v ? cadBtn('corrigir', 'Corrigir') + cadBtn('novo-vinculo', 'Mudou de vínculo') : cadBtn('novo-vinculo', 'Informar o vínculo'),
     chefia: c => cadBtn('chefia', c.ato ? 'Editar' : 'Informar a portaria', ` data-id="${esc(c.unidade_id)}"`), gratificacao: g => cadBtn('grat-editar', 'Editar', ` data-id="${esc(g.id)}"`) + cadBtn('grat-fim', 'Terminou', ` data-id="${esc(g.id)}"`),
+    comissao: g => cadBtn('com-editar', 'Editar', ` data-id="${esc(g.id)}"`) + cadBtn('grat-fim', 'Terminou', ` data-id="${esc(g.id)}"`),
   } : {}
   const conta = p.conta_ativa ? `<p class="imt-nota">Tem conta: nome, função, setor e foto vêm dela.</p><div class="imt-docs">${cadConta(p.usuario_id, 'Abrir a conta')}${muda && !p.nasceu_da_conta ? cadBtn('desligar', 'Não é a mesma pessoa') : ''}</div>`
     : `<p class="imt-nota">Não tem, e não precisa: serve para quem não usa o sistema.</p>${muda && PES.q.contas && PES.q.contas.length ? `<div class="imt-docs">${cadBtn('conta', 'Ganhou conta: ligar')}</div>` : ''}`
@@ -88,8 +90,8 @@ function pesCorpo(p) {
     + `<div class="pes-parte"><h4>${bico('users')} Todos veem no organograma</h4>${imtDl([['Nome', esc(p.nome)], ['Função', esc(p.funcao || '')], ['Setor', (p.setores || []).map(id => esc(pesNome(pesSetor(id)))).join('<br>')]])}${muda ? `<div class="imt-docs">${p.conta_ativa ? '' : cadBtn('editar', 'Editar')}${!p.conta_ativa && p.foto ? cadBtn('tirar-foto', 'Tirar a foto') : ''}</div>` : ''}</div>`
     + `<div class="pes-parte fechado"><h4>${bico('lock')} Fechado</h4><p class="imt-nota">Só Super Admin, secretário, diretores e quem cuida do pessoal veem daqui para baixo. Cada ficha aberta fica registrada.</p>
       ${p.ativo ? '' : imtSec('Saída', imtDl([['Último dia', esc(pesDia(p.saiu_em))], ['Motivo', esc(p.saiu_motivo || '')]]))}${pesFechadoHTML(p, botoes)}
-      ${muda ? `<div class="imt-docs pes-mais">${cadBtn('gratificacao', 'Registrar gratificação')}${cadBtn('cpf', p.cpf ? 'Corrigir o CPF' : 'Informar o CPF')}${cadBtn('saiu', 'Saiu da Secretaria')}</div>` : ''}
-      ${imtSec('Portarias e gratificações anteriores', p.terminadas.length ? cadLinhas(p.terminadas.map(f => [esc(f.especie === 'chefia' ? 'Chefia: ' + f.sigla : f.nome), esc([pesPeriodo(f.desde, f.ate), f.portaria, f.motivo_fim].filter(Boolean).join(' · ')), f.arquivo ? `<button type="button" class="btn btn-sm btn-secondary" data-pes-arquivo="${esc(f.id)}">Abrir a portaria</button>` : ''])) : '')}</div>`
+      ${muda ? `<div class="imt-docs pes-mais">${pcgEfetivo(p) ? cadBtn('comissao', 'Registrar cargo em comissão') : ''}${cadBtn('gratificacao', 'Registrar gratificação')}${cadBtn('cpf', p.cpf ? 'Corrigir o CPF' : 'Informar o CPF')}${cadBtn('saiu', 'Saiu da Secretaria')}</div>` : ''}
+      ${imtSec('Chefias, cargos e gratificações anteriores', p.terminadas.length ? cadLinhas(p.terminadas.map(f => [esc(f.especie === 'chefia' ? 'Chefia: ' + f.sigla : f.nome), esc([pesPeriodo(f.desde, f.ate), f.portaria, f.motivo_fim].filter(Boolean).join(' · ')), f.arquivo ? `<button type="button" class="btn btn-sm btn-secondary" data-pes-arquivo="${esc(f.id)}">Abrir o ato</button>` : ''])) : '')}</div>`
     + imtSec('Conta no Sigabio', p.ativo ? conta : '')
     + (p.acessos ? imtSec('Quem abriu esta ficha', p.acessos.length ? cadLinhas(p.acessos.map(a => [esc(a.nome), esc(`${a.o_que === 'arquivo' ? 'Abriu a portaria' : 'Viu a ficha'} em ${imtDataHora(a.ultima)}${a.vezes > 1 ? `, ${a.vezes} vezes no dia` : ''}`)])) : '<p class="imt-nota">Ninguém ainda.</p>') : '')
 }
@@ -105,7 +107,7 @@ const PES_CAMPOS = [
 const pesCampoValor = (k, r, v, x = {}) => ({ k, r, ph: '1.650,00', novo: pesDigitado(v), limpa: pesValor, confere: n => Number.isNaN(n) ? `Confira o valor em ${r}.` : '', ...x })
 // Os campos de cada vínculo vêm do banco (servidor_vinculo_tipos): tipo novo lá aparece aqui sozinho.
 function pesCamposVinculo(v, { depois, desdeObr, dica } = {}) {
-  const l = [{ k: 'tipo', r: 'Vínculo', t: 'escolha', obr: !depois, depois, vazio: depois ? 'Informar depois' : 'Escolha…', novo: v ? v.tipo : '', ops: PES.q.tipos.map(t => [t.codigo, t.nome]) },
+  const l = [{ k: 'tipo', r: 'Vínculo', t: 'escolha', obr: !depois, depois, vazio: depois ? 'Informar depois' : 'Escolha…', novo: v ? v.tipo : '', ops: PES.q.tipos.map(t => [t.codigo, t.nome]), dica: depois ? '' : 'Servidor efetivo ou cedido nomeado para cargo em comissão continua efetivo ou cedido. O cargo entra depois, na ficha.' },
     { k: 'desde', r: 'Começou em', t: 'data', obr: desdeObr, novo: v ? v.desde : '', se: ['tipo', Boolean], dica: dica || 'Se não souber, deixe em branco.' }]
   const postos = PES.contratos.filter(c => pecVivo(c) || (v && v.posto && v.posto.contrato_id === c.id)).flatMap(c => c.postos.filter(p => p.ativo || (v && v.posto_id === p.id)).map(p => [p.id, `${[p.nome, p.jornada].filter(Boolean).join(', ')} · ${c.empresa}, contrato ${c.numero}`]))
   l.push({ k: 'posto', r: 'Contrato e posto', t: 'escolha', largo: true, depois: true, vazio: postos.length ? 'Informar depois' : 'Nenhum contrato cadastrado ainda', novo: v ? v.posto_id || '' : '', ops: postos, se: ['tipo', x => x === 'terceirizado'], dica: 'Empresa, salário e custo vêm do posto. Cadastre os contratos na aba Contratos.' })
@@ -113,7 +115,7 @@ function pesCamposVinculo(v, { depois, desdeObr, dica } = {}) {
     const so = ['tipo', x => x === t.codigo], dados = v && v.tipo === t.codigo ? v.dados : {}
     for (const c of t.campos) {
       const x = { k: `${t.codigo}__${c.k}`, r: c.r, se: so, obr: !!c.obr, depois: !!c.cobra, ph: c.ph || '', dica: c.dica, novo: dados[c.k] || '' }
-      l.push(c.t === 'valor' ? pesCampoValor(x.k, x.r, dados[c.k], { se: so, obr: x.obr, depois: x.depois }) : c.t === 'data' ? { ...x, t: 'data' } : c.t === 'escolha' || c.t === 'projeto' ? { ...x, t: 'escolha', vazio: 'Escolha…', ops: c.t === 'projeto' ? PES.q.projetos : c.ops } : { ...x, confere: s => s && s.length > 160 ? `${c.r}: use até 160 letras.` : '' })
+      l.push(c.t === 'valor' ? pesCampoValor(x.k, x.r, dados[c.k], { se: so, obr: x.obr, depois: x.depois }) : c.t === 'data' ? { ...x, t: 'data' } : c.t === 'simbolo' ? { ...x, t: 'escolha', vazio: 'Escolha…', ops: pcgOps('comissao') } : c.t === 'escolha' || c.t === 'projeto' ? { ...x, t: 'escolha', vazio: 'Escolha…', ops: c.t === 'projeto' ? PES.q.projetos : c.ops } : { ...x, confere: s => s && s.length > 160 ? `${c.r}: use até 160 letras.` : '' })
     }
     if (t.prazo) l.push({ k: `${t.codigo}__prazo`, r: t.prazo, t: 'data', se: so, depois: t.cobra_prazo, novo: v && v.tipo === t.codigo ? v.previsto_ate : '', confere: (x, d) => x && d.desde && x < d.desde ? `${t.prazo}: é antes do começo.` : '' })
   }
@@ -153,18 +155,6 @@ async function pesEnviarPortaria(pessoa, arq) {
   if (error) throw new Error('o arquivo não chegou. ' + (error.message || ''))
   return { arquivo, sha256 }
 }
-// c: chefia (setor que a pessoa chefia hoje) ou nula; g: gratificação que já existe ou nula
-function pesAto(p, c, g) {
-  const f = (c ? c.ato : g) || {}, grat = !c
-  cadAbrir({ T: PES.T.pessoas, titulo: c ? `Portaria da chefia: ${c.sigla}` : g ? 'Editar a gratificação' : 'Registrar gratificação', dentro: true, pref: 'ato', certo: c ? 'Portaria guardada.' : 'Gratificação guardada.', fim: () => pesCarregar(p.id),
-    campos: [...(grat ? [{ k: 'nome', r: 'Qual gratificação', obr: true, largo: true, novo: f.nome, ph: 'Função gratificada' }] : []), { k: 'portaria', r: 'Portaria', depois: true, novo: f.portaria, ph: 'Portaria nº 12/2026' }, { k: 'portaria_data', r: 'Data da portaria', t: 'data', novo: f.portaria_data }, { k: 'doe', r: 'Diário Oficial', novo: f.doe, ph: 'DOE nº 14.000' },
-      { k: 'simbolo', r: 'Símbolo', novo: f.simbolo || (c && !c.ato ? c.simbolo : '') }, ...(grat ? [pesCampoValor('valor', 'Valor por mês', f.valor), { k: 'desde', r: 'Desde', t: 'data', novo: f.desde }] : []), { k: 'observacao', r: 'Observação', t: 'area', linhas: 2, novo: f.observacao }],
-    ligar: raiz => raiz.querySelector('.cad-grade').insertAdjacentHTML('beforeend', `<div class="cad-largo"><label class="imt-rot" for="ato-arq">Arquivo da portaria <span class="imt-opc">(opcional)</span></label><input type="file" class="form-control pes-file" id="ato-arq" accept="application/pdf,image/jpeg,image/png"><p class="imt-nota">${f.arquivo ? 'Já há um arquivo. Escolher outro põe o novo no lugar; o antigo continua guardado.' : 'PDF, JPG ou PNG, até 10 MB.'}</p></div>`),
-    gravar: async x => {
-      const arq = await pesEnviarPortaria(p.id, document.getElementById('ato-arq').files[0])
-      return pesRpc('pessoal_funcao', { p: { ...x, ...arq, servidor: p.id, especie: c ? 'chefia' : 'gratificacao', ...(c ? { unidade_id: c.unidade_id } : {}), ...(g ? { id: g.id } : {}) } })
-    } })
-}
 const pesMudaFoto = p => PES.q.cadastra && p.ativo && (p.conta_ativa ? PES.q.admin : p.ativo)
 async function pesTrocarFoto(p, x) {
   if (p.conta_ativa) return cadFotoDaConta(p.usuario_id, x, p.foto)
@@ -178,11 +168,12 @@ async function pesAcao(acao, p, botao) {
   else if (acao === 'novo-vinculo') pesVincular(p)
   else if (acao === 'corrigir') pesVincular(p, true)
   else if (acao === 'contrato') pesIr('contratos', p.vinculo.posto.contrato_id)
-  else if (acao === 'chefia') pesAto(p, p.chefias.find(c => id ? c.unidade_id === id : !(c.ato && c.ato.portaria)))
-  else if (acao === 'gratificacao') pesAto(p)
-  else if (acao === 'grat-editar') pesAto(p, null, p.gratificacoes.find(g => id ? g.id === id : !g.portaria))
+  else if (acao === 'chefia') pesAto(p, 'chefia', null, p.chefias.find(c => id ? c.unidade_id === id : !(c.ato && c.ato.portaria)))
+  else if (acao === 'comissao' || acao === 'gratificacao') pesAto(p, acao)
+  else if (acao === 'com-editar') pesAto(p, 'comissao', p.comissoes.find(g => id ? g.id === id : !g.portaria))
+  else if (acao === 'grat-editar') pesAto(p, 'gratificacao', p.gratificacoes.find(g => id ? g.id === id : !g.portaria))
   else if (acao === 'grat-fim') {
-    const g = p.gratificacoes.find(x => x.id === id)
+    const g = p.gratificacoes.concat(p.comissoes).find(x => x.id === id)
     cadAbrir({ T, titulo: `Terminou: ${g.nome}`, dentro: true, pref: 'fim', certo: 'Registrado. Fica guardada na ficha.', fim: () => pesCarregar(p.id), campos: [{ k: 'ate', r: 'Último dia', t: 'data', obr: true, novo: imtDia(), confere: v => g.desde && v < g.desde ? 'O último dia é antes do começo.' : '' }, { k: 'motivo', r: 'Motivo' }],
       gravar: x => pesRpc('pessoal_gratificacao_fim', { p_id: g.id, p_ate: x.ate, p_motivo: x.motivo }) })
   } else if (acao === 'saiu') {

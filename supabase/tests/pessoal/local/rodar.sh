@@ -15,4 +15,4 @@ if [ "${1:-}" = "--exemplo" ]; then   # refaz os dados inventados das telas
   "${PSQL[@]}" -f "$DIR/30_exemplo.sql" | sed '1,/^EXEMPLO$/d' > "$TMP/e.json"; python3 -c "import json,sys; json.dump(json.load(open(sys.argv[1])), open(sys.argv[2], 'w'), ensure_ascii=False, indent=1, sort_keys=True)" "$TMP/e.json" "$RAIZ/tests/fixtures/pessoal.json"; echo "tests/fixtures/pessoal.json refeito"; exit 0
 fi
 export PGOPTIONS="-c client_min_messages=notice"
-"${PSQL[@]}" -f "$DIR/10_pessoas.sql" -f "$DIR/20_contratos.sql" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  //' | grep -E '^ok|FALHOU|ERROR|TUDO CERTO'
+"${PSQL[@]}" -f "$DIR/10_pessoas.sql" -f "$DIR/20_contratos.sql" -f "$DIR/25_lei_e_planilha.sql" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  //' | grep -E '^ok|FALHOU|ERROR|TUDO CERTO'

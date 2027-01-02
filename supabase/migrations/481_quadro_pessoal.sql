@@ -9,6 +9,8 @@
 -- VÍNCULO com data, um por vez; mudar fecha o anterior, que fica guardado. O que cada tipo pede está em servidor_vinculo_tipos.campos: tipo novo é linha na tabela.
 -- CHEFIA sem portaria salva e fica cobrada no alto da lista. Quem chefia continua sendo registrado na Estrutura Organizacional; aqui entra a portaria.
 -- TERCEIRIZADO: salário e custo são do POSTO do contrato, com data. Reajuste é linha nova; correção de erro pede motivo e a linha errada fica.
+-- CARGOS E FAIXAS DA LEI (servidor_simbolos): os símbolos de cargo em comissão e as faixas do auxílio dos efetivos, com o valor e a data em que passa a valer. Lei nova é linha nova.
+--   Efetivo ou cedido nomeado para cargo em comissão continua com o vínculo dele: o cargo entra em servidor_funcoes (especie 'comissao').
 -- CPF: tabela própria, fora da trilha de auditoria. Nenhuma função devolve o número inteiro.
 -- Nenhuma tabela tem policy nem GRANT. Erro no formato "pessoal: texto" ou "servidores: texto".
 
@@ -38,6 +40,9 @@ CREATE TABLE IF NOT EXISTS terc_contratos (
   numero         text NOT NULL CHECK (length(numero) BETWEEN 1 AND 40),
   objeto         text CHECK (length(objeto) <= 400),
   processo       text CHECK (length(processo) <= 60),
+  fonte          text CHECK (length(fonte) <= 80),
+  valor_global   numeric(14,2) CHECK (valor_global >= 0),   -- o que está escrito no contrato; a soma dos postos é conta da tela
+  valor_mensal   numeric(14,2) CHECK (valor_mensal >= 0),
   inicio         date,
   fim            date,
   encerrado_em   date,
@@ -48,7 +53,11 @@ CREATE TABLE IF NOT EXISTS terc_contratos (
   atualizado_por uuid REFERENCES usuarios(id),
   CONSTRAINT terc_contratos_datas CHECK (fim IS NULL OR inicio IS NULL OR fim >= inicio)
 );
-CREATE UNIQUE INDEX IF NOT EXISTS terc_contratos_unico ON terc_contratos (_servidor_chave(empresa), _servidor_chave(numero));
+-- "015/2024", "15/2024" e "Nº 15/2024 - aditivo" são o mesmo contrato
+CREATE OR REPLACE FUNCTION _terc_numero(p text) RETURNS text LANGUAGE sql IMMUTABLE SET search_path = public AS $$
+  SELECT coalesce((SELECT (m[1]::numeric)::text || '/' || m[2] FROM regexp_match(p, '(\d{1,9})\s*/\s*(\d{4})(?!\d)') m), _servidor_chave(p))
+$$;
+CREATE UNIQUE INDEX IF NOT EXISTS terc_contratos_unico ON terc_contratos (_servidor_chave(empresa), _terc_numero(numero));
 CREATE TABLE IF NOT EXISTS terc_postos (
   id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   contrato_id    uuid NOT NULL REFERENCES terc_contratos(id),
@@ -77,8 +86,37 @@ CREATE TABLE IF NOT EXISTS terc_posto_valores (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS terc_posto_valores_data ON terc_posto_valores (posto_id, desde) WHERE anulado_em IS NULL;
 
+-- ── Cargos em comissão e faixas de auxílio da lei ──────────
+-- Reforma administrativa aprovada pela Assembleia em 17/12/2026, com efeito em 06/01/2027. Os valores abaixo vieram de notícias da época, não do texto da lei:
+-- nascem com conferido = false, e o que as notícias não traziam fica sem valor. Quem cuida do pessoal completa e confere na tela.
+CREATE TABLE IF NOT EXISTS servidor_simbolos (
+  codigo         text NOT NULL CHECK (codigo ~ '^[A-Z]{2,8}(-\d{1,2})?$'),
+  desde          date NOT NULL,
+  especie        text NOT NULL CHECK (especie IN ('comissao', 'efetivo')),
+  grupo          text NOT NULL CHECK (length(grupo) BETWEEN 2 AND 120),
+  valor          numeric(12,2) CHECK (valor BETWEEN 0 AND 1000000),
+  quem_concede   text CHECK (length(quem_concede) <= 80),
+  fonte          text CHECK (length(fonte) <= 160),
+  conferido      boolean NOT NULL DEFAULT false,
+  ordem          integer NOT NULL DEFAULT 0,
+  atualizado_em  timestamptz NOT NULL DEFAULT clock_timestamp(),
+  atualizado_por uuid REFERENCES usuarios(id),
+  PRIMARY KEY (codigo, desde)
+);
+INSERT INTO servidor_simbolos (codigo, desde, especie, grupo, valor, quem_concede, fonte, ordem)
+SELECT c, '2027-01-06', e, g, v, q, 'Notícias sobre a reforma, 12/2026', n FROM (VALUES
+  ('NES-1', 'comissao', 'Natureza Especial', NULL::numeric, NULL, 11), ('NES-2', 'comissao', 'Natureza Especial', NULL, NULL, 12),
+  ('CDAE-1', 'comissao', 'Chefia, Direção e Assessoramento Especial', 13318.34, NULL, 21), ('CDAE-2', 'comissao', 'Chefia, Direção e Assessoramento Especial', 19251.20, NULL, 22), ('CDAE-3', 'comissao', 'Chefia, Direção e Assessoramento Especial', 20586.35, NULL, 23),
+  ('CDAS-1', 'comissao', 'Chefia, Direção e Assessoramento Superior', 6232.98, NULL, 31), ('CDAS-2', 'comissao', 'Chefia, Direção e Assessoramento Superior', 7167.93, NULL, 32), ('CDAS-3', 'comissao', 'Chefia, Direção e Assessoramento Superior', 9479.58, NULL, 33),
+  ('CDAI-1', 'comissao', 'Chefia, Direção e Assessoramento Intermediário', NULL, NULL, 41), ('CDAI-2', 'comissao', 'Chefia, Direção e Assessoramento Intermediário', NULL, NULL, 42), ('CDAI-3', 'comissao', 'Chefia, Direção e Assessoramento Intermediário', NULL, NULL, 43),
+  ('CDAI-4', 'comissao', 'Chefia, Direção e Assessoramento Intermediário', NULL, NULL, 44), ('CDAI-5', 'comissao', 'Chefia, Direção e Assessoramento Intermediário', NULL, NULL, 45),
+  ('ASE-1', 'efetivo', 'Auxílio de Serviço Especial', 433.15, 'Secretário', 51), ('ASE-2', 'efetivo', 'Auxílio de Serviço Especial', 606.41, 'Secretário', 52), ('ASE-3', 'efetivo', 'Auxílio de Serviço Especial', 848.97, 'Secretário', 53),
+  ('ASE-4', 'efetivo', 'Auxílio de Serviço Especial', 1188.56, 'Secretário', 54), ('ASE-5', 'efetivo', 'Auxílio de Serviço Especial', 1545.13, 'Secretário', 55), ('ASE-6', 'efetivo', 'Auxílio de Serviço Especial', 2008.67, 'Secretário', 56),
+  ('ASE-7', 'efetivo', 'Auxílio de Serviço Especial', NULL, 'Governo do Estado', 57), ('ASE-8', 'efetivo', 'Auxílio de Serviço Especial', 4812.80, 'Governo do Estado', 58), ('ASE-9', 'efetivo', 'Auxílio de Serviço Especial', 5146.59, 'Governo do Estado', 59)
+) z(c, e, g, v, q, n) ON CONFLICT DO NOTHING;
+
 -- ── Vínculo ─────────────────────────────────────────────────
--- campos: [{ k, r (rótulo), t: texto | valor | data | escolha | projeto, obr: não salva sem, cobra: salva e fica na lista do que falta, ops, dica, ph }]
+-- campos: [{ k, r (rótulo), t: texto | valor | data | escolha | projeto | simbolo (da tabela da lei), obr: não salva sem, cobra: salva e fica na lista do que falta, ops, dica, ph }]
 -- prazo: rótulo de previsto_ate; vazio = este vínculo não tem prazo. cobra_prazo: sem o prazo, fica na lista do que falta.
 CREATE TABLE IF NOT EXISTS servidor_vinculo_tipos (
   codigo      text PRIMARY KEY CHECK (codigo ~ '^[a-z_]{3,20}$'),
@@ -92,8 +130,8 @@ CREATE TABLE IF NOT EXISTS servidor_vinculo_tipos (
 );
 INSERT INTO servidor_vinculo_tipos (codigo, nome, ordem, desde, prazo, cobra_prazo, campos) VALUES
   ('efetivo', 'Efetivo', 10, 'Entrou em', NULL, false, '[{"k":"cargo","r":"Cargo","t":"texto","cobra":true,"ph":"Técnico em Gestão Pública","dica":"O cargo do concurso. A função que ele exerce fica no cadastro."},{"k":"matricula","r":"Matrícula","t":"texto"}]'),
-  ('comissionado', 'Comissionado', 20, 'Nomeado em', NULL, false, '[{"k":"cargo","r":"Cargo em comissão","t":"texto","ph":"Chefe de divisão"},{"k":"simbolo","r":"Símbolo","t":"texto","cobra":true},{"k":"ato","r":"Ato de nomeação","t":"texto","cobra":true,"ph":"Decreto nº 12/2026"},{"k":"ato_data","r":"Data do ato","t":"data"},{"k":"doe","r":"Diário Oficial","t":"texto","ph":"DOE nº 14.000"}]'),
-  ('terceirizado', 'Terceirizado', 30, 'Começou em', NULL, false, '[]'),
+  ('comissionado', 'Comissionado', 20, 'Nomeado em', NULL, false, '[{"k":"cargo","r":"Cargo em comissão","t":"texto","ph":"Chefe de divisão"},{"k":"simbolo","r":"Símbolo","t":"simbolo","cobra":true},{"k":"ato","r":"Ato de nomeação","t":"texto","cobra":true,"ph":"Decreto nº 12/2026"},{"k":"ato_data","r":"Data do ato","t":"data"},{"k":"doe","r":"Diário Oficial","t":"texto","ph":"DOE nº 14.000"}]'),
+  ('terceirizado', 'Terceirizado', 30, 'Começou em', NULL, false, '[{"k":"municipio","r":"Município onde trabalha","t":"texto","ph":"Rio Branco"}]'),
   ('cedido', 'Cedido por outro órgão', 40, 'Cedido desde', 'Prazo da cessão', false, '[{"k":"orgao","r":"Órgão de origem","t":"texto","obr":true},{"k":"cargo","r":"Cargo de lá","t":"texto"},{"k":"quem_paga","r":"Quem paga o salário","t":"escolha","ops":[["origem","O órgão de origem"],["sema","A SEMA"],["ressarce","O órgão de origem, e a SEMA devolve"]]},{"k":"ato","r":"Ato da cessão","t":"texto","cobra":true}]'),
   ('temporario', 'Contrato temporário', 50, 'Começou em', 'Fim do contrato', true, '[{"k":"processo","r":"Processo seletivo","t":"texto","cobra":true,"ph":"Edital nº 1/2026"},{"k":"contrato","r":"Contrato","t":"texto"}]'),
   ('estagiario', 'Estagiário', 60, 'Começou em', 'Fim do termo', true, '[{"k":"instituicao","r":"Instituição de ensino","t":"texto","obr":true},{"k":"curso","r":"Curso","t":"texto"},{"k":"bolsa","r":"Bolsa por mês","t":"valor"},{"k":"supervisor","r":"Quem supervisiona","t":"texto"}]'),
@@ -122,16 +160,17 @@ CREATE TABLE IF NOT EXISTS servidor_vinculos (
 CREATE UNIQUE INDEX IF NOT EXISTS servidor_vinculos_um ON servidor_vinculos (servidor_id) WHERE ate IS NULL;
 CREATE INDEX IF NOT EXISTS servidor_vinculos_posto_i ON servidor_vinculos (posto_id) WHERE ate IS NULL;
 
--- ── Chefia (a portaria dela) e gratificação ─────────────────
+-- ── Chefia (a portaria dela), cargo em comissão de quem é efetivo ou cedido, e gratificação ──
 CREATE TABLE IF NOT EXISTS servidor_funcoes (
   id             uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   servidor_id    uuid NOT NULL REFERENCES servidores(id),
-  especie        text NOT NULL CHECK (especie IN ('chefia', 'gratificacao')),
+  especie        text NOT NULL CHECK (especie IN ('chefia', 'comissao', 'gratificacao')),
   unidade_id     uuid REFERENCES unidades_organizacionais(id),
   ocupacao_id    uuid REFERENCES cargo_ocupacoes(id) ON DELETE SET NULL,
   nome           text CHECK (length(nome) BETWEEN 2 AND 120),
   simbolo        text CHECK (length(simbolo) <= 30),
-  valor          numeric(12,2) CHECK (valor BETWEEN 0 AND 1000000),
+  valor          numeric(12,2) CHECK (valor BETWEEN 0 AND 1000000),   -- só o que não está na tabela da lei
+  recebe         text CHECK (recebe IN ('cargo', 'efetivo')),         -- efetivo ou cedido em cargo em comissão: por qual das duas remunerações optou
   portaria       text CHECK (length(portaria) BETWEEN 2 AND 80),
   portaria_data  date,
   doe            text CHECK (length(doe) <= 60),
@@ -176,7 +215,7 @@ CREATE TABLE IF NOT EXISTS pessoal_acessos (
 );
 
 DO $$ DECLARE t text; BEGIN
-  FOREACH t IN ARRAY ARRAY['servidor_cpf', 'terc_contratos', 'terc_postos', 'terc_posto_valores', 'servidor_vinculo_tipos', 'servidor_vinculos', 'servidor_funcoes', 'servidor_cargo_simbolos', 'pessoal_cadastradores', 'pessoal_acessos'] LOOP
+  FOREACH t IN ARRAY ARRAY['servidor_cpf', 'terc_contratos', 'terc_postos', 'terc_posto_valores', 'servidor_simbolos', 'servidor_vinculo_tipos', 'servidor_vinculos', 'servidor_funcoes', 'servidor_cargo_simbolos', 'pessoal_cadastradores', 'pessoal_acessos'] LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format('REVOKE ALL ON %I FROM PUBLIC, anon, authenticated', t);
   END LOOP;
@@ -268,6 +307,10 @@ $$;
 CREATE OR REPLACE FUNCTION _pes_funcao_da_chefia(p_servidor uuid, p_unidade uuid, p_ocupacao uuid) RETURNS servidor_funcoes LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   SELECT f FROM servidor_funcoes f WHERE f.servidor_id = p_servidor AND f.especie = 'chefia' AND f.unidade_id = p_unidade AND f.ate IS NULL AND (f.ocupacao_id IS NULL OR f.ocupacao_id = p_ocupacao) ORDER BY f.ocupacao_id IS NULL, f.criado_em DESC LIMIT 1
 $$;
+-- A linha da tabela da lei que vale no dia; antes de a lei valer, a primeira que vai valer
+CREATE OR REPLACE FUNCTION _pes_simbolo(p_codigo text, p_dia date) RETURNS servidor_simbolos LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
+  SELECT s FROM servidor_simbolos s WHERE s.codigo = upper(btrim(p_codigo)) ORDER BY s.desde > p_dia, CASE WHEN s.desde <= p_dia THEN p_dia - s.desde ELSE s.desde - p_dia END LIMIT 1
+$$;
 CREATE OR REPLACE FUNCTION _terc_valor(p_posto uuid, p_dia date) RETURNS terc_posto_valores LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
   SELECT v FROM terc_posto_valores v WHERE v.posto_id = p_posto AND v.anulado_em IS NULL AND v.desde <= p_dia ORDER BY v.desde DESC LIMIT 1
 $$;
@@ -284,8 +327,8 @@ BEGIN
   FOR x IN SELECT u.sigla FROM _pes_chefias(p) c JOIN unidades_organizacionais u ON u.id = c.unidade_id WHERE (_pes_funcao_da_chefia(p.servidor_id, c.unidade_id, c.ocupacao_id)).portaria IS NULL ORDER BY u.sigla LOOP
     r := r || jsonb_build_object('c', 'portaria', 't', 'Falta a portaria da chefia: ' || x.sigla);
   END LOOP;
-  FOR x IN SELECT f.nome FROM servidor_funcoes f WHERE f.servidor_id = p.servidor_id AND f.especie = 'gratificacao' AND f.portaria IS NULL AND (f.ate IS NULL OR f.ate >= _pes_hoje()) ORDER BY f.nome LOOP
-    r := r || jsonb_build_object('c', 'portaria', 't', 'Falta a portaria da gratificação: ' || x.nome);
+  FOR x IN SELECT f.nome, f.especie FROM servidor_funcoes f WHERE f.servidor_id = p.servidor_id AND f.especie <> 'chefia' AND f.portaria IS NULL AND (f.ate IS NULL OR f.ate >= _pes_hoje()) ORDER BY f.especie, f.nome LOOP
+    r := r || jsonb_build_object('c', 'portaria', 't', CASE WHEN x.especie = 'comissao' THEN 'Falta o ato de nomeação: ' ELSE 'Falta a portaria da gratificação: ' END || x.nome);
   END LOOP;
   SELECT * INTO v FROM servidor_vinculos WHERE servidor_id = p.servidor_id AND ate IS NULL;
   IF NOT FOUND THEN RETURN r || '[{"c":"vinculo","t":"Falta o vínculo"}]'; END IF;
@@ -308,7 +351,8 @@ CREATE OR REPLACE FUNCTION _pes_vinculo_json(v servidor_vinculos, p_custo boolea
     FROM servidor_vinculo_tipos t WHERE t.codigo = v.tipo
 $$;
 CREATE OR REPLACE FUNCTION _pes_funcao_json(f servidor_funcoes) RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path = public AS $$
-  SELECT CASE WHEN f.id IS NOT NULL THEN jsonb_build_object('id', f.id, 'especie', f.especie, 'unidade_id', f.unidade_id, 'sigla', (SELECT sigla FROM unidades_organizacionais WHERE id = f.unidade_id), 'nome', f.nome, 'simbolo', f.simbolo, 'valor', f.valor, 'portaria', f.portaria,
+  SELECT CASE WHEN f.id IS NOT NULL THEN jsonb_build_object('id', f.id, 'especie', f.especie, 'unidade_id', f.unidade_id, 'sigla', (SELECT sigla FROM unidades_organizacionais WHERE id = f.unidade_id), 'nome', f.nome, 'simbolo', f.simbolo, 'valor', f.valor, 'recebe', f.recebe, 'portaria', f.portaria,
+    'tabela', CASE WHEN f.especie = 'gratificacao' AND f.valor IS NULL THEN (SELECT jsonb_build_object('valor', s.valor, 'conferido', s.conferido) FROM _pes_simbolo(f.simbolo, least(coalesce(f.ate, _pes_hoje()), _pes_hoje())) s WHERE s.codigo IS NOT NULL) END,
     'portaria_data', f.portaria_data, 'doe', f.doe, 'arquivo', f.arquivo IS NOT NULL, 'desde', f.desde, 'ate', f.ate, 'motivo_fim', f.motivo_fim, 'observacao', f.observacao) END
 $$;
 -- p_custo: o custo do posto e o texto interno não vão para a própria pessoa
@@ -320,6 +364,7 @@ CREATE OR REPLACE FUNCTION _pes_ficha(p pes_pessoa, p_custo boolean) RETURNS jso
       'anteriores', (SELECT coalesce(jsonb_agg(_pes_vinculo_json(v, p_custo) ORDER BY v.ate DESC, v.criado_em DESC), '[]') FROM servidor_vinculos v WHERE v.servidor_id = p.servidor_id AND v.ate IS NOT NULL),
       'chefias', (SELECT coalesce(jsonb_agg(jsonb_build_object('unidade_id', c.unidade_id, 'sigla', u.sigla, 'setor', u.nome, 'desde', c.desde, 'simbolo', (SELECT simbolo FROM servidor_cargo_simbolos WHERE unidade_id = c.unidade_id),
                     'ato', _pes_funcao_json(_pes_funcao_da_chefia(p.servidor_id, c.unidade_id, c.ocupacao_id))) ORDER BY u.sigla), '[]') FROM _pes_chefias(p) c JOIN unidades_organizacionais u ON u.id = c.unidade_id),
+      'comissoes', (SELECT coalesce(jsonb_agg(_pes_funcao_json(f) ORDER BY f.desde DESC NULLS LAST, f.criado_em DESC), '[]') FROM servidor_funcoes f WHERE f.servidor_id = p.servidor_id AND f.especie = 'comissao' AND (f.ate IS NULL OR f.ate >= _pes_hoje())),
       'gratificacoes', (SELECT coalesce(jsonb_agg(_pes_funcao_json(f) ORDER BY f.desde DESC NULLS LAST, f.criado_em DESC), '[]') FROM servidor_funcoes f WHERE f.servidor_id = p.servidor_id AND f.especie = 'gratificacao' AND (f.ate IS NULL OR f.ate >= _pes_hoje())),
       'terminadas', (SELECT coalesce(jsonb_agg(_pes_funcao_json(f) ORDER BY coalesce(f.ate, f.desde) DESC NULLS LAST), '[]') FROM servidor_funcoes f WHERE f.servidor_id = p.servidor_id AND (f.ate < _pes_hoje()
                     OR (f.especie = 'chefia' AND f.id NOT IN (SELECT (_pes_funcao_da_chefia(p.servidor_id, c.unidade_id, c.ocupacao_id)).id FROM _pes_chefias(p) c WHERE (_pes_funcao_da_chefia(p.servidor_id, c.unidade_id, c.ocupacao_id)).id IS NOT NULL)))))
@@ -337,11 +382,11 @@ BEGIN
   IF d IS NULL OR d NOT BETWEEN '1950-01-01' AND '2100-12-31' THEN RAISE EXCEPTION 'pessoal: Confira a data em "%".', p_rotulo; END IF;
   RETURN d;
 END $$;
-CREATE OR REPLACE FUNCTION _pes_valor(p text, p_rotulo text) RETURNS numeric LANGUAGE plpgsql IMMUTABLE SET search_path = public AS $$
+CREATE OR REPLACE FUNCTION _pes_valor(p text, p_rotulo text, p_max numeric DEFAULT 1000000) RETURNS numeric LANGUAGE plpgsql IMMUTABLE SET search_path = public AS $$
 BEGIN
   IF nullif(btrim(p), '') IS NULL THEN RETURN NULL; END IF;
-  IF btrim(p) !~ '^\d{1,7}(\.\d{1,2})?$' OR btrim(p)::numeric > 1000000 THEN RAISE EXCEPTION 'pessoal: Confira o valor em "%".', p_rotulo; END IF;
-  RETURN btrim(p)::numeric(12,2);
+  IF btrim(p) !~ '^\d{1,10}(\.\d{1,2})?$' OR btrim(p)::numeric > p_max THEN RAISE EXCEPTION 'pessoal: Confira o valor em "%".', p_rotulo; END IF;
+  RETURN btrim(p)::numeric(14,2);
 END $$;
 CREATE OR REPLACE FUNCTION _pes_cpf(p text) RETURNS text LANGUAGE plpgsql IMMUTABLE SET search_path = public AS $$
 DECLARE d text := regexp_replace(coalesce(p, ''), '\D', '', 'g'); s integer; k integer;
@@ -366,6 +411,7 @@ BEGIN
     CASE c->>'t'
       WHEN 'data' THEN v := to_char(_pes_data(v, c->>'r'), 'YYYY-MM-DD');
       WHEN 'valor' THEN v := _pes_valor(v, c->>'r')::text;
+      WHEN 'simbolo' THEN v := upper(v); IF length(v) > 30 THEN RAISE EXCEPTION 'pessoal: "%" passa de 30 letras.', c->>'r'; END IF;
       WHEN 'escolha' THEN IF NOT EXISTS (SELECT 1 FROM jsonb_array_elements(c->'ops') o WHERE o->>0 = v) THEN RAISE EXCEPTION 'pessoal: Escolha "%" na lista.', c->>'r'; END IF;
       WHEN 'projeto' THEN IF NOT EXISTS (SELECT 1 FROM projetos_institucionais WHERE codigo = v) THEN RAISE EXCEPTION 'pessoal: Escolha "%" na lista.', c->>'r'; END IF;
       ELSE IF length(v) > 160 THEN RAISE EXCEPTION 'pessoal: "%" passa de 160 letras.', c->>'r'; END IF;
@@ -439,6 +485,8 @@ BEGIN
     'setores', (SELECT coalesce(jsonb_agg(jsonb_build_object('id', id, 'sigla', sigla, 'nome', nome, 'tipo', tipo, 'pai_id', pai_id, 'ativo', ativo, 'anteriores', to_jsonb(u)->'anteriores') ORDER BY sigla), '[]') FROM unidades_organizacionais u),
     'tipos', (SELECT jsonb_agg(to_jsonb(t) ORDER BY ordem) FROM servidor_vinculo_tipos t WHERE ativo),
     'projetos', (SELECT coalesce(jsonb_agg(jsonb_build_array(codigo, nome) ORDER BY ordem, nome), '[]') FROM projetos_institucionais WHERE ativo),
+    'simbolos', (SELECT coalesce(jsonb_agg(jsonb_build_object('codigo', s.codigo, 'especie', s.especie, 'grupo', s.grupo, 'valor', s.valor, 'quem', s.quem_concede, 'desde', s.desde, 'fonte', s.fonte, 'conferido', s.conferido) ORDER BY s.ordem, s.codigo), '[]')
+      FROM (SELECT DISTINCT codigo FROM servidor_simbolos) k, _pes_simbolo(k.codigo, _pes_hoje()) s),
     'cadastradores', CASE WHEN e.admin THEN (SELECT coalesce(jsonb_agg(jsonb_build_object('id', c.usuario_id, 'nome', u.nome_completo, 'desde', c.desde, 'vale', _pes_e_cadastrador(c.usuario_id)) ORDER BY u.nome_completo), '[]') FROM pessoal_cadastradores c JOIN usuarios u ON u.id = c.usuario_id WHERE c.tirado_em IS NULL) END,
     'do_setor', CASE WHEN e.admin THEN (SELECT coalesce(jsonb_agg(jsonb_build_array(u.id, u.nome_completo) ORDER BY u.nome_completo), '[]') FROM usuarios u WHERE u.ativo AND u.perfil <> 'super_admin' AND EXISTS (SELECT 1 FROM usuario_unidades(u.id) x WHERE x.unidade_org_id = ANY (_pes_dona()))) END,
     'contas', CASE WHEN e.cadastra THEN (SELECT coalesce(jsonb_agg(jsonb_build_array(u.id, u.nome_completo) ORDER BY u.nome_completo), '[]') FROM usuarios u WHERE u.ativo AND NOT EXISTS (SELECT 1 FROM servidores s WHERE s.usuario_id = u.id)) END,
@@ -470,6 +518,7 @@ BEGIN
   r := _pes_ficha(p, false) - 'falta' - 'foto' - 'foto_em' - 'foto_por' - 'saiu_motivo' - 'nasceu_da_conta';
   r := jsonb_set(r, '{vinculo}', coalesce(nullif(r->'vinculo', 'null') - 'observacao', 'null'));
   r := jsonb_set(r, '{anteriores}', (SELECT coalesce(jsonb_agg(x - 'observacao' - 'motivo_fim' ORDER BY n), '[]') FROM jsonb_array_elements(r->'anteriores') WITH ORDINALITY z(x, n)));
+  r := jsonb_set(r, '{comissoes}', (SELECT coalesce(jsonb_agg(x - 'observacao' ORDER BY n), '[]') FROM jsonb_array_elements(r->'comissoes') WITH ORDINALITY z(x, n)));
   r := jsonb_set(r, '{gratificacoes}', (SELECT coalesce(jsonb_agg(x - 'observacao' ORDER BY n), '[]') FROM jsonb_array_elements(r->'gratificacoes') WITH ORDINALITY z(x, n)));
   r := jsonb_set(r, '{chefias}', (SELECT coalesce(jsonb_agg(CASE WHEN jsonb_typeof(x->'ato') = 'object' THEN jsonb_set(x, '{ato}', (x->'ato') - 'observacao') ELSE x END - 'simbolo' ORDER BY n), '[]') FROM jsonb_array_elements(r->'chefias') WITH ORDINALITY z(x, n)));
   RETURN r - 'terminadas';
@@ -522,23 +571,37 @@ BEGIN
   RETURN v_id;
 END $$;
 
--- p: { servidor, id, especie, unidade_id, nome, simbolo, valor, portaria, portaria_data, doe, desde, observacao, arquivo, sha256 }. Chefia: uma ficha por setor que a pessoa chefia hoje.
+-- p: { servidor, id, especie, unidade_id, nome, simbolo, valor, recebe, portaria, portaria_data, doe, desde, observacao, arquivo, sha256 }. Chefia: uma ficha por setor que a pessoa chefia hoje.
+-- Cargo em comissão aqui é só de quem é efetivo ou cedido: o de quem é comissionado é o próprio vínculo. Faixa do auxílio da lei: nome e valor vêm da tabela, uma por vez.
 CREATE OR REPLACE FUNCTION pessoal_funcao(p jsonb) RETURNS uuid LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
-DECLARE x pes_pessoa; f servidor_funcoes; v_oc uuid; v_arq text := nullif(p->>'arquivo', '');
+DECLARE x pes_pessoa; f servidor_funcoes; s servidor_simbolos; v_oc uuid; v_arq text := nullif(p->>'arquivo', ''); v_esp text := p->>'especie'; v_outra text;
 BEGIN
   PERFORM _pes_eu(true);
+  IF v_esp IS NULL OR v_esp NOT IN ('chefia', 'comissao', 'gratificacao') THEN RAISE EXCEPTION 'pessoal: Diga se é chefia, cargo em comissão ou gratificação.'; END IF;
   x := _pes_garantir((p->>'servidor')::uuid);
-  IF p->>'especie' = 'chefia' THEN
+  IF v_esp = 'chefia' THEN
     SELECT c.ocupacao_id INTO v_oc FROM _pes_chefias(x) c WHERE c.unidade_id = (p->>'unidade_id')::uuid;
     IF NOT FOUND THEN RAISE EXCEPTION 'pessoal: % não chefia este setor hoje. Registre antes em Estrutura Organizacional.', x.nome; END IF;
     f := _pes_funcao_da_chefia(x.servidor_id, (p->>'unidade_id')::uuid, v_oc);
   ELSIF nullif(p->>'id', '') IS NOT NULL THEN
-    SELECT * INTO f FROM servidor_funcoes WHERE id = (p->>'id')::uuid AND servidor_id = x.servidor_id AND especie = 'gratificacao' FOR UPDATE;
-    IF NOT FOUND THEN RAISE EXCEPTION 'pessoal: Esta gratificação não está mais na ficha. Atualize a página.'; END IF;
+    SELECT * INTO f FROM servidor_funcoes WHERE id = (p->>'id')::uuid AND servidor_id = x.servidor_id AND especie = v_esp FOR UPDATE;
+    IF NOT FOUND THEN RAISE EXCEPTION 'pessoal: Este registro não está mais na ficha. Atualize a página.'; END IF;
+  ELSIF v_esp = 'comissao' AND NOT EXISTS (SELECT 1 FROM servidor_vinculos WHERE servidor_id = x.servidor_id AND ate IS NULL AND tipo IN ('efetivo', 'cedido')) THEN
+    RAISE EXCEPTION 'pessoal: Aqui entra o cargo em comissão de quem é efetivo ou cedido. Para os outros, o vínculo é Comissionado.';
   END IF;
-  f.nome := CASE WHEN p->>'especie' = 'gratificacao' THEN _servidor_txt(p->>'nome') END; f.simbolo := _servidor_txt(p->>'simbolo'); f.valor := _pes_valor(p->>'valor', 'Valor por mês'); f.portaria := _servidor_txt(p->>'portaria');
+  f.nome := CASE WHEN v_esp <> 'chefia' THEN _servidor_txt(p->>'nome') END; f.simbolo := upper(_servidor_txt(p->>'simbolo')); f.valor := CASE WHEN v_esp = 'gratificacao' THEN _pes_valor(p->>'valor', 'Valor por mês') END; f.portaria := _servidor_txt(p->>'portaria');
+  f.recebe := CASE WHEN v_esp <> 'gratificacao' THEN nullif(p->>'recebe', '') END;
+  IF f.recebe NOT IN ('cargo', 'efetivo') THEN RAISE EXCEPTION 'pessoal: Escolha "Como recebe" na lista.'; END IF;
+  IF v_esp = 'gratificacao' THEN
+    s := _pes_simbolo(f.simbolo, _pes_hoje());
+    IF s.especie = 'efetivo' THEN
+      f.nome := s.grupo; f.valor := NULL;
+      SELECT z.simbolo INTO v_outra FROM servidor_funcoes z WHERE z.servidor_id = x.servidor_id AND z.especie = 'gratificacao' AND z.ate IS NULL AND z.id IS DISTINCT FROM f.id AND (_pes_simbolo(z.simbolo, _pes_hoje())).grupo = s.grupo LIMIT 1;
+      IF v_outra IS NOT NULL THEN RAISE EXCEPTION 'pessoal: Já recebe o %. Registre antes que ele terminou.', v_outra; END IF;
+    END IF;
+  END IF;
   f.portaria_data := _pes_data(p->>'portaria_data', 'Data da portaria'); f.doe := _servidor_txt(p->>'doe'); f.desde := _pes_data(p->>'desde', 'Desde'); f.observacao := _servidor_txt(p->>'observacao');
-  IF p->>'especie' = 'gratificacao' AND (f.nome IS NULL OR length(f.nome) NOT BETWEEN 2 AND 120) THEN RAISE EXCEPTION 'pessoal: Diga qual é a gratificação.'; END IF;
+  IF v_esp <> 'chefia' AND (f.nome IS NULL OR length(f.nome) NOT BETWEEN 2 AND 120) THEN RAISE EXCEPTION 'pessoal: Diga qual é %.', CASE WHEN v_esp = 'comissao' THEN 'o cargo' ELSE 'a gratificação' END; END IF;
   IF length(f.portaria) NOT BETWEEN 2 AND 80 OR length(f.simbolo) > 30 OR length(f.doe) > 60 OR length(f.observacao) > 400 THEN RAISE EXCEPTION 'pessoal: Um dos textos está comprido demais.'; END IF;
   IF f.ate < f.desde THEN RAISE EXCEPTION 'pessoal: Já terminou em %, antes desta data.', to_char(f.ate, 'DD/MM/YYYY'); END IF;
   IF v_arq IS NOT NULL THEN
@@ -546,21 +609,22 @@ BEGIN
     f.arquivo := v_arq; f.arquivo_sha256 := lower(nullif(p->>'sha256', ''));
   END IF;
   IF f.id IS NULL THEN
-    INSERT INTO servidor_funcoes (servidor_id, especie, unidade_id, ocupacao_id, nome, simbolo, valor, portaria, portaria_data, doe, arquivo, arquivo_sha256, desde, observacao, criado_por, atualizado_por)
-    VALUES (x.servidor_id, CASE WHEN p->>'especie' = 'chefia' THEN 'chefia' ELSE 'gratificacao' END, CASE WHEN p->>'especie' = 'chefia' THEN (p->>'unidade_id')::uuid END, v_oc, f.nome, f.simbolo, f.valor, f.portaria, f.portaria_data, f.doe, f.arquivo, f.arquivo_sha256, f.desde, f.observacao, auth.uid(), auth.uid())
+    INSERT INTO servidor_funcoes (servidor_id, especie, unidade_id, ocupacao_id, nome, simbolo, valor, recebe, portaria, portaria_data, doe, arquivo, arquivo_sha256, desde, observacao, criado_por, atualizado_por)
+    VALUES (x.servidor_id, v_esp, CASE WHEN v_esp = 'chefia' THEN (p->>'unidade_id')::uuid END, v_oc, f.nome, f.simbolo, f.valor, f.recebe, f.portaria, f.portaria_data, f.doe, f.arquivo, f.arquivo_sha256, f.desde, f.observacao, auth.uid(), auth.uid())
     RETURNING id INTO f.id;
   ELSE
-    UPDATE servidor_funcoes SET ocupacao_id = coalesce(v_oc, ocupacao_id), nome = f.nome, simbolo = f.simbolo, valor = f.valor, portaria = f.portaria, portaria_data = f.portaria_data, doe = f.doe, arquivo = f.arquivo, arquivo_sha256 = f.arquivo_sha256, desde = f.desde, observacao = f.observacao,
+    UPDATE servidor_funcoes SET ocupacao_id = coalesce(v_oc, ocupacao_id), nome = f.nome, simbolo = f.simbolo, valor = f.valor, recebe = f.recebe, portaria = f.portaria, portaria_data = f.portaria_data, doe = f.doe, arquivo = f.arquivo, arquivo_sha256 = f.arquivo_sha256, desde = f.desde, observacao = f.observacao,
       atualizado_em = clock_timestamp(), atualizado_por = auth.uid() WHERE id = f.id;
   END IF;
   RETURN f.id;
 END $$;
+-- Gratificação ou cargo em comissão que terminou
 CREATE OR REPLACE FUNCTION pessoal_gratificacao_fim(p_id uuid, p_ate date, p_motivo text) RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE f servidor_funcoes;
 BEGIN
   PERFORM _pes_eu(true);
-  SELECT * INTO f FROM servidor_funcoes WHERE id = p_id AND especie = 'gratificacao' AND ate IS NULL FOR UPDATE;
-  IF NOT FOUND THEN RAISE EXCEPTION 'pessoal: Esta gratificação já terminou. Atualize a página.'; END IF;
+  SELECT * INTO f FROM servidor_funcoes WHERE id = p_id AND especie <> 'chefia' AND ate IS NULL FOR UPDATE;
+  IF NOT FOUND THEN RAISE EXCEPTION 'pessoal: Este registro já terminou. Atualize a página.'; END IF;
   IF p_ate IS NULL THEN RAISE EXCEPTION 'pessoal: Diga o último dia.'; END IF;
   IF p_ate < f.desde THEN RAISE EXCEPTION 'pessoal: O último dia é antes do começo.'; END IF;
   UPDATE servidor_funcoes SET ate = p_ate, motivo_fim = _servidor_txt(p_motivo), atualizado_em = clock_timestamp(), atualizado_por = auth.uid() WHERE id = p_id;
@@ -672,12 +736,34 @@ BEGIN
   VALUES ('sistema', 'Você agora cuida do Quadro de pessoal', 'Pode cadastrar e corrigir as fichas de todos. São dados pessoais: cada ficha aberta fica registrada.', p_usuario, auth.uid(), jsonb_build_object('modulo', 'pessoal', 'subtipo', 'pessoal_cuida'));
 END $$;
 
+-- A tabela de cargos e faixas. p: { desde, fonte, conferido, linhas: [{ codigo, especie, grupo, valor }] }. Mesma data corrige; data nova é reajuste, e o valor de antes fica.
+CREATE OR REPLACE FUNCTION pessoal_simbolos(p jsonb) RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE l jsonb; s servidor_simbolos; v_cod text; v_val numeric; v_desde date := _pes_data(p->>'desde', 'Valem desde'); v_fonte text := _servidor_txt(p->>'fonte'); v_ok boolean := coalesce((p->>'conferido')::boolean, false); n int := 0;
+BEGIN
+  PERFORM _pes_eu(true);
+  IF v_desde IS NULL THEN RAISE EXCEPTION 'pessoal: Diga desde quando os valores valem.'; END IF;
+  IF length(v_fonte) > 160 THEN RAISE EXCEPTION 'pessoal: O nome da lei passa de 160 letras.'; END IF;
+  IF v_ok AND v_fonte IS NULL THEN RAISE EXCEPTION 'pessoal: Diga em qual lei ou decreto você conferiu.'; END IF;
+  FOR l IN SELECT z FROM jsonb_array_elements(coalesce(p->'linhas', '[]')) z LOOP
+    v_cod := upper(regexp_replace(coalesce(l->>'codigo', ''), '\s', '', 'g')); v_val := _pes_valor(l->>'valor', v_cod);
+    IF v_cod !~ '^[A-Z]{2,8}(-\d{1,2})?$' THEN RAISE EXCEPTION 'pessoal: Confira o símbolo "%". O formato é CDAS-1.', v_cod; END IF;
+    s := _pes_simbolo(v_cod, v_desde);
+    IF s.codigo IS NULL AND (l->>'especie' IS NULL OR l->>'especie' NOT IN ('comissao', 'efetivo') OR _servidor_txt(l->>'grupo') IS NULL) THEN RAISE EXCEPTION 'pessoal: Diga o nome de % e se é cargo em comissão ou de efetivo.', v_cod; END IF;
+    INSERT INTO servidor_simbolos (codigo, desde, especie, grupo, valor, quem_concede, fonte, conferido, ordem, atualizado_por)
+    VALUES (v_cod, v_desde, coalesce(s.especie, l->>'especie'), left(coalesce(s.grupo, _servidor_txt(l->>'grupo')), 120), v_val, s.quem_concede, v_fonte, v_ok, coalesce(s.ordem, 900), auth.uid())
+    ON CONFLICT (codigo, desde) DO UPDATE SET valor = EXCLUDED.valor, fonte = EXCLUDED.fonte, conferido = EXCLUDED.conferido, atualizado_em = clock_timestamp(), atualizado_por = auth.uid();
+    n := n + 1;
+  END LOOP;
+  IF n = 0 THEN RAISE EXCEPTION 'pessoal: Nenhum valor para gravar.'; END IF;
+  RETURN n;
+END $$;
+
 -- ── Contratos e postos: só para quem vê todos ───────────────
 CREATE OR REPLACE FUNCTION pessoal_contratos() RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = public AS $$
 DECLARE e pes_escopo := _pes_eu();
 BEGIN
   IF NOT e.tudo THEN RETURN '[]'; END IF;
-  RETURN (SELECT coalesce(jsonb_agg(jsonb_build_object('id', c.id, 'empresa', c.empresa, 'cnpj', c.cnpj, 'numero', c.numero, 'objeto', c.objeto, 'processo', c.processo, 'inicio', c.inicio, 'fim', c.fim, 'encerrado_em', c.encerrado_em, 'observacao', c.observacao,
+  RETURN (SELECT coalesce(jsonb_agg(jsonb_build_object('id', c.id, 'empresa', c.empresa, 'cnpj', c.cnpj, 'numero', c.numero, 'objeto', c.objeto, 'processo', c.processo, 'fonte', c.fonte, 'valor_global', c.valor_global, 'valor_mensal', c.valor_mensal, 'inicio', c.inicio, 'fim', c.fim, 'encerrado_em', c.encerrado_em, 'observacao', c.observacao,
       'postos', (SELECT coalesce(jsonb_agg(jsonb_build_object('id', p.id, 'nome', p.nome, 'jornada', p.jornada, 'quantidade', p.quantidade, 'ativo', p.ativo, 'salario', x.salario, 'custo', x.custo, 'valor_desde', x.desde,
           'valores', (SELECT coalesce(jsonb_agg(jsonb_build_object('salario', v.salario, 'custo', v.custo, 'desde', v.desde, 'motivo', v.motivo, 'anulado', v.anulado_em IS NOT NULL) ORDER BY v.desde DESC, v.criado_em DESC), '[]') FROM terc_posto_valores v WHERE v.posto_id = p.id),
           'gente', (SELECT coalesce(jsonb_agg(jsonb_build_object('id', g.id, 'nome', g.nome, 'setores', to_jsonb(g.setores)) ORDER BY g.nome), '[]') FROM servidor_vinculos k JOIN _pes_pessoas() g ON g.servidor_id = k.servidor_id WHERE k.posto_id = p.id AND k.ate IS NULL)) ORDER BY p.nome, p.jornada), '[]')
@@ -697,6 +783,9 @@ BEGIN
   IF p ? 'cnpj' THEN c.cnpj := nullif(regexp_replace(coalesce(p->>'cnpj', ''), '\D', '', 'g'), ''); END IF;
   IF p ? 'objeto' THEN c.objeto := _servidor_txt(p->>'objeto'); END IF;
   IF p ? 'processo' THEN c.processo := _servidor_txt(p->>'processo'); END IF;
+  IF p ? 'fonte' THEN c.fonte := _servidor_txt(p->>'fonte'); END IF;
+  IF p ? 'valor_global' THEN c.valor_global := _pes_valor(p->>'valor_global', 'Valor global', 1000000000); END IF;
+  IF p ? 'valor_mensal' THEN c.valor_mensal := _pes_valor(p->>'valor_mensal', 'Valor mensal', 1000000000); END IF;
   IF p ? 'inicio' THEN c.inicio := _pes_data(p->>'inicio', 'Início'); END IF;
   IF p ? 'fim' THEN c.fim := _pes_data(p->>'fim', 'Fim'); END IF;
   IF p ? 'encerrado_em' THEN c.encerrado_em := _pes_data(p->>'encerrado_em', 'Último dia'); END IF;
@@ -705,12 +794,12 @@ BEGIN
   IF c.numero IS NULL OR length(c.numero) > 40 THEN RAISE EXCEPTION 'pessoal: Diga o número do contrato.'; END IF;
   IF length(c.cnpj) <> 14 THEN RAISE EXCEPTION 'pessoal: O CNPJ tem 14 números.'; END IF;
   IF c.fim < c.inicio THEN RAISE EXCEPTION 'pessoal: O fim do contrato é antes do início.'; END IF;
-  IF length(c.objeto) > 400 OR length(c.observacao) > 400 OR length(c.processo) > 60 THEN RAISE EXCEPTION 'pessoal: Um dos textos está comprido demais.'; END IF;
-  IF EXISTS (SELECT 1 FROM terc_contratos z WHERE _servidor_chave(z.empresa) = _servidor_chave(c.empresa) AND _servidor_chave(z.numero) = _servidor_chave(c.numero) AND z.id IS DISTINCT FROM v_id) THEN RAISE EXCEPTION 'pessoal: O contrato % da % já está cadastrado.', c.numero, c.empresa; END IF;
+  IF length(c.objeto) > 400 OR length(c.observacao) > 400 OR length(c.processo) > 60 OR length(c.fonte) > 80 THEN RAISE EXCEPTION 'pessoal: Um dos textos está comprido demais.'; END IF;
+  IF EXISTS (SELECT 1 FROM terc_contratos z WHERE _servidor_chave(z.empresa) = _servidor_chave(c.empresa) AND _terc_numero(z.numero) = _terc_numero(c.numero) AND z.id IS DISTINCT FROM v_id) THEN RAISE EXCEPTION 'pessoal: O contrato % da % já está cadastrado.', c.numero, c.empresa; END IF;
   IF v_id IS NULL THEN
-    INSERT INTO terc_contratos (empresa, cnpj, numero, objeto, processo, inicio, fim, encerrado_em, observacao, criado_por, atualizado_por) VALUES (c.empresa, c.cnpj, c.numero, c.objeto, c.processo, c.inicio, c.fim, c.encerrado_em, c.observacao, auth.uid(), auth.uid()) RETURNING id INTO v_id;
+    INSERT INTO terc_contratos (empresa, cnpj, numero, objeto, processo, fonte, valor_global, valor_mensal, inicio, fim, encerrado_em, observacao, criado_por, atualizado_por) VALUES (c.empresa, c.cnpj, c.numero, c.objeto, c.processo, c.fonte, c.valor_global, c.valor_mensal, c.inicio, c.fim, c.encerrado_em, c.observacao, auth.uid(), auth.uid()) RETURNING id INTO v_id;
   ELSE
-    UPDATE terc_contratos SET empresa = c.empresa, cnpj = c.cnpj, numero = c.numero, objeto = c.objeto, processo = c.processo, inicio = c.inicio, fim = c.fim, encerrado_em = c.encerrado_em, observacao = c.observacao, atualizado_em = clock_timestamp(), atualizado_por = auth.uid() WHERE id = v_id;
+    UPDATE terc_contratos SET empresa = c.empresa, cnpj = c.cnpj, numero = c.numero, objeto = c.objeto, processo = c.processo, fonte = c.fonte, valor_global = c.valor_global, valor_mensal = c.valor_mensal, inicio = c.inicio, fim = c.fim, encerrado_em = c.encerrado_em, observacao = c.observacao, atualizado_em = clock_timestamp(), atualizado_por = auth.uid() WHERE id = v_id;
   END IF;
   RETURN v_id;
 END $$;
@@ -757,6 +846,29 @@ BEGIN
   END IF;
   IF nullif(p->>'salario', '') IS NOT NULL OR nullif(p->>'custo', '') IS NOT NULL THEN PERFORM pessoal_posto_valor(p || jsonb_build_object('posto', v_id)); END IF;
   RETURN v_id;
+END $$;
+-- Os contratos de uma planilha, todos ou nenhum: [{ empresa, numero, fonte, valor_global, valor_mensal, inicio, fim, observacao, postos: [{ nome, quantidade, salario, custo }] }].
+-- Contrato e posto que já existem são atualizados com o que a planilha traz; o que ela não traz fica como está, e nada é desativado.
+CREATE OR REPLACE FUNCTION pessoal_importar_contratos(p jsonb) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE l jsonb; q jsonb; c terc_contratos; o terc_postos; v terc_posto_valores; v_id uuid; v_posto uuid; v_desde text; v_novos int := 0; v_postos int := 0;
+BEGIN
+  PERFORM _pes_eu(true);
+  IF jsonb_typeof(p) IS DISTINCT FROM 'array' OR jsonb_array_length(p) NOT BETWEEN 1 AND 200 THEN RAISE EXCEPTION 'pessoal: Envie de 1 a 200 contratos por vez.'; END IF;
+  FOR l IN SELECT jsonb_strip_nulls(z) FROM jsonb_array_elements(p) z LOOP
+    SELECT * INTO c FROM terc_contratos z WHERE _servidor_chave(z.empresa) = _servidor_chave(l->>'empresa') AND _terc_numero(z.numero) = _terc_numero(l->>'numero');
+    IF c.id IS NULL THEN v_novos := v_novos + 1; v_id := pessoal_contrato(l - 'id' - 'postos'); ELSE v_id := pessoal_contrato((l - 'postos' - 'empresa' - 'numero') || jsonb_build_object('id', c.id)); END IF;
+    FOR q IN SELECT z FROM jsonb_array_elements(coalesce(l->'postos', '[]')) z LOOP
+      SELECT * INTO o FROM terc_postos z WHERE z.contrato_id = v_id AND z.ativo AND _servidor_chave(z.nome) = _servidor_chave(q->>'nome') ORDER BY z.jornada IS NOT NULL LIMIT 1;
+      v_postos := v_postos + 1;
+      v_posto := pessoal_posto(CASE WHEN o.id IS NULL THEN jsonb_build_object('contrato', v_id, 'nome', q->>'nome', 'quantidade', coalesce(q->>'quantidade', '1')) ELSE jsonb_strip_nulls(jsonb_build_object('id', o.id, 'quantidade', q->>'quantidade')) END);
+      CONTINUE WHEN nullif(q->>'salario', '') IS NULL AND nullif(q->>'custo', '') IS NULL;
+      v_desde := coalesce(nullif(l->>'inicio', ''), _pes_hoje()::text);
+      v := _terc_valor(v_posto, _pes_data(v_desde, 'Início'));
+      CONTINUE WHEN v.id IS NOT NULL AND v.salario IS NOT DISTINCT FROM coalesce(_pes_valor(q->>'salario', 'Salário'), v.salario) AND v.custo IS NOT DISTINCT FROM coalesce(_pes_valor(q->>'custo', 'Custo'), v.custo);
+      PERFORM pessoal_posto_valor(jsonb_build_object('posto', v_posto, 'desde', v_desde, 'salario', coalesce(nullif(q->>'salario', ''), v.salario::text), 'custo', coalesce(nullif(q->>'custo', ''), v.custo::text), 'motivo', 'Planilha de contratos'));
+    END LOOP;
+  END LOOP;
+  RETURN jsonb_build_object('contratos', jsonb_array_length(p), 'novos', v_novos, 'postos', v_postos);
 END $$;
 -- Trocou a empresa e a equipe seguiu. p_postos: { posto de hoje: posto novo }. Cada pessoa ganha um vínculo novo; o antigo fica na ficha.
 CREATE OR REPLACE FUNCTION pessoal_trocar_contrato(p_de uuid, p_para uuid, p_desde date, p_postos jsonb) RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
@@ -849,7 +961,7 @@ DROP FUNCTION IF EXISTS servidor_ativo(uuid, boolean);
 
 -- ── Permissões ──────────────────────────────────────────────
 DO $$ DECLARE f record; BEGIN
-  FOR f IN SELECT p.oid::regprocedure AS nome, p.proname LIKE 'pessoal\_%' AS aberta FROM pg_proc p WHERE p.pronamespace = 'public'::regnamespace AND (p.proname LIKE 'pessoal\_%' OR p.proname LIKE '\_pes\_%' OR p.proname IN ('_terc_valor', '_servidor_so_admin', '_servidor_gravar')) LOOP
+  FOR f IN SELECT p.oid::regprocedure AS nome, p.proname LIKE 'pessoal\_%' AS aberta FROM pg_proc p WHERE p.pronamespace = 'public'::regnamespace AND (p.proname LIKE 'pessoal\_%' OR p.proname LIKE '\_pes\_%' OR p.proname LIKE '\_terc\_%' OR p.proname IN ('_servidor_so_admin', '_servidor_gravar')) LOOP
     EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated', f.nome);
     IF f.aberta THEN EXECUTE format('GRANT EXECUTE ON FUNCTION %s TO authenticated', f.nome); END IF;
   END LOOP;

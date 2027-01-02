@@ -10,6 +10,8 @@
   **Próximo passo, com o "sim" do dono**: passar a migration 481 em produção numa transação desfeita, aplicar, e só então juntar à `main`. Nenhum app de campo muda de versão.
   **Só o dono pode**: dizer quem da DIGEP vai cadastrar (hoje nenhuma conta tem lotação lá). **Cargos ficam como estão**: toda a gestão será nomeada de novo (dono, 02/01), então não registrar nem cobrar adjunto e diretores agora.
   Depois, a etapa 3 (avisos do que vence e relatórios).
+  Acrescentado em 02/01, também só no ramo: tabela de cargos e faixas da reforma de 2027 (valores de notícias, a conferir com a lei), cargo em comissão de quem é efetivo, auxílio ASE, fonte e valores do contrato, e leitura da planilha de
+  terceirizados do dono, com contratos e pessoas na mesma aba. A planilha não foi gravada: entra pela tela, depois de publicar. Pesquisa e fontes em `docs/pessoal/plano.md`.
 - **Consultas ao banco aprovadas sozinhas (02/01, pedido do dono)**: só leitura, e o próprio banco recusa gravar. Regra no `CLAUDE.md`. Vale nas sessões que tiverem o `.claude/settings.json` da `main`.
 - **Primeiros cadastros, etapa 3 e última (31/12, na `main` com o "sim" do dono)**: foto e telefone de cada pessoa, contrato dos monitores, prazos da norma de pesquisa, quem recebe o
   relatório dos rios e o aviso no sino do que vence todo ano (rotina diária `renovacoes-diario`, 05h47 no Acre). **Migration 480 JÁ aplicada** e conferida: as 13 funções iguais às do arquivo, nenhuma
