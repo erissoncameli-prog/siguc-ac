@@ -8,7 +8,8 @@
 - **Quadro de pessoal, etapas 1 e 2 (02/01): construídas, só no ramo `claude/gallant-fermi-2t8r5m`. Nada aplicado em produção, nada na `main`.** Uma lista só para quem tem e quem não tem conta, com vínculo, portaria, gratificação,
   contratos de terceirização e planilha; o que é fechado só aparece para Super Admin, secretário e diretores. Regra no `CLAUDE.md`; as 8 decisões do dono em `docs/pessoal/plano.md`. A aba "Servidores sem conta" virou esta tela.
   **Próximo passo, com o "sim" do dono**: passar a migration 481 em produção numa transação desfeita, aplicar, e só então juntar à `main`. Nenhum app de campo muda de versão.
-  **Só o dono pode**: dizer quem da DIGEP vai cadastrar (hoje nenhuma conta tem lotação lá) e quem são o adjunto e os diretores da DAF e da DIMA. Depois, a etapa 3 (avisos do que vence e relatórios).
+  **Só o dono pode**: dizer quem da DIGEP vai cadastrar (hoje nenhuma conta tem lotação lá). **Cargos ficam como estão**: toda a gestão será nomeada de novo (dono, 02/01), então não registrar nem cobrar adjunto e diretores agora.
+  Depois, a etapa 3 (avisos do que vence e relatórios).
 - **Consultas ao banco aprovadas sozinhas (02/01, pedido do dono)**: só leitura, e o próprio banco recusa gravar. Regra no `CLAUDE.md`. Vale nas sessões que tiverem o `.claude/settings.json` da `main`.
 - **Primeiros cadastros, etapa 3 e última (31/12, na `main` com o "sim" do dono)**: foto e telefone de cada pessoa, contrato dos monitores, prazos da norma de pesquisa, quem recebe o
   relatório dos rios e o aviso no sino do que vence todo ano (rotina diária `renovacoes-diario`, 05h47 no Acre). **Migration 480 JÁ aplicada** e conferida: as 13 funções iguais às do arquivo, nenhuma

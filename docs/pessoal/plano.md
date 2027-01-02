@@ -54,5 +54,6 @@ salário e custo) e outros. Quem chefia, a portaria; quem tem gratificação, qu
 ## Falta receber
 
 - DIGEP: a lista de pessoal e a tabela de símbolos e gratificações em vigor. DILIC: os contratos, com salário e custo por posto. Tudo entra pela tela, nunca pelo repositório.
-- Quem é o adjunto e quem dirige a DAF e a DIMA: sem o cargo registrado, eles não veem o Quadro.
+- **Cargos: esperar.** Toda a gestão será nomeada de novo (dono, 02/01/2027); por enquanto não registrar adjunto nem diretores, e não cobrar. Até lá, só as contas de Super Admin veem o que é fechado. Quando as portarias saírem:
+  quem chefia em Estrutura Organizacional (a chefia nova encerra a anterior, que fica no histórico) e a portaria no Quadro de pessoal.
 - Prazo de guarda da ficha de quem saiu: perguntar à DIGEP e ao Jurídico (o TRAT-034 diz que está por definir).
