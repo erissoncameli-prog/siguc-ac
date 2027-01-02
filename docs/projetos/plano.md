@@ -1,6 +1,6 @@
 # Projetos e contratos — plano e decisões (02/01/2027)
 
-**Situação: etapas 1 (projetos), 2 (contratos) e 3 (recebimento, pagamento e aditivo) no ar em 02/01/2027, com o "sim" do dono. Falta a etapa 4.**
+**Situação: etapas 1 (projetos), 2 (contratos) e 3 (recebimento, pagamento e aditivo) no ar em 02/01/2027, com o "sim" do dono. A etapa 4 (ligações e relatórios) está pronta no ramo e espera o "sim".**
 A proposta com a maquete está no artifact "Projetos e contratos, proposta". Regras permanentes no `CLAUDE.md`.
 
 ## Decisões do dono (02/01/2027)
@@ -46,12 +46,25 @@ A proposta com a maquete está no artifact "Projetos e contratos, proposta". Reg
 - **Passos da prorrogação**: previsão no edital, aceite da empresa, preço vantajoso, crédito, certidões e parecer jurídico. Depois, o termo assinado antes de vencer.
 - Encerrar mostra o que ficou pendente e guarda como foi a empresa.
 
+## O que foi decidido ao construir a etapa 4
+
+- **O contrato de combustível é um só**, em Contratos e na Frota. O setor de transporte ainda pode cadastrar o dele; prorrogar, aumentar e encerrar passa a ser em Contratos, porque é o termo que conta no limite da lei.
+  Os botões "Prorrogar", "Registrar aditivo", "Encerrar" e "Acertar o saldo" saíram da tela da Frota.
+- **O saldo do combustível é em reais**, pelo valor do contrato. Por litro de cada combustível não dá: o abastecimento não diz se o carro flex usou gasolina ou etanol.
+- **Um aviso de vencimento, não dois**: o de combustível saía pelos Primeiros cadastros, 30 dias antes. Agora é o de Contratos, 120, 60 e 30 dias antes, e vai também para quem cuida da Frota.
+- **O bem nasce da entrega, não do contrato**: o fiscal diz o que chegou, e só isso vai para o Patrimônio. Na compra de entrega única o item já vem marcado como bem; reforma, não.
+- **A ficha do bem continua sendo do gestor do patrimônio**: o contrato preenche nota, fornecedor, quantidade, valor e quem paga; a pessoa confere, põe a foto e o lugar. Se mais de um recurso paga, ela escolhe.
+- **Projeto pago em parte**: valor e recebido são do contrato inteiro, e o pago é só a parte do projeto, pelo empenho. O que não diz de quem é fica fora da soma, e o relatório avisa.
+- **Relatório**: PDF para enviar, Excel para fazer contas, e a ficha de cada contrato. Leva o nome de gestor e fiscal, que é ato público. Fica registrado quem baixou, para o Super Admin.
+- **Portal nacional de contratações (PNCP)**: ainda não testado. A rede das sessões de desenvolvimento não alcança `pncp.gov.br` (02/01/2027); o banco deve alcançar. Uma consulta de teste por ele grava na fila do `pg_net`,
+  então espera o "sim" do dono. Até lá, os contratos entram pela planilha ou um por um.
+
 ## Etapas (cada uma só vai ao ar com o "sim" do dono)
 
 1. **Todos os projetos**: painel, ficha, entregas, metas, prazos, equipe, documentos, avisos no sino. **No ar em 02/01/2027.**
 2. **Contratos**: ficha, itens, vigência, gestor e fiscal, entregas, saldo, previsão de quando acaba, avisos, importação da planilha atual. **No ar em 02/01/2027 (migration 484).**
 3. **Recebimento, pagamento e aditivo**: conferência do mês, ocorrências, pagamento pelo relatório do SICAF, limite de acréscimo, passos da prorrogação, encerramento. **No ar em 02/01/2027 (migration 485).**
-4. **Ligações e relatórios**: bem que nasce do contrato, combustível da Frota, contratos por projeto, PDF e planilha.
+4. **Ligações e relatórios**: bem que nasce do contrato, combustível da Frota, contratos por projeto, PDF e planilha. **Pronta no ramo (migration 487), à espera do "sim".**
 
 ## Só o dono pode
 

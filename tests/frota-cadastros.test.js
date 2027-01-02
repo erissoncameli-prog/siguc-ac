@@ -315,7 +315,7 @@ test('contratos: novo aparece também em Contratos; a fonte desativada não é o
   await okJanela(page).click()
   await toast(page, 'Ele também aparece em Contratos')
   const [x] = await args(page, 'frota_contratos_combustivel.insert')
-  expect(x).toMatchObject({ numero: '020/2026', valor_global: 5000, usado_antes: null }); expect('saldo_atual' in x).toBe(false)
+  expect(x).toMatchObject({ numero: '020/2026', valor_global: 5000 }); expect(['saldo_atual', 'usado_antes'].filter(k => k in x)).toEqual([])
 })
 
 test('contratos: só o setor de transporte entra', async ({ page }) => {

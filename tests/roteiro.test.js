@@ -97,8 +97,11 @@ test.describe('Tela', () => {
     await campo(page, 'codigo').fill('FR-1'); await campo(page, 'descricao').fill('Fundo de teste'); await acao(page, 'salvar').click(); await expect(tit(page)).toHaveText('Qual é o contrato de combustível?')
     await campo(page, 'numero').fill('012/2026'); await campo(page, 'fornecedor').fill('Posto de Teste'); await campo(page, 'fonte_recurso_id').selectOption({ index: 1 }); await campo(page, 'vigencia_inicio').fill('2026-12-01'); await campo(page, 'vigencia_fim').fill('2026-11-01'); await acao(page, 'salvar').click()
     await expect(avisou(page)).toContainText('vem antes do início'); expect(await pedidos(page, 'frota_contratos_combustivel.insert')).toEqual([])
-    await campo(page, 'vigencia_fim').fill('2027-11-30'); await acao(page, 'salvar').click(); await expect(tit(page)).toHaveText('Qual é o primeiro veículo?')
-    expect((await pedidos(page, 'frota_contratos_combustivel.insert'))[0].args).toMatchObject({ numero: '012/2026', fonte_recurso_id: 'novo1', vigencia_fim: '2027-11-30' }); semErro(page)
+    // o contrato costuma já estar em uso: o gasto de antes é perguntado aqui, à vista, e não pode passar do valor
+    await campo(page, 'vigencia_fim').fill('2027-11-30'); await expect(campo(page, 'usado_antes')).toBeVisible(); await campo(page, 'valor_global').fill('1000'); await campo(page, 'usado_antes').fill('1200'); await acao(page, 'salvar').click()
+    await expect(avisou(page)).toContainText('Passa do valor do contrato'); expect(await pedidos(page, 'frota_contratos_combustivel.insert')).toEqual([])
+    await campo(page, 'usado_antes').fill('200'); await acao(page, 'salvar').click(); await expect(tit(page)).toHaveText('Qual é o primeiro veículo?')
+    expect((await pedidos(page, 'frota_contratos_combustivel.insert'))[0].args).toMatchObject({ numero: '012/2026', fonte_recurso_id: 'novo1', vigencia_fim: '2027-11-30', valor_global: 1000, usado_antes: 200 }); semErro(page)
   })
   test('veículos: "Salvar e cadastrar outro" continua na pergunta; o licenciamento aparece depois, um por linha', async ({ page }) => {
     await roteiro(page, { x: TRANSPORTE, perfil: 'gestor' }); await abre(page, 'veiculo', '#ro-placa'); await campo(page, 'placa').fill('abc1d23'); await campo(page, 'modelo').fill('Hilux'); await acao(page, 'salvar-outro').click(); await expect(avisou(page)).toContainText('Falta preencher: Hodômetro'); await campo(page, 'hodometro_km').fill('0'); await page.locator('.rot-mais summary').click(); await campo(page, 'ano_modelo').fill('1800'); await page.locator('.rot-mais summary').click()
@@ -193,6 +196,7 @@ test.describe('Quem vê e onde aparece', () => {
   })
   test('contratos: quem cuida não vê a escolha, e a pergunta já vem aberta', async ({ page }) => {
     await roteiro(page, { perfil: 'tecnico', x: { eu: [{ super: false, quem: ['contratos'] }], usuarios: COMPLETO, cuida: [EU] } }); await expect(tit(page)).toHaveText('Quais contratos estão valendo hoje?'); await expect(passo(page, 'cuida-contratos')).toHaveCount(0); await expect(passo(page, 'contratos-vigentes')).not.toContainText('depois de')
+    await expect(page.locator('#rot-passo')).toContainText('O de combustível da frota e os de terceirização também aparecem nessa lista, mas não terminam este passo.')
   })
   test('conta criada na hora entra na lista de quem pode cuidar dos contratos', async ({ page }) => {
     await roteiro(page, { x: { feitos: feitos('setor', 'chefia-transporte', 'chefia-ti', 'gestor-patrimonio') } }); await page.route('**/functions/v1/admin-criar-usuario', async r => { await page.evaluate(id => window.__TAB.usuarios.push({ id, nome_completo: 'Nina Nova', email: 'n@exemplo.invalid', perfil: 'visualizador', ativo: true }), ID(9)); r.fulfill({ json: { id: ID(9) }, headers: { 'access-control-allow-origin': '*' } }) })

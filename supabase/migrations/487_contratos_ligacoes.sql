@@ -319,6 +319,10 @@ DO $m$ DECLARE d text; a int; b int; BEGIN
     d := pg_get_functiondef('_renova_itens(date)'::regprocedure); a := position('UNION ALL SELECT ''contrato'', ''frota''' IN d); b := position('UNION ALL SELECT ''substituicao''' IN d);
     IF a > 0 THEN IF b < a THEN RAISE EXCEPTION '487: _renova_itens não é a que esta migration conhece'; END IF; EXECUTE left(d, a - 1) || substr(d, b); END IF;
   END IF;
+  -- Primeiros cadastros: como o de terceirização, o de combustível chega por outra porta (a pergunta da Frota) e terminaria a dos contratos que estão valendo sem ninguém responder
+  IF position('contratos-vigentes' IN pg_get_functiondef(to_regprocedure('_rot_conta(text)'))) > 0 THEN
+    PERFORM pg_temp.troca487('_rot_conta(text)', 'FROM ct_contratos WHERE ativo AND NOT terceirizado AND (', 'FROM ct_contratos WHERE ativo AND NOT terceirizado AND NOT combustivel AND (');
+  END IF;
 END $m$;
 -- Contratos de combustível que já existirem entram na lista, com o saldo que tinham
 UPDATE frota_contratos_combustivel f SET usado_antes = CASE WHEN valor_global IS NOT NULL AND saldo_atual IS NOT NULL THEN greatest(0, valor_global - saldo_atual - _frota_gasto(id)) END WHERE NOT EXISTS (SELECT 1 FROM ct_contratos c WHERE c.id = f.id);

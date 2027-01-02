@@ -5,6 +5,9 @@
 
 ## Estado atual — 02/01/2027
 
+- **Contratos, etapa 4 e última (02/01, pronta no ramo `claude/funny-edison-qq40j7`, À ESPERA DO "SIM" do dono)**: bem do Patrimônio que nasce da entrega, contrato de combustível igual ao da Frota, contratos na ficha do projeto, relatório em
+  PDF e Excel. Regra no `CLAUDE.md`, decisões em `docs/projetos/plano.md`. **Migration 487 NÃO aplicada.** As 20 funções que ela muda foram comparadas com as de produção pela impressão digital. Nenhum app de campo muda de versão.
+  **Falta**: o "sim", a publicação com o ensaio desfeito e a consulta de teste ao portal nacional de contratações, pelo banco. **Na Frota**, prorrogar, aumentar e encerrar contrato passa a ser em Contratos.
 - **Agente dos Primeiros cadastros, etapa 2 (no ar em 02/01, com o "sim" do dono)**: três perguntas novas (quem cuida dos contratos, quais contratos estão valendo, quem responde por cada projeto) e quatro antigas acertadas.
   Passos em `docs/roteiro/plano.md`. **Migration 486 JÁ aplicada** e conferida. Nenhum app de campo mudou de versão. **Só o dono pode**: escolher quem cuida dos contratos e quem responde por REM, Progestão e Fundo Clima (o REM vai ter nova
   fase). Próxima: etapa 3, a ronda de segunda-feira, só quando ele pedir.

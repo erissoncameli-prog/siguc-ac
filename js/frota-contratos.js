@@ -127,6 +127,7 @@ function fcoCorpo(c) {
 // ── Ações ───────────────────────────────────────────────────────────
 // Usado também pelo roteiro de Primeiros cadastros. O banco leva a mudança para Contratos e recalcula o saldo.
 async function fcoGravar(c, x) {
+  if (!c && x.usado_antes == null) { x = { ...x }; delete x.usado_antes }   // não informado é não informado: nada a mandar
   const r = await cadTabela('frota_contratos_combustivel', c, x)
   return r.error ? { ...r, error: { message: String(r.error.message).replace(/^(frota|contratos):\s*/, '') } } : r
 }

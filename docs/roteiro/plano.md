@@ -32,7 +32,7 @@ Proposta apresentada antes de programar; o dono aprovou "pode começar a etapa 1
 | Chefia dos outros setores | Super Admin | | nenhum cargo de chefia vago ; **pausada** em 02/01/2027, até saírem as portarias |
 | Servidores sem conta | quem cuida do Quadro de pessoal (486) | | há pelo menos um cadastrado, sem contar quem tem conta (482); é no Quadro de pessoal |
 | Fonte de recurso | Transporte | sim | há uma ativa |
-| Contrato de combustível | Transporte | sim | há um ativo (depois da fonte) |
+| Contrato de combustível | Transporte | sim | há um ativo (depois da fonte). É o mesmo registro de Contratos (487): cadastrado em qualquer dos dois, termina |
 | Veículos | Transporte | sim | há um que não foi baixado |
 | Motoristas | Transporte | sim | há um ativo |
 | Licenciamento dos veículos | Transporte | | todos têm a data (depois dos veículos) |
@@ -43,7 +43,7 @@ Proposta apresentada antes de programar; o dono aprovou "pode começar a etapa 1
 | Horário de atendimento da TI | TI | | conferido |
 | Computadores e impressoras | TI | | há pelo menos um |
 
-A conta exata de cada um está em `_rot_conta` (migrations 476, 479 e 486). O texto está em `js/roteiro.js`.
+A conta exata de cada um está em `_rot_conta` (migrations 476, 479, 486 e 487). O texto está em `js/roteiro.js`.
 
 ## Os 3 passos de Contratos e Projetos (migration 486)
 
@@ -52,7 +52,7 @@ Primeiro trabalho do agente `primeiros-cadastros` (`docs/roteiro/agente.md`).
 | Passo | Quem faz | Trava | Está feito quando |
 |---|---|---|---|
 | Quem cuida dos contratos | Super Admin | sim | alguém na lista "Quem cuida" de Contratos, com a conta valendo (a chefia da área lê, mas não cadastra) |
-| Contratos que estão valendo | quem cuida dos contratos | sim | há um em andamento que não seja de terceirização, porque esses chegam pela planilha do pessoal (depois de quem cuida) |
+| Contratos que estão valendo | quem cuida dos contratos | sim | há um em andamento que não seja de terceirização nem de combustível da frota: esses chegam pela planilha do pessoal e pela pergunta da Frota (487) (depois de quem cuida) |
 | Responsável por cada projeto | quem gere os projetos | | todo projeto em andamento e sem tela própria tem responsável |
 
 ## Os 18 passos da etapa 2
@@ -104,13 +104,13 @@ Rotina diária `renovacoes_rotina()` (cron `renovacoes-diario`, 5h47 no Acre). A
 | Temporada das brigadas | Brigadas | a mesma pergunta do roteiro |
 | Contrato dos brigadistas e dos monitores | Brigadas, Biomonitor | a mesma pergunta, só com quem vence |
 | Temporada do Biomonitor sem a próxima | Biomonitor | Administrar Biomonitor |
-| Contrato de combustível sem outro depois | Frota | Contratos |
 | Campanha de coleta sem datas | Água | Campanha |
 | Substituição de chefia | Super Admin | Estrutura Organizacional |
 | Inventário dos bens (um ano) | Patrimônio | Inventários |
 
 - O Super Admin só recebe quando ninguém mais cuida do assunto. Renovou, o aviso sai do sino sozinho.
 - Enquanto o roteiro ainda pergunta aquele cadastro, a rotina se cala.
+- O contrato de combustível saiu daqui na 487: quem avisa é a rotina dos Contratos (`ct_rotina`), 120, 60 e 30 dias antes, também para quem edita a Frota.
 - Já tinham aviso próprio e ficaram de fora: documento de veículo, CNH, credenciamento, autorização de pesquisa, garantia, devolução de bem e revisão anual da LGPD.
 - `primeiros-cadastros.html?rever=<passo>` abre uma pergunta só, mesmo já feita (`ROT_REVER`, em `js/roteiro.js`).
 
