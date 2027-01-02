@@ -27,7 +27,7 @@ Pedido do dono em 02/01/2027: um agente que acompanhe toda função nova e faça
 | Conferência | `scripts/roteiro-decisoes.js` | compara a lista com o que as migrations criam desde a 481 |
 | Trava no envio | `.claude/hooks/antes-de-publicar.mjs` | recusa o envio para a `main` sem decisão; ramo de trabalho passa |
 | Trava no GitHub | `scripts/guardrails.sh`, item 10 | a segunda conferência, para quem enviar por outro caminho |
-| Pausa | migration 485 | `roteiro_feitos.como = 'pausado'`, com o motivo |
+| Pausa | migration 485 (`485_roteiro_pausa`) | `roteiro_feitos.como = 'pausado'`, com o motivo |
 
 - A conferência também acusa migration que apague ou renomeie algo numa tabela que o roteiro lê (`muda:<tabela>`): isso derrubaria a tela de Primeiros cadastros de todos.
 - Coluna nova não trava, mas aparece na lista: "quem responde por cada projeto" nasceu como coluna.
