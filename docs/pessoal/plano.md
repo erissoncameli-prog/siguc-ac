@@ -1,6 +1,6 @@
 # Quadro de pessoal — plano e decisões
 
-**Situação (02/01/2027): etapas 1 e 2 no ar, com a migration 482 aplicada e conferida.** Etapa 3 construída no ramo `claude/gallant-fermi-2t8r5m`, com os testes passando: falta o "sim" do dono para aplicar a migration 483 e ir para a `main`.
+**Situação (02/01/2027): as três etapas no ar, com as migrations 482 e 483 aplicadas e conferidas.**
 Maquete clicável no artifact "Quadro de pessoal, proposta".
 
 ## Pedido do dono
