@@ -6,10 +6,10 @@
   const CHAVE = 'siguc_roteiro', NADA_MS = 36e5, FRESCO_MS = 6e4
   const TELA = (location.pathname.split('/').pop() || '').replace(/\.html$/, '')
   // Os passos que travam cada módulo e as telas em que isso é dito
-  const TRAVA = { frota: ['chefia-transporte', 'fonte', 'contrato', 'veiculo', 'motorista'], patrimonio: ['gestor-patrimonio', 'compras'], ti: ['chefia-ti'],
+  const TRAVA = { frota: ['chefia-transporte', 'fonte', 'contrato', 'veiculo', 'motorista'], patrimonio: ['gestor-patrimonio', 'compras'], ti: ['chefia-ti'], contratos: ['cuida-contratos', 'contratos-vigentes'],
     brigadas: ['temporada', 'contratos-brigada', 'chefe-brigada'], biomonitor: ['contratos-monitor', 'acesso-monitor'], bacias: ['cotas'], socio: ['questionario', 'campanha-socio', 'aplicadores'] }
-  const NOME = { frota: 'Frota', patrimonio: 'Patrimônio', ti: 'Chamados de TI', brigadas: 'Brigadas', biomonitor: 'Biomonitor', bacias: 'Plataformas de Coleta', socio: 'Diagnóstico Socioeconômico' }
-  const MODULO = { 'frota-administrar': 'frota', 'frota-viagens': 'frota', 'frota-dashboard': 'frota', patrimonio: 'patrimonio', chamados: 'ti',
+  const NOME = { frota: 'Frota', patrimonio: 'Patrimônio', ti: 'Chamados de TI', contratos: 'Contratos', brigadas: 'Brigadas', biomonitor: 'Biomonitor', bacias: 'Plataformas de Coleta', socio: 'Diagnóstico Socioeconômico' }
+  const MODULO = { 'frota-administrar': 'frota', 'frota-viagens': 'frota', 'frota-dashboard': 'frota', patrimonio: 'patrimonio', chamados: 'ti', contratos: 'contratos',
     'admin-brigadas': 'brigadas', 'admin-biomonitor': 'biomonitor', 'rh-estacoes': 'bacias', 'socio-questionarios': 'socio' }[TELA]
 
   const eu = () => typeof appState !== 'undefined' && appState.usuario ? appState.usuario : null

@@ -6702,7 +6702,7 @@ O painel e a ficha dos projetos da Secretaria. Decisões do dono e etapas (contr
 - Telas: `js/pessoal.js` (regras e a parte fechada da ficha, também no organograma e em Meus dados), `-tela.js`, `-cargos.js` (`pcg`), `-contratos.js` (`pec`), `-planilha.js` (`srv`) e `-relatorio.js` (`prl`). Sino: `sistema` / `pessoal_*`. LGPD: TRAT-035.
 - Guardas: `bash supabase/tests/pessoal/local/rodar.sh` (220) e `tests/pessoal.test.js` (61). `rodar.sh --exemplo` refaz `tests/fixtures/pessoal.json`.
 
-## Regra do sistema — Primeiros cadastros (migrations 476, 479, 480 e 485, 02/01/2027)
+## Regra do sistema — Primeiros cadastros (migrations 476, 479, 480, 485 e 486, 02/01/2027)
 O roteiro que pergunta, um por vez, o que falta para usar cada módulo, e some quando está feito. Plano, decisões do dono e os passos em `docs/roteiro/plano.md`.
 - **Feito é o que o dado diz, nunca a pessoa.** A conta de cada passo é `_rot_conta`, e quem pode fazer é `_rot_pode`, que usa a regra do próprio módulo; a tela só desenha o que `roteiro_passos()` devolve.
   Terminou uma vez, fica em `roteiro_feitos` e não volta a ser perguntado, mesmo que o cadastro fique vazio depois (decisão do dono).
@@ -6728,7 +6728,7 @@ O roteiro que pergunta, um por vez, o que falta para usar cada módulo, e some q
   - **A trava recusa**: módulo ou tabela nova sem decisão não vai para a `main` (`.claude/hooks/antes-de-publicar.mjs`, antes do envio; `scripts/guardrails.sh`, item 10, no GitHub). Coluna nova não trava, mas aparece em
     `node scripts/roteiro-decisoes.js --lista`. Nunca pôr uma decisão só para passar: o motivo é lido na ronda.
   - Sem API paga: o agente roda dentro da sessão e gasta o limite do plano. Entrega em que tudo nasce do uso (histórico, arquivo, contador) não precisa dele: a própria sessão anota `nada`, com o motivo.
-- Guardas: `bash supabase/tests/roteiro/local/rodar.sh` (129), `tests/roteiro-decisoes.test.js` (20), `tests/roteiro.test.js` (31), `tests/roteiro-setores.test.js` (13) e `tests/roteiro-renova.test.js` (11).
+- Guardas: `bash supabase/tests/roteiro/local/rodar.sh` (150), `tests/roteiro-decisoes.test.js` (20), `tests/roteiro.test.js` (37), `tests/roteiro-setores.test.js` (13) e `tests/roteiro-renova.test.js` (11).
 
 ## Regra do sistema — encerrar sessão: só a deste app (26/12/2026)
 `signOut()` sem argumento derruba TODAS as sessões da pessoa, em todos os apps e no computador. Toda chamada declara o escopo:

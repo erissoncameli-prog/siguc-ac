@@ -30,7 +30,7 @@ Proposta apresentada antes de programar; o dono aprovou "pode começar a etapa 1
 | Quem chefia a TI | Super Admin | sim | o mesmo, na dona dos Chamados |
 | Quem cuida do patrimônio | Super Admin | sim | alguém além do Super Admin edita o Patrimônio |
 | Chefia dos outros setores | Super Admin | | nenhum cargo de chefia vago ; **pausada** em 02/01/2027, até saírem as portarias |
-| Servidores sem conta | Super Admin | | há pelo menos um cadastrado, sem contar quem tem conta (482); é no Quadro de pessoal |
+| Servidores sem conta | quem cuida do Quadro de pessoal (486) | | há pelo menos um cadastrado, sem contar quem tem conta (482); é no Quadro de pessoal |
 | Fonte de recurso | Transporte | sim | há uma ativa |
 | Contrato de combustível | Transporte | sim | há um ativo (depois da fonte) |
 | Veículos | Transporte | sim | há um que não foi baixado |
@@ -38,12 +38,22 @@ Proposta apresentada antes de programar; o dono aprovou "pode começar a etapa 1
 | Licenciamento dos veículos | Transporte | | todos têm a data (depois dos veículos) |
 | Revisão dos veículos | Transporte | | todos têm revisão programada (depois dos veículos) |
 | Compras sem ficha | Patrimônio | sim | o que o Fundo Amazônia e o ASL já compraram tem ficha |
-| De quem são os bens dos projetos | Patrimônio | | nenhum projeto "a confirmar" |
+| De quem são os bens dos projetos | Patrimônio | | nenhum projeto "a confirmar", entre os que já compraram algo (486) |
 | Vida útil das categorias | Chefia do Patrimônio | | todas conferidas pela contabilidade |
 | Horário de atendimento da TI | TI | | conferido |
 | Computadores e impressoras | TI | | há pelo menos um |
 
-A conta exata de cada um está em `_rot_conta` (migrations 476 e 479). O texto está em `js/roteiro.js`.
+A conta exata de cada um está em `_rot_conta` (migrations 476, 479 e 486). O texto está em `js/roteiro.js`.
+
+## Os 3 passos de Contratos e Projetos (migration 486)
+
+Primeiro trabalho do agente `primeiros-cadastros` (`docs/roteiro/agente.md`).
+
+| Passo | Quem faz | Trava | Está feito quando |
+|---|---|---|---|
+| Quem cuida dos contratos | Super Admin | sim | alguém na lista "Quem cuida" de Contratos, com a conta valendo (a chefia da área lê, mas não cadastra) |
+| Contratos que estão valendo | quem cuida dos contratos | sim | há um em andamento que não seja de terceirização, porque esses chegam pela planilha do pessoal (depois de quem cuida) |
+| Responsável por cada projeto | quem gere os projetos | | todo projeto em andamento e sem tela própria tem responsável |
 
 ## Os 18 passos da etapa 2
 

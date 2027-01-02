@@ -63,7 +63,7 @@ Olhe também para trás: a novidade muda a conta de um passo antigo (linhas nova
 
 **Pergunta nova** (todos os lugares, na mesma entrega):
 
-1. Migration nova: linha em `_rot_catalogo` (passo, ordem, quem, trava, depende), ramo em `_rot_conta` e, se for outro grupo de pessoas, ramo em `_rot_pode`.
+1. Migration nova: linha em `_rot_catalogo` (passo, ordem, quem, trava, depende; pode depender de passo de outro grupo), ramo em `_rot_conta` e, se for outro grupo de pessoas, ramo em `_rot_pode`.
    **Nunca recrie essas funções a partir do arquivo de uma migration antiga**: a 482 e a 483 mudaram pedaços delas direto no banco, e recriar apagaria essas mudanças. Troque só o trecho, lendo `pg_get_functiondef`, como faz o fim da 482 (com a conferência de que o trecho aparece uma vez).
    A conta nova devolve 0 quando está tudo feito, e usa as variáveis `falta` e `total`, nunca `record`: a produção é Postgres 17 e o teste local, 16.
 2. `ROT_PASSOS` em `js/roteiro.js` (nome, pergunta, porquê) e, se for grupo novo, `ROT_GRUPO`.

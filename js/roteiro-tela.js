@@ -14,7 +14,7 @@ const rotDe = k => ROT.d.passos.find(p => p.passo === k)
 const rotDia = d => formatData(String(d).slice(0, 10))
 async function rotRpc(nome, args) {
   const { data, error } = await db.rpc(nome, args)
-  return { data, error: error && { message: String(error.message).replace(/^(roteiro|patrimonio|chamado|tarefa|pesquisa):\s*/, '') } }
+  return { data, error: error && { message: String(error.message).replace(/^(roteiro|patrimonio|chamado|tarefa|pesquisa|contratos|projetos):\s*/, '') } }
 }
 // Leitura que falhou interrompe o passo e é dita na tela: lista curta não pode parecer "não há".
 const rotLer = async (...q) => (await Promise.all(q)).map(r => { if (r.error) throw r.error; return r.data })
@@ -28,6 +28,8 @@ const rotArquivo = nome => _rotBaixados[nome] || (_rotBaixados[nome] = new Promi
 // ── O que cada passo usa ────────────────────────────────────────────
 const _rotPessoaOp = () => EST.pessoas.map(p => [p.id, p.nome_completo + (p.perfil === 'visualizador' ? ' (a conta só consulta)' : '')])
 const _rotCampo = (lista, k, mais) => ({ ...lista.find(c => c.k === k), ...mais })
+// Quem vai cuidar dos contratos: a mesma lista do botão Quem cuida (js/contratos-tela.js), sem a própria pessoa. Conta que só consulta também serve
+const _rotCuidaOp = () => EST.pessoas.filter(p => p.id !== EST.eu.id).map(p => [p.id, p.nome_completo])
 async function rotPessoas() {
   const [us, un] = await rotLer(imtTudo(() => db.from('usuarios').select('id,nome_completo,email,perfil,cargo').eq('ativo', true).order('nome_completo').order('id')),
     db.from('unidades_organizacionais').select('id,sigla,nome,tipo,ativo').eq('ativo', true).order('sigla'))
@@ -75,8 +77,20 @@ const ROT_FAZER = {
       _rotCampo(EST_CAMPOS_CRED, 'justificativa', { linhas: 2, novo: 'Cuida do patrimônio da Secretaria: cadastra, entrega e recebe os bens.' }), EST_PORTARIA],
     gravar: (v, x) => estCredGravar({ ...v, modulo_id: x.id, nivel: 'editar' }),
   },
+  'cuida-contratos': {
+    arq: ['estrutura-organizacional', 'usuarios'], conta: true, pessoas: _rotCuidaOp, carregar: rotPessoas,
+    campos: () => [_rotCampo(EST_CAMPOS_CHEFIA, 'usuario_id', { r: 'Quem vai cuidar', ops: _rotCuidaOp, dica: 'Dá para indicar mais uma pessoa depois, em Contratos, no botão Quem cuida.' })],
+    gravar: v => rotRpc('ct_cuidador', { p_usuario: v.usuario_id, p_cuida: true }),
+  },
   chefias: { link: ['estrutura-organizacional.html?roteiro=1', 'Abrir os setores sem chefia'], corpo: () => '<p>Registre as que você já sabe e volte quando quiser. O passo termina quando não houver cargo vago. Se algum vai ficar sem ninguém, use <b>Não se aplica</b>.</p>' },
-  servidores: { link: ['quadro-pessoal.html?roteiro=1', 'Abrir o Quadro de pessoal'], corpo: () => '<p>Lá dá para cadastrar um por um ou enviar uma planilha com nome, setor e vínculo. Há um modelo para baixar. Os terceirizados entram ligados ao contrato, se ele já estiver cadastrado.</p>' },
+  servidores: { link: ['quadro-pessoal.html?roteiro=1', 'Abrir o Quadro de pessoal'], corpo: () => '<p>Lá dá para cadastrar um por um ou enviar uma planilha com nome, setor e vínculo. Há um modelo para baixar. A dos terceirizados traz os contratos e as pessoas de uma vez.</p>' },
+  'responsavel-projeto': {
+    uma: true, nada: 'Escolha a pessoa em pelo menos um projeto.', antes: () => '<p>Algum já acabou? Encerre em <a class="imt-link" href="projetos.html?roteiro=1">Todos os projetos</a>, e ele sai daqui.</p>',
+    carregar: async () => { const [d, c] = await rotLer(rotRpc('prj_dados'), rotRpc('prj_contas')); return { l: d.projetos.filter(p => p.medida !== 'tela' && p.situacao !== 'encerrado' && !p.responsavel), ops: c.map(u => [u.id, u.setor ? `${u.nome}, ${u.setor}` : u.nome]) } },
+    linhas: x => x.l.map(p => ({ id: p.id, nome: p.nome, meta: p.financiador || '' })), campos: (l, x) => [{ k: 'responsavel_id', r: `Quem responde por ${l.nome}`, t: 'escolha', vazio: 'Ainda não sei', ops: x.ops }],
+    pronta: el => !!el.querySelector('select').value, gravar: (l, v) => rotRpc('prj_salvar', { p_codigo: l.id, p: v }),
+  },
+  'contratos-vigentes': { link: ['contratos.html?roteiro=1', 'Abrir Contratos'], corpo: () => '<p>Use <b>Trazer planilha</b> para trazer todos de uma vez, ou <b>Novo contrato</b> para cadastrar um por um. Com o primeiro, o passo termina, e você continua os outros lá. O de combustível fica na Frota.</p>' },
   fonte: {
     arq: ['frota-mesa', 'frota-contratos'], outro: true, carregar: async () => { [FCO.fontes] = await rotLer(db.from('frota_fontes_recurso').select('*').order('codigo')) },
     campos: () => FCO_CAMPOS_FONTE, gravar: v => cadTabela('frota_fontes_recurso', null, v),
@@ -108,7 +122,7 @@ const ROT_FAZER = {
       `<a class="btn btn-sm btn-secondary" href="patrimonio.html?roteiro=1&cadastrar=${encodeURIComponent(`${p.projeto}:${p.item}`)}" aria-label="Cadastrar: ${esc(p.nome)}">Cadastrar</a>`]), '') + '<p class="imt-nota">Se uma compra não virou bem, abra Controle de bens e diga lá que não há mais nada a cadastrar.</p>',
   },
   donos: {
-    arq: ['patrimonio'], carregar: rotPat, linhas: x => x.projetos.filter(p => p.ativo && p.titularidade === 'a_confirmar').map(p => ({ id: p.codigo, nome: p.nome, meta: p.financiador || '', d: p })),
+    arq: ['patrimonio'], carregar: rotPat, linhas: x => x.projetos.filter(p => p.ativo && p.titularidade === 'a_confirmar' && (x.plano.some(c => c.comprado && c.projeto === p.codigo) || x.bens.some(b => b.compra && b.compra.projeto === p.codigo))).map(p => ({ id: p.codigo, nome: p.nome, meta: p.financiador || '', d: p })),
     campos: () => [{ k: 'titularidade', r: 'De quem são', t: 'escolha', vazio: 'Ainda não sei', valor: () => '', ops: Object.entries(PAT_DONO).filter(([k]) => k !== 'a_confirmar') }, { k: 'contrato', r: 'Número do contrato' }],
     pronta: el => !!el.querySelector('select').value, gravar: (l, v) => rotRpc('pat_projeto_salvar', { p_codigo: l.id, p: { ...l.d, ...v } }),
   },
@@ -327,7 +341,7 @@ async function rotDepois(k, outro) {
 function rotConta() {
   let novo = null
   const abrir = () => cadAbrir({ titulo: 'Novo usuário', campos: USR_CAMPOS, pref: 'us', certo: 'Conta criada. A pessoa troca a senha na primeira entrada.', gravar: async d => { const r = await usrCriar(d); novo = r.id; return r },
-    fim: async () => { await rotPessoas(); const s = document.getElementById('ro-usuario_id'); if (s) { s.innerHTML = `<option value="">Escolha…</option>${_rotPessoaOp().map(([v, r]) => `<option value="${esc(v)}">${esc(r)}</option>`).join('')}`; s.value = novo || ''; s.focus() } } })
+    fim: async () => { await rotPessoas(); const s = document.getElementById('ro-usuario_id'); if (s) { s.innerHTML = `<option value="">Escolha…</option>${(ROT_FAZER[ROT.sel].pessoas || _rotPessoaOp)().map(([v, r]) => `<option value="${esc(v)}">${esc(r)}</option>`).join('')}`; s.value = novo || ''; s.focus() } } })
   Promise.all([db.from('unidades_conservacao').select('id,nome,codigo').eq('ativo', true).order('codigo')]).then(([uc]) => { USR.ucs = uc.data || []; USR.setores = EST.setores.filter(s => s.tipo !== 'colegiado'); abrir() })
 }
 // Uma tarefa no painel de sempre. Quem pode passar para outro setor é regra de lá: a recusa aparece com a frase do banco.
