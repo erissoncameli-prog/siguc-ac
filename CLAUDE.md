@@ -19,6 +19,12 @@ de uma sessão para outra: o que vale é o que está no repositório.
 
 Regras e decisões permanentes vão para este `CLAUDE.md`. O `PROGRESSO.md` é o diário curto da passagem de bastão.
 
+### Consultas ao banco: autorizadas pelo dono (02/01/2027)
+Toda consulta de leitura ao banco de produção está autorizada, em qualquer sessão: não perguntar antes. `.claude/hooks/consulta-banco.mjs` aprova a consulta sozinho e a manda com
+`set transaction read only`, então o próprio Postgres recusa gravar. Um comando `SELECT` por vez; o que não passa por ali pede confirmação como antes.
+- **A autorização é só para ler.** Gravação, migration e publicação seguem com o "sim" do dono. Nunca afrouxar o arquivo para deixar passar gravação. Guarda: `tests/consulta-banco.test.js`.
+- Consulta com dado de pessoa: trazer só o necessário (contagem, de preferência), e nunca copiar nome, documento ou valor real para o repositório, que é público.
+
 ---
 
 ## Status do projeto

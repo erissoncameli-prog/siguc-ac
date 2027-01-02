@@ -3,8 +3,11 @@
 > Diário de passagem de bastão entre contas do Claude e dispositivos. **Leia ao começar, atualize ao parar.**
 > Curto: o mais recente em cima. Regras permanentes ficam no `CLAUDE.md`.
 
-## Estado atual — 31/12/2026
+## Estado atual — 02/01/2027
 
+- **Quadro de pessoal: proposta apresentada (02/01), nada construído.** Um cadastro só para quem tem e quem não tem conta, com vínculo, portaria, gratificação e contratos de terceirização; detalhes só para
+  Super Admin, secretários e diretores. Plano e as 8 decisões em `docs/pessoal/plano.md`; maquete no artifact "Quadro de pessoal, proposta". **Próximo passo**: esperar as respostas do dono e começar a etapa 1 (migration 481).
+- **Consultas ao banco aprovadas sozinhas (02/01, pedido do dono)**: só leitura, e o próprio banco recusa gravar. Regra no `CLAUDE.md`. Vale nas sessões que tiverem o `.claude/settings.json` da `main`.
 - **Primeiros cadastros, etapa 3 e última (31/12, na `main` com o "sim" do dono)**: foto e telefone de cada pessoa, contrato dos monitores, prazos da norma de pesquisa, quem recebe o
   relatório dos rios e o aviso no sino do que vence todo ano (rotina diária `renovacoes-diario`, 05h47 no Acre). **Migration 480 JÁ aplicada** e conferida: as 13 funções iguais às do arquivo, nenhuma
   aberta a visitante, e o caminho com as 22 contas de mesa numa transação desfeita. A lista de e-mails dos rios saiu de Configurações, que era lida sem login (estava vazia). Quadro em `docs/roteiro/plano.md`. Nenhum app de campo muda de versão.
