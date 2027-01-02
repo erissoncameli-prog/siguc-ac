@@ -26,3 +26,4 @@ canvas{position:absolute;inset:0;display:block}#palco,#letras{position:absolute;
 #preto{position:absolute;inset:0;background:#050f0a;pointer-events:none}
 .marca svg{display:block;fill:var(--claro)}.logos{display:flex;align-items:center;justify-content:center;gap:90px}.logos img{display:block}
 .cred{width:1500px;text-align:center;font-size:20px;line-height:1.4;color:#a9b8ad;font-weight:500}
+.pe #c{width:1080px;height:1920px}.pe #palco{perspective-origin:50% 50%}.pe #leg{bottom:150px;font-size:50px}.pe #leg span{max-width:960px}.pe #exemplo{right:auto;left:50%;transform:translateX(-50%);bottom:86px;font-size:25px;white-space:nowrap}.pe .logos{gap:60px}.pe .cred{font-size:24px}

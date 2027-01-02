@@ -6,7 +6,7 @@
 ## Estado atual — 02/01/2027
 
 - **Vídeo de apresentação do Sigabio (02/01, no ramo)**: 4 minutos, 16 cenas, com a voz do dono (decisão dele). Roteiro no documento (aba "Roteiro de 4 minutos"); código e como refazer em `scripts/filme-sigabio/README.md`.
-  Prévia sem voz entregue na conversa. **Falta o "sim" do dono** ao texto e ao custo da voz (cerca de 2.400 créditos do ElevenLabs); depois gravar, acertar o tempo, versão final e corte vertical. Vídeo, voz e telas não ficam no repositório.
+  Voz gravada em 02/01 (2.403 créditos). Três versões: horizontal e vertical de 4 minutos e resumida de 150 segundos, entregues na conversa. Vídeo, voz e telas não ficam no repositório. **Falta o dono** ouvir a pronúncia e dizer o que corrigir.
 - **Todos os projetos, etapa 1 (02/01, na `main` com o "sim" do dono)**: painel com os cinco projetos, ficha por entregas ou por metas do ano, prazos, equipe, documentos e avisos no
   sino. Regra no `CLAUDE.md`; decisões e etapas em `docs/projetos/plano.md`. **Migration 481 JÁ aplicada** e conferida: as 33 funções iguais às do arquivo, nenhuma aberta a visitante, e o caminho com as contas reais numa transação desfeita
   (22 contas abrem, 2 mudam). REM, Progestão e Fundo Clima entraram só com o nome. Nenhum app de campo muda de versão. Próxima: etapa 2, contratos.

@@ -10,6 +10,7 @@ limpa = lambda s: re.sub(r'[^a-z0-9]', '', unicodedata.normalize('NFKD', s.lower
 def main(tempo, sons, saida, voz=None):
     T = json.load(open(tempo)); N = B.N = int(T['dur'] * R); eixo = np.arange(N) / R; sons = pathlib.Path(sons); C = {q['n']: q for q in T['cenas']}
     def em(n, txt):
+        if n not in C: return 1e6   # cena que esta versão não tem
         w, a = C[n]['palavras'], [limpa(x) for x in txt.split()]
         return next(w[i][1] for i in range(len(w)) if [limpa(x[0]) for x in w[i:i + len(a)]] == a)
     fala = np.zeros((N, 2))
@@ -23,16 +24,16 @@ def main(tempo, sons, saida, voz=None):
     logo = em('sigabio', 'O Sigabio') + .3; quer = [(logo, 24), (C['quem']['c'], 26.4), (C['projetos']['c'], 76.8), (C['resposta']['c'], 120), (T['marca'], 151.2)]; tr = le(sons / 'trilha.mp3'); m = np.zeros((N, 2)); X = .06; ini = logo - 24; partes = [(max(0, ini), max(0, -ini))]
     for f, alvo in quer[1:]: p0, m0 = partes[-1]; antes = m0 + f - p0; partes.append((f, alvo + (antes - alvo) % COMPASSO))
     for i, (t, k) in enumerate(partes): f = partes[i + 1][0] if i + 1 < len(partes) else T['dur']; poe(m, tr[int((k - (X if i else 0)) * R):int((k + f - t + X) * R)], t - (X if i else 0), 0, X if i else 1.5, 2 * X)
-    c = lambda n: C[n]['c']; livre = np.interp(eixo, [0, c('problema'), logo, logo + 4, c('mapa') + 1, T['marca'] - .5, T['marca'] + .6, T['dur']], [-5, -5, -2.5, -3.5, -7, -7, -3.5, -3.5]) if voz else np.interp(eixo, [0, logo, T['dur']], [-4, -3, -3])
-    m -= sosfiltfilt(butter(1, [700, 3800], btype='band', fs=R, output='sos'), m, axis=0) * (.5 * duck)[:, None]; m *= (db(livre) * db(-10 * duck))[:, None]
+    c = lambda n: C[n]['c']; livre = np.interp(eixo, [0, c('problema'), logo, logo + 1.4, c('mapa') + 1, T['marca'] - .5, T['marca'] + .6, T['dur']], [-5, -5, -3.5, -5.5, -8, -8, -3.5, -3.5]) if voz else np.interp(eixo, [0, logo, T['dur']], [-4, -3, -3])
+    m -= sosfiltfilt(butter(1, [700, 3800], btype='band', fs=R, output='sos'), m, axis=0) * (.5 * duck)[:, None]; m *= (db(livre) * db(-11.5 * duck))[:, None]
     mt = le(sons / 'mata.mp3'); poe(m, np.concatenate([mt, mt])[:int((c('problema') + 2) * R)], 0, -13, 1.2, 3)
-    fx = np.zeros((N, 2)); S = {n: le(sons / f'{n}.mp3') for n in ('tambor', 'vento', 'impacto', 'toque', 'sino', 'sobe', 'papel')}; pico = {n: int(np.abs(x[:, 0]).argmax()) / R for n, x in S.items()}; no = lambda n, t, g=0: poe(fx, S[n], t - pico[n], g, .004, .12)
+    fx = np.zeros((N, 2)); S = {n: le(sons / f'{n}.mp3') for n in ('tambor', 'vento', 'impacto', 'toque', 'sino', 'sobe', 'papel')}; pico = {n: int(np.abs(x[:, 0]).argmax()) / R for n, x in S.items()}; no = lambda n, t, g=0: t < T['dur'] and poe(fx, S[n], t - pico[n], g, .004, .12)
     no('tambor', .5, -6); no('impacto', em('pergunta', 'acaba de') + .15, -4)
     for w in ('É dentro', 'Já tem', 'Alguém'): no('toque', em('pergunta', w), -5)
     for i in range(4): no('papel', em('problema', 'nos sites') - .2 + i * .3, -13); no('toque', em('problema', 'nos sites') + .1 + i * .3, -9)
     no('papel', em('problema', 'na planilha'), -9); no('papel', em('problema', 'no papel'), -7); no('sobe', logo - .1, -5); no('impacto', logo + .1, -2)
     for n in list(C)[3:]: no('vento', c(n) - .05, -8)
-    for i in range(4): no('toque', em('mapa', 'Você escolhe') + .2 + i * .62, -5)
+    for i in range(4): no('toque', em('mapa', 'Você escolhe') + .2 + i * .5, -6)
     no('toque', em('mapa', 'em um ponto'), -3); no('papel', em('mapa', 'relatório pronto') - .2, -7); no('toque', em('mapa', 'com a fonte'), -6)
     no('sobe', em('vigilancia', 'cadastro rural') + 1, -12); no('toque', em('vigilancia', 'Entrou um') + .8, -4); no('sino', em('vigilancia', 'O gestor') + .5, -4); no('vento', em('vigilancia', 'E o pedido') - .2, -10)
     for w in ('O brigadista', 'o monitor', 'o técnico', 'e o motorista'): no('toque', em('campo', w) - .1, -5)

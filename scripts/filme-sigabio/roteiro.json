@@ -1,5 +1,8 @@
 {
-  "fim_marca": 7.0,
+  "versoes": {
+    "completa": {"alvo": 240, "marca": 7.2, "andamento": 0.95, "folga": 1},
+    "curta": {"alvo": 150, "marca": 6, "andamento": 1, "folga": 0.55, "cenas": ["pergunta", "problema", "sigabio", "mapa", "vigilancia", "campo", "quem", "equipe", "projetos", "contratos", "resposta", "fecho"]}
+  },
   "cenas": [
     {"n": "pergunta", "titulo": "A pergunta", "antes": 2.2, "depois": 1.2, "fala": "Uma área de floresta acaba de cair. | É dentro de uma unidade de conservação? | Já tem embargo? | Alguém autorizou?"},
     {"n": "problema", "titulo": "O problema", "antes": 0.5, "depois": 1.0, "fala": "As respostas existem. | Só que cada uma está em um lugar: | nos sites dos órgãos, | na planilha, | no papel que voltou do campo."},

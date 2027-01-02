@@ -5,10 +5,11 @@ import { W, H, CHAO, im, tela, lim, io } from '../filme/src/nucleo.js'
 THREE.ColorManagement.enabled = false
 const CAMPO = 28, F = H / 2 / Math.tan(CAMPO / 2 * Math.PI / 180), RAD = Math.PI / 180, v3 = new THREE.Vector3(); let r, cena, cam, chao, us
 export const alvo = tela()
+export const NITIDEZ = { filtro: 8, tamanho: 1 } // filtro das imagens vistas de lado; tamanho menor = fundo que fica sob véu (drawImage tem de esticar)
 const LADO = { vertexShader: 'varying float z; varying vec3 n; void main(){ z=position.z; n=normal; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
   fragmentShader: 'uniform float luz; varying float z; varying vec3 n; void main(){ float l=.42+.58*max(dot(normalize(n),normalize(vec3(-.55,-.8,.2))),0.); vec3 c=mix(vec3(.10,.17,.05),vec3(.80,.91,.42),pow(z,1.4))*l; gl_FragColor=vec4(c*luz,1.); }' }
 const plano = (l, a, mat, ordem) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(l, a), mat); m.renderOrder = ordem; cena.add(m); return m }
-const textura = i => { const x = new THREE.Texture(i); x.needsUpdate = true; x.anisotropy = 8; x.colorSpace = THREE.NoColorSpace; return x }
+const textura = i => { const x = new THREE.Texture(i); x.needsUpdate = true; x.anisotropy = NITIDEZ.filtro; x.colorSpace = THREE.NoColorSpace; return x }
 const base = (map, extra) => new THREE.MeshBasicMaterial({ map, transparent: true, depthTest: false, depthWrite: false, ...extra })
 export function montaRelevo(geo, ucs) {
   r = new THREE.WebGLRenderer({ canvas: alvo, antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H, false); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.setClearColor(CHAO)
@@ -32,6 +33,7 @@ export function posiciona(c) {
 export const naTela = (x, y, z = 0) => { v3.set(x, y, z).project(cam); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * H] }
 // blocos[i] = { h: altura em pontos de tela, luz: 0 a 1 }; claro: quanto o chão aparece
 export function relevo(c, ucs, blocos, claro) {
+  const l = Math.round(W * NITIDEZ.tamanho); if (alvo.width !== l) r.setSize(l, Math.round(H * NITIDEZ.tamanho), false)
   chao.material.color.setScalar(claro); us.forEach((q, i) => {
     const u = ucs[i], b = blocos[i], h = b.h / c.k, perto = io(lim((c.k / u.k0 - .3) / .45)); q.foto.visible = perto > .01; q.foto.material.opacity = perto; q.foto.material.color.setScalar(claro)
     q.bloco.visible = b.h > .4; q.bloco.scale.z = Math.max(h, 1e-4); q.bloco.position.z = 0; const g = 1.12 + b.brilho; const m = v => claro + (v - claro) * b.luz; /* ao descer, volta à luz do chão */ q.topo.color.setRGB(m(g), m(g * .98), m(g * .9)); q.lado.uniforms.luz.value = Math.max(.3, b.luz) * (1 + b.brilho * .5)

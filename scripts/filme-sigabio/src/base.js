@@ -1,20 +1,21 @@
 // Peças comuns: tempo das falas, elementos da página e movimento. Tudo é função do tempo t, em segundos do filme.
 export * from '../../filme-pesquisa/filme/src/nucleo.js'
-import { lim, mix, io, sai, entra, p } from '../../filme-pesquisa/filme/src/nucleo.js'
+import { W, H, EM_PE, lim, mix, io, sai, entra, p } from '../../filme-pesquisa/filme/src/nucleo.js'
 export let T; export const carregaTempo = async () => { T = await (await fetch('d/tempo.json')).json(); return T }
 const limpa = s => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '')
-export const cena = n => T.cenas.find(q => q.n === n)
+export const cena = n => T.cenas.find(q => q.n === n), NUNCA = 1e6, pe = (h, v) => EM_PE ? v : h // pe(deitado, em pé)
 // instante em que a voz chega às palavras dadas (copiadas da fala da cena); fim = quando termina a última
-export function em(n, txt, fim) { const w = cena(n).palavras, a = txt.split(' ').map(limpa); for (let i = 0; i + a.length <= w.length; i++) if (a.every((x, k) => limpa(w[i + k][0]) === x)) return fim ? w[i + a.length - 1][2] : w[i][1]; throw Error(`"${txt}" não está na fala de ${n}`) }
+export function em(n, txt, fim) { if (!cena(n)) return NUNCA; const w = cena(n).palavras, a = txt.split(' ').map(limpa); for (let i = 0; i + a.length <= w.length; i++) if (a.every((x, k) => limpa(w[i + k][0]) === x)) return fim ? w[i + a.length - 1][2] : w[i][1]; throw Error(`"${txt}" não está na fala de ${n}`) }
 export const E = (pai, cls, html = '', tag = 'div') => { const e = document.createElement(tag); e.className = cls; e.innerHTML = html; pai.append(e); return e }
 export const poe = (e, o) => { const { x = 0, y = 0, z = 0, s = 1, rx = 0, ry = 0, rz = 0, o: op = 1 } = o; e.style.visibility = op > .003 ? 'visible' : 'hidden'; if (op <= .003) return; e.style.opacity = op; e.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,${z.toFixed(1)}px) rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg) rotateZ(${rz.toFixed(3)}deg) scale(${s.toFixed(4)})` }
 export const dentro = (t, a, b, e = .7, s = .45) => p(t, a, a + e, sai) * (1 - p(t, b - s, b, entra))
 // janela com telas do sistema: fotos empilhadas e uma "câmera" que aproxima
-export function janela(pai, w, fotos, prop = 760 / 1280) {
-  const e = E(pai, 'jan'), v = E(e, 'v'), h = Math.round(w * prop); e.style.width = w + 'px'; e.style.height = h + 'px'; const im = fotos.map(f => { const i = E(v, '', '', 'img'); i.src = `t/${f}.jpg`; return i }), anel = E(v, 'anel')
-  return { e, v, w, h, im,
+// Em pé, a janela é alta (wv × hv) e mostra só uma parte da tela de cada vez, para a letra continuar grande.
+export function janela(pai, wd, fotos, prop = 760 / 1280, wv = 960, hv = 1010) {
+  const e = E(pai, 'jan'), v = E(e, 'v'), jw = pe(wd, wv), jh = pe(Math.round(wd * prop), hv), w = Math.max(jw, Math.round(jh / prop)), h = Math.round(w * prop); e.style.width = jw + 'px'; e.style.height = jh + 'px'; v.style.cssText = `width:${w}px;height:${h}px;right:auto;bottom:auto`; const im = fotos.map(f => { const i = E(v, '', '', 'img'); i.src = `t/${f}.jpg`; return i }), anel = E(v, 'anel')
+  return { e, v, w, h, jw, jh, im,
     mostra(k, op = 1) { im.forEach((i, n) => { i.style.opacity = n < k ? 1 : n === k ? op : 0 }) },
-    camera(cx, cy, k) { const X = lim(w / 2 - cx * w * k, w - w * k, 0), Y = lim(h / 2 - cy * h * k, h - h * k, 0); v.style.transform = `translate(${X.toFixed(2)}px,${Y.toFixed(2)}px) scale(${k.toFixed(4)})`; this.cam = [X, Y, k] },
+    camera(cx, cy, k, kv) { if (EM_PE) k = kv || 1 + (k - 1) * .3; const X = lim(jw / 2 - cx * w * k, jw - w * k, 0), Y = lim(jh / 2 - cy * h * k, jh - h * k, 0); v.style.transform = `translate(${X.toFixed(2)}px,${Y.toFixed(2)}px) scale(${k.toFixed(4)})`; this.cam = [X, Y, k] },
     ponto(fx, fy) { const [X, Y, k] = this.cam || [0, 0, 1]; return [X + fx * w * k, Y + fy * h * k] },
     anel([x, y, a, b], op, f = .006) { anel.style.cssText = `left:${(x - f) * w}px;top:${(y - f * 1.6) * h}px;width:${(a + 2 * f) * w}px;height:${(b + 3.2 * f) * h}px;opacity:${op}` } }
 }
@@ -26,6 +27,6 @@ export function fone(pai, foto, esc = '#0d2218') {
   return { e, img, rede(on) { if (on !== net) { net = on; s.innerHTML = ico(on ? 'com' : 'sem') } }, aviso(txt, op) { ok.lastElementChild.textContent = txt; ok.style.opacity = op; ok.style.transform = `translateY(${(1 - op) * 40}px)` } }
 }
 // título: cada palavra sobe de dentro de uma fresta
-export function titulo(pai, linhas, tam, cor = '') { const e = E(pai, 't', linhas.map(l => `<span class="l">${l.split(' ').map(w => `<span class="p"><i>${w}</i></span>`).join(' ')}</span>`).join('')); e.style.fontSize = tam + 'px'; if (cor) e.style.color = cor; const i = [...e.querySelectorAll('i')]
-  return { e, em(t, a, b, x, y, passo = .07) { const op = 1 - p(t, b - .4, b, entra); if (t < a || t > b) return poe(e, { o: 0 }); poe(e, { x, y: y - 26 * (1 - op), o: op }); i.forEach((w, k) => { w.style.transform = `translateY(${((1 - sai(lim((t - a - k * passo) / .75))) * 112).toFixed(2)}%)` }) } } }
+export function titulo(pai, linhas, tam, cor = '') { const e = E(pai, 't', linhas.map(l => `<span class="l">${l.split(' ').map(w => `<span class="p"><i>${w}</i></span>`).join(' ')}</span>`).join('')); e.style.fontSize = pe(tam, Math.min(tam, 104)) + 'px'; if (cor) e.style.color = cor; const i = [...e.querySelectorAll('i')]
+  return { e, em(t, a, b, x, y, passo = .07) { const op = 1 - p(t, b - .4, b, entra); if (t < a || t > b) return poe(e, { o: 0 }); if (EM_PE && !e.solto) { x = 64; y = 130 } poe(e, { x, y: y - 26 * (1 - op), o: op }); i.forEach((w, k) => { w.style.transform = `translateY(${((1 - sai(lim((t - a - k * passo) / .75))) * 112).toFixed(2)}%)` }) } } }
 export const conta = (v, c = 0) => v.toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c })
