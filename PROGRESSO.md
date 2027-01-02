@@ -5,9 +5,9 @@
 
 ## Estado atual — 02/01/2027
 
-- **Todos os projetos, etapa 1 (02/01, NO RAMO `claude/funny-edison-qq40j7`, esperando o "sim" do dono)**: painel com os cinco projetos, ficha por entregas ou por metas do ano, prazos, equipe, documentos e avisos no
-  sino. Regra no `CLAUDE.md`; decisões e etapas em `docs/projetos/plano.md`. **Migration 481 AINDA NÃO aplicada**: ensaiada em produção com as contas reais numa transação desfeita (22 contas abrem, 2 mudam).
-  Com o "sim": aplicar a 481, conferir as funções com as do arquivo, e só então juntar na `main` (a tela sem o banco mostra erro). Nenhum app de campo muda de versão.
+- **Todos os projetos, etapa 1 (02/01, na `main` com o "sim" do dono)**: painel com os cinco projetos, ficha por entregas ou por metas do ano, prazos, equipe, documentos e avisos no
+  sino. Regra no `CLAUDE.md`; decisões e etapas em `docs/projetos/plano.md`. **Migration 481 JÁ aplicada** e conferida: as 33 funções iguais às do arquivo, nenhuma aberta a visitante, e o caminho com as contas reais numa transação desfeita
+  (22 contas abrem, 2 mudam). REM, Progestão e Fundo Clima entraram só com o nome. Nenhum app de campo muda de versão. Próxima: etapa 2, contratos.
   **Só o dono pode**: dizer quem responde por cada projeto, se o REM ainda vale, em que pé está o Fundo Clima e as metas do Progestão.
   Também pedido em 01/01: roteiro do vídeo demonstrativo do Sigabio, entregue num documento à parte; a gravação não começou e espera as decisões que estão no fim dele.
 - **Primeiros cadastros, etapa 3 e última (31/12, na `main` com o "sim" do dono)**: foto e telefone de cada pessoa, contrato dos monitores, prazos da norma de pesquisa, quem recebe o
