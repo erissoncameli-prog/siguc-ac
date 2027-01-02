@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Testa os Contratos (migration 484) num Postgres 16 local e descartável. Nada toca a produção.
+# Testa os Contratos (migrations 484 e 485) num Postgres 16 local e descartável. Nada toca a produção.
 # rodar.sh --exemplo > tests/fixtures/contratos.json refaz os dados inventados dos testes de tela.
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"; RAIZ="$(cd "$DIR/../../../.." && pwd)"; T="$RAIZ/supabase/tests"; M="$RAIZ/supabase/migrations"; BIN="${PG_BIN:-/usr/lib/postgresql/16/bin}"
@@ -15,10 +15,10 @@ for m in 448_tarefas 450_tarefas_atividades 451_reunioes_presenca 452_comunicado
 "${PSQL[@]}" -f "$T/patrimonio/local/00_stub.sql" -f "$M/384_fundo_amazonia.sql" -f "$M/385_fundo_amazonia_relatorio.sql" -f "$M/418_asl.sql" -f "$M/429_asl_temas.sql" -f "$T/patrimonio/local/05_dados.sql" -f "$M/463_patrimonio.sql" -f "$T/patrimonio/local/07_modulos.sql" -f "$M/467_patrimonio_modulos.sql"
 "${PSQL[@]}" -c "INSERT INTO unidades_organizacionais (id, sigla, nome, tipo, pai_id) SELECT md5(s)::uuid, s, n, 'divisao', id FROM unidades_organizacionais, (VALUES ('DITEC', 'Divisão de Tecnologia da Informação'), ('ASPLAC', 'Assessoria de Planejamento e Convênios')) z(s, n) WHERE sigla = 'DAF'" \
   -f "$M/457_presenca_modelo_sema.sql" -f "$M/458_painel_reunioes.sql" -f "$M/461_estrutura_o_que_e_setor.sql" -f "$M/466_chamados_ti.sql" -f "$T/projetos/local/05_dados.sql"
-# a 484 duas vezes: rodar de novo não pode quebrar nem duplicar
+# as duas, duas vezes: rodar de novo não pode quebrar nem duplicar
 "${PSQL[@]}" -f "$M/481_projetos.sql" -f "$DIR/05_apoio.sql" -f "$M/465_organograma.sql" -f "$M/468_servidores_sem_conta.sql" -f "$M/482_quadro_pessoal.sql"
-for m in 484_contratos 484_contratos; do "${PSQL[@]}" -1 -f "$M/$m.sql"; done
+for m in 484_contratos 485_contratos_execucao 485_contratos_execucao; do "${PSQL[@]}" -1 -f "$M/$m.sql"; done
 "${PSQL[@]}" -f "$T/patrimonio/local/06_apoio.sql"
 if [ "${1:-}" = "--exemplo" ]; then "${PSQL[@]}" -f "$DIR/90_exemplo.sql"; exit; fi
 export PGOPTIONS="-c client_min_messages=notice"
-"${PSQL[@]}" -f "$DIR/10_contratos.sql" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  //' | grep -E '^ok|FALHOU|ERROR|TUDO CERTO'
+"${PSQL[@]}" -f "$DIR/10_contratos.sql" -f "$DIR/20_execucao.sql" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  //' | grep -E '^ok|FALHOU|ERROR|TUDO CERTO'

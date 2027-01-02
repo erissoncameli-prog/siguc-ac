@@ -42,10 +42,10 @@ test.describe('leitura e frases', () => {
   test('o próximo passo só oferece o que a pessoa pode fazer', () => {
     const p = m => C.ctrPasso({ ...base, ...m }, HOJE)
     expect(p({ sem_usado: 1, faltas: ['usado'] })).toMatchObject({ acao: 'usado' })
-    expect(p({ fim: '2026-12-01' })).toMatchObject({ acao: 'vigencia', rotulo: 'Atualizar a vigência' })
+    expect(p({ fim: '2026-12-01' })).toMatchObject({ acao: 'termo', rotulo: 'Registrar o termo' })
     expect(p({ fim: '2026-12-01', pode: { registrar: true } })).toEqual({ texto: 'Venceu em 01/12/2026.' })
-    expect(p({ fim: '2027-02-12', tipo: 'mensal', itens: 0 })).toEqual({ texto: 'Vence em 41 dias, 12/02/2027. Para continuar, o termo precisa ser assinado antes de vencer.', acao: 'vigencia', rotulo: 'Registrar a prorrogação' })
-    expect(p({ zerados: 1 })).toMatchObject({ acao: 'encerrar' })
+    expect(p({ fim: '2027-02-12', tipo: 'mensal', itens: 0 })).toEqual({ texto: 'Vence em 41 dias, 12/02/2027. Falta decidir se ele continua.', acao: 'decidir', rotulo: 'Decidir o que fazer' })
+    expect(p({ zerados: 1 })).toMatchObject({ acao: 'termo', rotulo: 'Registrar termo aditivo' })
     expect(p({ faltas: ['valor', 'itens'], itens: 0 })).toEqual({ texto: 'Falta dizer o valor e os itens.', acao: 'novo-item', rotulo: 'Cadastrar o item' })
     expect(p({})).toEqual({ texto: 'Restam 60 galões.', acao: 'entregar', rotulo: 'Registrar entrega' })
     expect(p({ papel: 'resumo', pode: {} })).toBeNull()
@@ -83,7 +83,7 @@ test.describe('a lista', () => {
   test('busca pelo fiscal, e o link do projeto já filtra', async ({ page }) => {
     await contratos(page)
     await page.locator('#ctr-lista input[type=search]').first().fill('fabio fiscal')
-    await expect(page.locator('#ctr-grupos .imt-linha')).toHaveCount(3)
+    await expect(page.locator('#ctr-grupos .imt-linha')).toHaveCount(4)
     await contratos(page, { busca: '?projeto=rem' })
     await expect(page.locator('#ctr-grupos .imt-linha')).toHaveCount(1)
     await expect(page.locator('#ctr-grupos')).toContainText('Passagens aéreas')
@@ -198,15 +198,12 @@ test.describe('quem cuida dos contratos', () => {
     await acao(page, 'editar').click(); await page.fill('#ctc-objeto', 'Água mineral, galão de 20 litros'); await salvar(page)
     expect((await pedidos(page, 'ct_salvar'))[0]).toEqual({ p_id: AGUA, p: { objeto: 'Água mineral, galão de 20 litros' }, p_versao: DADOS.gere.fichas[AGUA].versao })
   })
-  test('prorrogar pede a data e o que autorizou', async ({ page }) => {
-    await abrir(page, LIMPEZA)
-    await expect(ficha(page).locator('.imt-btn-ouro')).toHaveText('Registrar a prorrogação')
-    await ficha(page).locator('.imt-btn-ouro').click(); await page.fill('#ctg-fim', '2028-02-12'); await salvar(page)
-    await expect(toast(page)).toContainText('Falta preencher: O que autorizou')
-    await page.fill('#ctg-motivo', '2º termo aditivo'); await salvar(page)
-    expect((await pedidos(page, 'ct_salvar'))[0].p).toEqual({ fim: '2028-02-12', motivo: '2º termo aditivo' })
-    await abrir(page, IMPRESSORA); await ficha(page).locator('.imt-btn-ouro').click()
-    await expect(page.locator('.imt-form')).toContainText('Contrato vencido não se prorroga')
+  test('corrigir a vigência pede o motivo e manda registrar o termo quando é prorrogação', async ({ page }) => {
+    await abrir(page, LIMPEZA); await acao(page, 'vigencia').click()
+    await expect(page.locator('.imt-form')).toContainText('Se o contrato foi prorrogado, registre o termo')
+    await page.fill('#ctg-fim', '2027-02-13'); await salvar(page); await expect(toast(page)).toContainText('Falta preencher: O que estava errado')
+    await page.fill('#ctg-motivo', 'Erro de digitação'); await salvar(page)
+    expect((await pedidos(page, 'ct_salvar'))[0].p).toEqual({ fim: '2027-02-13', motivo: 'Erro de digitação' })
   })
   test('com entrega registrada, quantidade e preço ficam travados para quem não é chefia', async ({ page }) => {
     await abrir(page, AGUA)
@@ -238,13 +235,14 @@ test.describe('quem cuida dos contratos', () => {
     await page.fill('#ctp-nome', 'Ivo Infraestrutura'); await page.fill('#ctp-portaria', 'Portaria nº 9/2027'); await salvar(page)
     expect((await pedidos(page, 'ct_pessoa_incluir'))[0].p).toMatchObject({ papel: 'fiscal', usuario_id: null, nome: 'Ivo Infraestrutura', portaria: 'Portaria nº 9/2027' })
   })
-  test('encerrar leva o último dia e o motivo; terceirização mostra quantas pessoas', async ({ page }) => {
+  test('encerrar mostra o resumo e o que ficou pendente, e leva a avaliação da empresa', async ({ page }) => {
     await abrir(page, LIMPEZA, { mudar: v => { v.fichas[LIMPEZA].equipe = { pessoas: 4, abre: true } } })
     await expect(ficha(page)).toContainText('4 pessoas trabalham por este contrato')
     await expect(ficha(page).locator('a', { hasText: 'Ver no Quadro de pessoal' })).toHaveAttribute('href', `quadro-pessoal.html?ver=contratos&item=${LIMPEZA}`)
-    await acao(page, 'encerrar').click(); await expect(page.locator('.imt-form')).toContainText('Ainda há 4 pessoas ligadas')
-    await page.fill('#ctm-motivo', 'Empresa desistiu'); await salvar(page)
-    expect((await pedidos(page, 'ct_encerrar'))[0]).toEqual({ p_id: LIMPEZA, p_em: HOJE, p_motivo: 'Empresa desistiu' })
+    await acao(page, 'encerrar').click(); await expect(page.locator('.imt-form')).toContainText('Ainda há 1 problema em aberto, 1 mês por conferir e 4 pessoas ligadas a ele no Quadro de pessoal')
+    await page.fill('#cxf-motivo', 'Empresa desistiu'); await page.selectOption('#cxf-avaliacao', 'ruim'); await salvar(page)
+    await expect(toast(page)).toContainText('Conte o que não foi bem'); await page.fill('#cxf-texto', 'Faltava gente toda semana.'); await salvar(page)
+    expect((await pedidos(page, 'ct_encerrar'))[0]).toEqual({ p_id: LIMPEZA, p_em: HOJE, p_motivo: 'Empresa desistiu', p_avaliacao: 'ruim', p_texto: 'Faltava gente toda semana.' })
   })
   test('texto do banco aparece escapado', async ({ page }) => {
     await abrir(page, AGUA, { mudar: v => { const f = v.fichas[AGUA]; f.objeto = '<img src=x onerror=window.__XSS=1>'; f.lista[0].descricao = f.objeto; f.entregas[0].observacao = f.objeto; f.pessoas[0].nome = f.objeto; v.dados.contratos.forEach(c => { c.empresa = f.objeto }) } })

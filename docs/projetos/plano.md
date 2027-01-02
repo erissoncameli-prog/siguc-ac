@@ -1,6 +1,6 @@
 # Projetos e contratos — plano e decisões (02/01/2027)
 
-**Situação: etapas 1 (projetos) e 2 (contratos) no ar em 02/01/2027, com o "sim" do dono. A próxima é a etapa 3.**
+**Situação: etapas 1 (projetos), 2 (contratos) e 3 (recebimento, pagamento e aditivo) no ar em 02/01/2027, com o "sim" do dono. Falta a etapa 4.**
 A proposta com a maquete está no artifact "Projetos e contratos, proposta". Regras permanentes no `CLAUDE.md`.
 
 ## Decisões do dono (02/01/2027)
@@ -32,14 +32,29 @@ A proposta com a maquete está no artifact "Projetos e contratos, proposta". Reg
 - **Aditivo ainda é mudança com motivo** (vigência, quantidade, valor), registrada no histórico. O termo como registro próprio, com o limite de acréscimo, é da etapa 3.
 - Contrato mensal mostra o tempo; a conferência de cada mês é da etapa 3.
 
+## O que foi decidido ao construir a etapa 3
+
+- **Conferência do mês**: o fiscal diz se o serviço foi feito, com ou sem falta, e o valor a pagar. Não se cobra mês de antes de o contrato entrar no Sigabio; dá para conferir, se a pessoa quiser.
+- **Pago vem do SICAF pelo empenho.** O relatório é o mesmo do Fundo Amazônia, um PDF por fonte. Ele traz diária e folha de outras pessoas: por isso é lido no computador, e só o pagamento de contrato é guardado, sem nome.
+  Quando o credor tem o nome de uma empresa com contrato, o Sigabio sugere a ligação e a pessoa confirma.
+- **O que já foi pago tem data** ("pago até tal dia"). Sem isso, ler o SICAF depois somaria duas vezes.
+- **Recebido × pago só aparece quando os dois lados são conhecidos por inteiro.** Senão a ficha diz o que falta.
+- **Regras da lei são referência** até a DAF ou a chefia conferir (25%, 50% na reforma, 10 anos; 5 anos na lei antiga). Passar do limite não é proibido: o sistema pede a justificativa com o parecer, que fica no histórico.
+  O site de leis do Estado não respondeu em 02/01/2027: o Decreto 11.363/2023 ainda não foi lido.
+- Acréscimo e redução ficam em contas separadas, e o período novo de uma prorrogação não gasta o limite.
+- **A prorrogação não vira tarefa**: o aviso de vencimento já chega a gestor, fiscal e quem cuida, e diz o que falta. Uma tarefa a mais cobraria a mesma coisa duas vezes.
+- **Passos da prorrogação**: previsão no edital, aceite da empresa, preço vantajoso, crédito, certidões e parecer jurídico. Depois, o termo assinado antes de vencer.
+- Encerrar mostra o que ficou pendente e guarda como foi a empresa.
+
 ## Etapas (cada uma só vai ao ar com o "sim" do dono)
 
 1. **Todos os projetos**: painel, ficha, entregas, metas, prazos, equipe, documentos, avisos no sino. **No ar em 02/01/2027.**
 2. **Contratos**: ficha, itens, vigência, gestor e fiscal, entregas, saldo, previsão de quando acaba, avisos, importação da planilha atual. **No ar em 02/01/2027 (migration 484).**
-3. **Recebimento, pagamento e aditivo**: conferência do mês, ocorrências, pagamento pelo relatório do SICAF, limite de acréscimo, passos da prorrogação.
+3. **Recebimento, pagamento e aditivo**: conferência do mês, ocorrências, pagamento pelo relatório do SICAF, limite de acréscimo, passos da prorrogação, encerramento. **No ar em 02/01/2027 (migration 485).**
 4. **Ligações e relatórios**: bem que nasce do contrato, combustível da Frota, contratos por projeto, PDF e planilha.
 
 ## Só o dono pode
 
 - Dizer quem responde por cada projeto (hoje só os dois Super Admins mudam algo) e quem cuida dos contratos.
+- Pedir à DAF que confira as cinco regras da lei (botão na ficha de qualquer contrato, em "Termos aditivos").
 - REM: se ainda está valendo. Fundo Clima: em que pé está. Progestão: as metas do ano e a data do relatório.

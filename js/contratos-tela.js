@@ -1,4 +1,5 @@
-// Contratos — tela da mesa (migration 484). Prefixo ctr. Lista e ficha em js/lista-detalhe.js, formulários em js/cadastro.js, frases em js/contratos.js, planilha em js/contratos-planilha.js (baixada no clique).
+// Contratos — tela da mesa (migrations 484 e 485). Prefixo ctr. Lista e ficha em js/lista-detalhe.js, formulários em js/cadastro.js, frases em js/contratos.js; mês, problema, pagamento e termo em js/contratos-execucao.js;
+// planilha em js/contratos-planilha.js e relatório do SICAF em js/contratos-sicaf.js (baixados no clique).
 // Contrato de terceirização é o mesmo do Quadro de pessoal: o que se muda aqui vale lá. Postos, salário e custo só lá.
 
 const CTR = { d: null, contas: null, tela: null }
@@ -23,11 +24,11 @@ async function ctrIniciar() {
     vazia: gere ? 'Nenhum contrato ainda. Traga a planilha dos que estão valendo ou cadastre o primeiro.' : 'Nenhum contrato cadastrado ainda.',
     antigas: (n, aberto) => aberto ? 'Esconder os encerrados' : `Mostrar ${ctrN(n, 'encerrado', 'encerrados')}`,
     novo: gere && { rotulo: 'Novo contrato', abrir: ctrNovo },
-    mais: estreita => (gere ? ctrTopoBtn(estreita, 'planilha', 'upload', 'Trazer planilha') : '') + (data.eu.super ? ctrTopoBtn(estreita, 'cuida', 'key', 'Quem cuida') : ''),
-    clique: ev => { const b = ev.target.closest('[data-ctr]'); if (b) b.dataset.ctr === 'cuida' ? ctrCuida() : ctrPlanilha(b) },
+    mais: estreita => (gere ? ctrTopoBtn(estreita, 'sicaf', 'file-text', 'Ler o SICAF') + ctrTopoBtn(estreita, 'planilha', 'upload', 'Trazer planilha') : '') + (data.eu.super ? ctrTopoBtn(estreita, 'cuida', 'key', 'Quem cuida') : ''),
+    clique: ev => { const b = ev.target.closest('[data-ctr]'); if (b) ({ cuida: ctrCuida, sicaf: ctrSicaf, planilha: ctrPlanilha })[b.dataset.ctr](b) },
     linha: d => { const s = ctrSelo(d, ctrHoje()); return { nome: ctrNome(d), titulo: ctrNome(d), meta: esc([d.objeto && d.empresa, d.numero].filter(Boolean).join(' · ')), sit: s[0], nivel: s[1], extra: esc(ctrEncerrado(d, ctrHoje()) ? '' : ctrResta(d)) } },
     completar: d => ctrRpc('ct_detalhe', { p_id: d.id }),
-    cabeca: d => `Contrato ${d.numero}`, titulo: ctrNome, sub: d => esc([d.objeto && d.empresa, CTR_TIPO[d.tipo].rotulo].filter(Boolean).join(' · ')), sit: d => ['ok', 'falta', 'fiscal'].includes(ctrVez(d, ctrHoje())) ? null : ctrSelo(d, ctrHoje()),
+    cabeca: d => `Contrato ${d.numero}`, titulo: ctrNome, sub: d => esc([d.objeto && d.empresa, CTR_TIPO[d.tipo].rotulo].filter(Boolean).join(' · ')), sit: d => ['ok', 'falta', 'fiscal', 'mes'].includes(ctrVez(d, ctrHoje())) ? null : ctrSelo(d, ctrHoje()),
     passo: d => ctrPasso(d, ctrHoje()), corpo: ctrCorpo, acao: ctrAcao,
   })
   ctrTopo()
@@ -87,16 +88,16 @@ function ctrCorpo(d) {
   const p = d.pode, l = d.lista, vivo = !ctrEncerrado(d, ctrHoje()), cedo = ctrDias(ctrHoje(), d.inicio || ctrHoje()) < 30
   const como = imtSec(d.tipo === 'mensal' && !l.length ? 'Vigência' : 'Como está', `<ul class="ctr-itens">${ctrTempo(d)}${l.map(i => ctrItemHTML(d, i)).join('')}</ul>
     ${!l.length && d.tipo !== 'mensal' ? '<p class="imt-nota imt-nota-1">Nenhum item cadastrado: sem ele, não há saldo.</p>' : ''}${d.tipo === 'consumo' && l.length && cedo && vivo ? '<p class="imt-nota">A previsão de quando o saldo acaba aparece depois de 30 dias de contrato.</p>' : ''}
-    ${p.gerir && vivo ? `<div class="imt-docs">${cadBtn('novo-item', `${bico('plus')} Novo item`)}${cadBtn('colar', 'Cadastrar vários')}${d.sem_usado ? cadBtn('usado', 'Dizer o já usado') : ''}</div>` : ''}`)
+    ${p.gerir && vivo ? `<div class="imt-docs">${cadBtn('novo-item', `${bico('plus')} Novo item`)}${d.tipo === 'mensal' && !l.length ? '' : cadBtn('colar', 'Cadastrar vários')}${d.sem_usado ? cadBtn('usado', 'Dizer o já usado') : ''}</div>` : ''}`)
   if (d.papel === 'resumo') {
     const quem = imtSec('O contrato', imtDl([['Número', esc(d.numero)], ['Empresa', esc(d.empresa)], ['Setor', esc(d.setor || '')], ['Gestor', esc(d.gestores.join(', '))], ['Fiscal', esc(d.fiscais.join(', '))]]))
     return `<div class="imt-resto">${como}</div><div class="imt-lado">${quem}<p class="mesa-nota ctr-so">Valores, entregas e documentos aparecem para o gestor, o fiscal, o setor do contrato, quem cuida do projeto que paga e a chefia.</p></div>`
   }
   const conta = imtDl([['Número', esc(d.numero)], ['Empresa', esc(d.empresa)], ['CNPJ', esc(ctrCnpj(d.cnpj))], ['Valor total', d.valor == null ? '' : formatBRL(d.valor)], ['Valor por mês', d.valor_mensal == null ? '' : formatBRL(d.valor_mensal)], ['Quem paga', esc(d.quem_paga.map(k => ctrPaga(k, ctrProjetos())).join(', '))], ['Fonte', esc(d.fonte || '')],
-    ['Prazo de entrega', ctrDia(d.entrega_ate)], ['Setor', esc(d.setor || '')], ['Processo SEI', esc(d.sei || '')], ['Origem', esc(d.origem || '')], ['Observação', d.observacao ? `<span class="cad-texto">${esc(d.observacao)}</span>` : '']])
+    ['Prazo de entrega', ctrDia(d.entrega_ate)], ['Setor', esc(d.setor || '')], ['Processo SEI', esc(d.sei || '')], ['Origem', esc(d.origem || '')], ['Lei que vale', d.lei ? CTR_LEI[d.lei] : ''], ['Valor inicial', d.valor_inicial == null ? '' : ctrReais(d.valor_inicial)], ['Observação', d.observacao ? `<span class="cad-texto">${esc(d.observacao)}</span>` : '']])
   const soma = l.length && l.every(i => i.preco != null) ? l.reduce((t, i) => t + i.quantidade * i.preco, 0) : null
   const dados = imtSec('O contrato', `${conta}${soma != null && d.valor != null && Math.abs(soma - d.valor) >= 0.01 * l.length ? `<p class="imt-nota imt-alerta">Os itens somam ${formatBRL(soma)}, e o valor do contrato é ${formatBRL(d.valor)}.</p>` : ''}
-    ${p.gerir ? `<div class="imt-docs">${cadBtn('editar', `${bico('edit')} Mudar o cadastro`)}${vivo ? cadBtn('vigencia', 'Mudar a vigência') + cadBtn('encerrar', 'Encerrar') : cadBtn('reabrir', 'Reabrir')}</div>${!d.entregas.length ? `<p class="ctr-tirar">${ctrLk('Tirar da lista, cadastrado por engano', 'tirar', d.id)}</p>` : ''}` : ''}`)
+    ${p.gerir ? `<div class="imt-docs">${cadBtn('editar', `${bico('edit')} Mudar o cadastro`)}${vivo ? cadBtn('vigencia', d.fim ? 'Corrigir a vigência' : 'Dizer a vigência') + cadBtn('encerrar', 'Encerrar') : cadBtn('reabrir', 'Reabrir')}</div>${!d.tem_entrega && !d.termos.length && !d.pagamentos.length ? `<p class="ctr-tirar">${ctrLk('Tirar da lista, cadastrado por engano', 'tirar', d.id)}</p>` : ''}` : ''}`)
   const hoje = d.pessoas.filter(x => !x.ate), antes = d.pessoas.filter(x => x.ate)
   const gente = imtSec('Gestor e fiscal', `${hoje.length ? `<ul class="cad-itens">${hoje.map(x => `<li><span><b>${esc(x.nome)}</b><span class="imt-meta">${esc([CTR_PAPEL[x.papel], x.portaria, `desde ${ctrDia(x.desde)}`].filter(Boolean).join(' · '))}</span>${x.conta ? '' : '<span class="imt-alerta">Sem conta no Sigabio: não recebe aviso nem registra</span>'}</span>${p.gerir ? `<span class="cad-dir">${cadBtn('sair', 'Tirar', ` data-v="${esc(x.id)}" aria-label="Tirar ${esc(x.nome)}"`)}</span>` : ''}</li>`).join('')}</ul>` : '<p class="imt-nota imt-nota-1">Ninguém indicado.</p>'}
     ${p.gerir && vivo ? `<div class="imt-docs">${cadBtn('pessoa', `${bico('plus')} Indicar pessoa`)}</div>` : ''}${antes.length ? `<details class="ctr-mais"><summary>Quem já foi</summary><ul class="cad-itens">${antes.map(x => `<li><span><b>${esc(x.nome)}</b><span class="imt-meta">${esc(CTR_PAPEL[x.papel])}, de ${ctrDia(x.desde)} a ${ctrDia(x.ate)}</span></span></li>`).join('')}</ul></details>` : ''}`)
@@ -104,14 +105,14 @@ function ctrCorpo(d) {
   const docs = imtSec('Documentos', `${soltos.length ? `<ul class="cad-itens">${soltos.map(a => `<li><span>${ctrLk(a.nome, 'abrir-doc', a.caminho)}<span class="imt-meta">${esc([CTR_DOC[a.tipo], imtDataHora(a.em), a.por].filter(Boolean).join(' · '))}</span></span>${p.gerir || (p.registrar && a.meu) ? `<span class="cad-dir">${cadBtn('tirar-doc', 'Tirar', ` data-v="${esc(a.id)}" aria-label="Tirar o documento ${esc(a.nome)}"`)}</span>` : ''}</li>`).join('')}</ul>` : '<p class="imt-nota imt-nota-1">Nenhum documento guardado.</p>'}${p.registrar ? `<div class="imt-docs">${cadBtn('doc', `${bico('upload')} Guardar documento`)}</div>` : ''}`)
   const equipe = d.equipe ? imtSec('Terceirização', `<p class="imt-nota imt-nota-1">${d.equipe.pessoas ? ctrN(d.equipe.pessoas, 'pessoa trabalha', 'pessoas trabalham') + ' por este contrato.' : 'Nenhuma pessoa ligada a ele ainda.'} Os postos ficam no Quadro de pessoal.</p>${d.equipe.abre ? `<div class="imt-docs">${cadLink(`quadro-pessoal.html?ver=contratos&item=${encodeURIComponent(d.id)}`, 'Ver no Quadro de pessoal')}</div>` : ''}`) : ''
   const hist = d.historico.length ? imtSec('Histórico', `<ol class="imt-evs">${d.historico.slice(0, 8).map(ctrEvento).join('')}</ol>${d.historico.length > 8 ? `<details class="ctr-mais"><summary>Ver os anteriores</summary><ol class="imt-evs">${d.historico.slice(8).map(ctrEvento).join('')}</ol></details>` : ''}`) : ''
-  return `<div class="imt-resto">${como}${d.tipo !== 'mensal' || l.length || d.entregas.length ? ctrEntregasHTML(d) : ''}</div><div class="imt-lado">${dados}${gente}${docs}${equipe}${hist}</div>`
+  return `<div class="imt-resto">${cexFim(d)}${como}${cexMeses(d)}${d.tipo !== 'mensal' || l.length || d.entregas.length ? ctrEntregasHTML(d) : ''}${cexDinheiro(d)}${cexProblemas(d)}</div><div class="imt-lado">${cexProrroga(d)}${dados}${gente}${cexTermos(d)}${docs}${equipe}${hist}</div>`
 }
 const ctrEvento = e => `<li class="imt-ev"><div class="imt-ev-quando">${imtDataHora(e.em)} · ${esc(e.quem)}</div><div class="imt-ev-txt">${esc(e.texto)}${e.motivo ? `. Motivo: ${esc(e.motivo)}` : ''}</div></li>`
 
 // ── Formulários ─────────────────────────────────────────────────────
 // Número como se escreve no Brasil: "1.200,50". Guarda o número, mostra por extenso.
 const ctrCampoNum = (k, r, mais = {}) => ({ k, r, ph: '0,00', valor: d => d[k] == null ? '' : ctrNum(d[k], 4), antes: d => d[k] == null ? null : Number(d[k]), limpa: ctrLer, confere: v => Number.isNaN(v) ? `Confira o número em ${r}.` : '', ...mais })
-const CTR_MOTIVO = { k: 'motivo', r: 'Motivo', largo: true, so: 'editar', ph: 'Erro de digitação', dica: 'Obrigatório para mudar valor ou quem paga depois de informados. Fica no histórico.' }
+const CTR_MOTIVO = { k: 'motivo', r: 'Motivo', largo: true, so: 'editar', ph: 'Erro de digitação', dica: 'Obrigatório para corrigir valor ou quem paga depois de informados. Se foi aditivo, registre o termo.' }
 const ctrTipoEh = t => ['tipo', v => v === t]
 const CTR_CAMPOS = () => [
   { k: 'numero', r: 'Número do contrato', obr: true, ph: '10/2026', sec: 'O contrato' }, { k: 'empresa', r: 'Empresa contratada', obr: true, sug: () => CTR.d.contratos.map(c => c.empresa), sec: 'O contrato' },
@@ -121,6 +122,8 @@ const CTR_CAMPOS = () => [
   { k: 'inicio', r: 'Início', t: 'data', so: 'novo', sec: 'Vigência e valor' }, { k: 'fim', r: 'Fim', t: 'data', so: 'novo', sec: 'Vigência e valor', dica: 'Já com os aditivos.', confere: (v, x) => v && x.inicio && v < x.inicio ? 'O fim vem depois do início.' : '' },
   { k: 'entrega_ate', r: 'Prazo de entrega', t: 'data', se: ctrTipoEh('unica'), sec: 'Vigência e valor' },
   ctrCampoNum('valor', 'Valor total (R$)', { sec: 'Vigência e valor' }), ctrCampoNum('valor_mensal', 'Valor por mês (R$)', { se: ctrTipoEh('mensal'), sec: 'Vigência e valor' }),
+  ...CEX_PAGO({ so: 'editar', sec: 'Vigência e valor' }), ctrCampoNum('valor_inicial', 'Valor inicial, sem os aditivos (R$)', { sec: 'Vigência e valor', dica: 'Só se já houve aditivo. É a base do limite de acréscimo.' }),
+  { k: 'lei', r: 'Lei que vale', t: 'escolha', vazio: 'Não informada', ops: [['14133', CTR_LEI[14133]], ['8666', CTR_LEI[8666]]], sec: 'Vigência e valor' }, { k: 'reforma', r: 'É reforma de prédio ou de equipamento', t: 'sim', sec: 'Vigência e valor', se: ctrTipoEh('unica') },
   { k: 'quem_paga', r: 'Quem paga', t: 'marcas', ops: d => [['sema', 'Recurso da Secretaria'], ...ctrProjetos().filter(p => p.ativo || (d && d.quem_paga.includes(p.id))).map(p => [p.id, p.nome])], sec: 'Vigência e valor' },
   { k: 'setor_id', r: 'Setor que usa', t: 'escolha', vazio: 'Não informado', ops: () => (CTR.d.setores || []).map(s => [s.id, s.sigla ? `${s.sigla}, ${s.nome}` : s.nome]), atual: d => d.setor || 'Setor de antes', dica: 'Quem é do setor passa a ver valores e documentos.', sec: 'Para achar depois' },
   { k: 'cnpj', r: 'CNPJ', ph: '00.000.000/0000-00', valor: d => ctrCnpj(d.cnpj), antes: d => d.cnpj, limpa: s => s.replace(/\D/g, '') || null, confere: v => v && v.length !== 14 ? 'O CNPJ tem 14 números. Para pessoa física, deixe em branco.' : '', sec: 'Para achar depois' },
@@ -178,9 +181,9 @@ function ctrItem(d, i) {
     { k: 'descricao', r: 'Item', obr: true, largo: true, ph: 'Galão de 20 litros', confere: v => v.length < 2 || v.length > 300 ? 'Escreva de 2 a 300 letras.' : '' },
     { k: 'mede', r: 'Como se controla', t: 'escolha', obr: true, largo: true, novo: 'quantidade', valor: x => x.por_valor ? 'valor' : 'quantidade', ops: [['quantidade', 'Por quantidade: galões, resmas, litros, unidades'], ['valor', 'Por valor em reais: passagens, manutenção']], trava },
     { k: 'unidade', r: 'Unidade, no plural', ph: 'galões', se: ['mede', x => !mede(x)], sug: () => ['unidades', 'galões', 'litros', 'resmas', 'caixas', 'pacotes', 'quilos', 'metros', 'horas', 'diárias', 'meses'] },
-    ctrCampoNum('quantidade', 'Contratado', { obr: true, ph: '1.200', trava, dica: 'A quantidade ou, se for por valor, os reais. Já com os aditivos.', confere: v => !(v > 0) ? 'Diga quanto foi contratado.' : '' }),
+    ctrCampoNum('quantidade', 'Contratado', { obr: true, ph: '1.200', trava, dica: i ? 'Aqui só se corrige. Se cresceu por aditivo, registre o termo.' : 'A quantidade ou, se for por valor, os reais. Já com os aditivos.', confere: v => !(v > 0) ? 'Diga quanto foi contratado.' : '' }),
     ctrCampoNum('preco', 'Preço de cada um (R$)', { se: ['mede', x => !mede(x)], trava }),
-    ctrCampoNum('usado_antes', 'Já usado até hoje', { ph: '0', trava, dica: i ? 'Antes de o contrato entrar aqui, sem contar as entregas registradas.' : 'Se não souber, deixe em branco: a ficha vai cobrar.' }), { ...CTR_MOTIVO, dica: 'Obrigatório para mudar um número já informado, como num aditivo.', ph: '1º termo aditivo' },
+    ctrCampoNum('usado_antes', 'Já usado até hoje', { ph: '0', trava, dica: i ? 'Antes de o contrato entrar aqui, sem contar as entregas registradas.' : 'Se não souber, deixe em branco: a ficha vai cobrar.' }), { ...CTR_MOTIVO, dica: 'Obrigatório para corrigir um número já informado.' },
   ]
   cadAbrir({ T: CTR.tela, dentro: true, d: i, titulo: i ? 'Mudar o item' : 'Novo item', campos, pref: 'cti', certo: 'Item salvo.', antes: i && !d.entregas.length ? `<p class="ctr-tirar">${ctrLk('Tirar este item da lista', 'tirar-item', i.id)}</p>` : '',
     gravar: v => { const p = { ...v }; if ('mede' in p) { p.por_valor = mede(p.mede); delete p.mede } if (p.unidade === null) delete p.unidade; return ctrRpc('ct_item_salvar', { p_id: i ? i.id : null, p_contrato: d.id, p, p_versao: i ? i.versao : null }) }, fim: () => ctrReler(d.id) })
@@ -219,9 +222,8 @@ function ctrMotivo(d, titulo, frase, rotulo, chamada, certo, { data, perigo = tr
     campos: [...(data ? [{ k: 'em', r: data, t: 'data', obr: true, novo: ctrHoje(), confere: v => v > ctrHoje() ? 'A data não pode ser no futuro.' : '' }] : []), { k: 'motivo', r: 'Por quê', obr: true, largo: true, ph, confere: v => v.length < 5 ? 'Explique em poucas palavras.' : '' }], gravar: v => chamada(v.motivo, v.em), fim: () => ctrReler(d.id) })
 }
 function ctrVigencia(d) {
-  const h = ctrHoje()
-  cadAbrir({ T: CTR.tela, dentro: true, d, titulo: d.fim ? 'Mudar a vigência' : 'Dizer a vigência', pref: 'ctg', certo: 'Vigência atualizada.', antes: d.fim && d.fim < h ? '<p class="imt-nota imt-nota-1">Contrato vencido não se prorroga. Use a data do termo assinado antes de vencer, ou encerre o contrato.</p>' : '',
-    campos: [{ k: 'inicio', r: 'Início', t: 'data' }, { k: 'fim', r: 'Fim', t: 'data', obr: true, confere: (v, x) => x.inicio && v < x.inicio ? 'O fim vem depois do início.' : '' }, { k: 'motivo', r: 'O que autorizou a mudança', largo: true, ph: '1º termo aditivo, assinado em 10/02/2027', obr: !!d.fim, valor: () => '' }],
+  cadAbrir({ T: CTR.tela, dentro: true, d, titulo: d.fim ? 'Corrigir a vigência' : 'Dizer a vigência', pref: 'ctg', certo: 'Vigência atualizada.', antes: d.fim ? '<p class="imt-nota imt-nota-1">Só para data errada no cadastro. Se o contrato foi prorrogado, registre o termo.</p>' : '',
+    campos: [{ k: 'inicio', r: 'Início', t: 'data' }, { k: 'fim', r: 'Fim', t: 'data', obr: true, confere: (v, x) => x.inicio && v < x.inicio ? 'O fim vem depois do início.' : '' }, { k: 'motivo', r: 'O que estava errado', largo: true, ph: 'Erro de digitação', obr: !!d.fim, valor: () => '' }],
     gravar: v => ctrRpc('ct_salvar', { p_id: d.id, p: v, p_versao: d.versao }), fim: () => ctrReler(d.id) })
 }
 
@@ -230,10 +232,10 @@ async function ctrAcao(nome, d, b) {
   if (nome === 'abrir-doc') { ctrAbrirDoc(v, b); return }
   if (nome === 'pessoa' && !await ctrCarregarContas()) return
   const A = {
+    ...cexAcoes(d, v),
     entregar: () => ctrEntregar(d), usado: () => ctrUsado(d), 'novo-item': () => ctrItem(d), item: () => ctrItem(d, d.lista.find(i => i.id === v)), colar: () => ctrVarios(d), doc: () => ctrDoc(d), vigencia: () => ctrVigencia(d),
     pessoa: () => ctrPessoa(d, d.fiscais.length ? (d.gestores.length ? 'fiscal_sub' : 'gestor') : 'fiscal'),
     editar: () => cadAbrir({ T: CTR.tela, d, titulo: 'Mudar o cadastro', campos: CTR_CAMPOS(), pref: 'ctc', gravar: x => r('ct_salvar', { p_id: d.id, p: x, p_versao: d.versao }), fim: () => ctrReler(d.id) }),
-    encerrar: () => ctrMotivo(d, 'Encerrar o contrato', `Para de avisar e sai da lista do dia a dia. ${d.equipe && d.equipe.pessoas ? `Ainda há ${ctrN(d.equipe.pessoas, 'pessoa ligada', 'pessoas ligadas')} a ele no Quadro de pessoal. ` : ''}Dá para reabrir.`, 'Encerrar', (m, em) => r('ct_encerrar', { p_id: d.id, p_em: em, p_motivo: m }), 'Contrato encerrado.', { data: 'Último dia', perigo: false, ph: 'Acabou o prazo e não foi prorrogado' }),
     reabrir: () => ctrMotivo(d, 'Reabrir o contrato', 'Volta para a lista e volta a avisar.', 'Reabrir', m => r('ct_reabrir', { p_id: d.id, p_motivo: m }), 'Contrato reaberto.', { perigo: false }),
     tirar: () => ctrMotivo(d, 'Tirar da lista', 'Só para contrato cadastrado por engano ou repetido. O que acabou deve ser encerrado.', 'Tirar', m => r('ct_anular', { p_id: d.id, p_motivo: m }), 'Contrato tirado da lista.'),
     'tirar-item': () => ctrMotivo(d, 'Tirar o item', `${d.lista.find(i => i.id === v).descricao}. Sai da conta do saldo e continua no histórico.`, 'Tirar', m => r('ct_item_tirar', { p_id: v, p_motivo: m }), 'Item tirado.'),
@@ -258,6 +260,12 @@ async function ctrCuida() {
     const b = ev.target.closest('[data-tirar]'), c = b && l.find(x => x.id === b.dataset.tirar)
     if (c && await sigucConfirmar({ titulo: `Tirar o acesso de ${c.nome}?`, texto: 'Deixa de cadastrar e de ver valores e documentos agora.', ok: 'Tirar', perigo: true })) mudar(b, c.id, false, 'Acesso tirado.')
   })
+}
+// O relatório é lido no navegador pelo leitor do Fundo Amazônia; só o que é de empenho ligado a contrato vai para o banco
+async function ctrSicaf(b) {
+  const volta = btnEspera(b)
+  try { for (const a of ['fundo-amazonia-sicaf', 'contratos-sicaf']) await _arqLib(`../js/${a}.js`) } catch (e) { toast(e.message, 'error'); return } finally { volta() }
+  ctsAbrir()
 }
 // A leitura da planilha é a do Quadro de pessoal; o que é de contrato fica num arquivo próprio. Os dois só no clique.
 async function ctrPlanilha(b) {
