@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-vendor="../../../js/vendor/">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Protótipo do PRADA</title>
+<meta name="claude:search" content="Ferramenta para montar o PRADA (Projeto de Recomposição de Áreas Degradadas e/ou Alteradas) de um imóvel rural no Acre. A pessoa informa o imóvel e as áreas, vê o mapa por etapa, o cronograma, as mudas e a conferência das regras, e baixa a minuta em Word. Abre com uma fazenda inventada sobre imagens de satélite reais, com folhas de mapa em escala, grade UTM e legenda. Visual claro e verde, em seis passos com mapa ao lado.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..750&display=swap">
+<link rel="stylesheet" href="css/prada.css">
+</head>
+<body>
+<header>
+  <div><h1>Protótipo do PRADA</h1><p id="sub">Projeto de Recomposição de Áreas Degradadas e/ou Alteradas, pelas regras do PRA-Acre</p></div>
+  <div class="acoes"><button class="bt" id="b-novo">Começar em branco</button><label class="bt" for="f-projeto">Abrir projeto<input type="file" id="f-projeto" accept=".json" hidden></label><button class="bt" id="b-salvar">Salvar projeto</button><button class="bt forte" id="b-word">Baixar Word</button></div>
+</header>
+<p id="aviso" role="status" aria-live="polite" hidden></p>
+<nav id="passos" aria-label="Passos do projeto"></nav>
+<main>
+  <section id="corpo" aria-live="off"></section>
+  <aside id="lado">
+    <div class="cx mapa"><div class="bases" role="group" aria-label="Fundo do mapa"><button data-base="atual" aria-pressed="true">Imagem atual</button><button data-base="2008" aria-pressed="false">Imagem de 2008</button><button data-base="planta" aria-pressed="false">Planta</button></div><div id="mapa-vista"><div class="vazio">Carregando o mapa.</div></div><div id="mapa-leg"></div></div>
+    <div class="cx nums" id="nums"></div><div class="cx res" id="res"></div>
+  </aside>
+</main>
+<footer><p>Regras: Decreto 9.025/2018, Lei 3.349/2017, Lei 12.651/2012 e Catálogo de SAFs do Acre (2ª edição). Mapas: Decreto 7.830/2012, IN MMA 2/2014 e NBR 8196. Imagens: USGS/NASA Landsat, Copernicus Sentinel (modificadas) e INPE. Protótipo de estudo: não substitui a análise do IMAC nem o responsável técnico. O que você digita fica só nesta página.</p></footer>
+<script src="../../../js/vendor/turf-6.5.0.min.js"></script>
+<script src="../../../js/vendor/proj4-2.11.0.min.js"></script>
+<script src="../../../js/vendor/togeojson-7.1.2.umd.js"></script>
+<script src="lib/shpjs-4.0.4.min.js"></script>
+<script src="js/prada-regras.js"></script>
+<script src="js/prada-geo.js"></script>
+<script src="js/prada-mapa.js"></script>
+<script src="js/prada-exemplo.js"></script>
+<script src="js/prada-documento.js"></script>
+<script src="js/prada-tela.js"></script>
+</body>
+</html>
