@@ -3738,16 +3738,14 @@ O organograma da SEMA está cadastrado inteiro. O cadastro é a tela; migration 
   - **O que o setor faz** fica em `unidade_funcoes` (sem policy nem GRANT). Vale para todos quando tem `fonte` (documento) ou aprovação; sem as duas é rascunho, e o texto só sai do banco para quem
     pode aprovar: a chefia do setor ou de cima (`_org_chefia`, qualquer tamanho de setor) e o Super Admin. Mudou o texto, a fonte cai. Texto escrito pelo Claude entra sempre como rascunho.
   - Setor novo nasce sem texto e aparece assim. As cores são do ramo ligado à Secretaria e só reforçam a sigla. De longe o desenho mostra a sigla; de perto, o nome.
-  - **Servidores sem conta (migration 468)**: tabela `servidores`, só para o organograma. **Não dá acesso a nada** nem entra em Tarefas, avisos ou aprovações. Cadastro só pelo Super Admin, em Estrutura
-    Organizacional (`js/estrutura-servidores.js`, prefixo `srv`), tudo por função do banco. Só nome, função, setor, chefia e foto: nunca acrescentar CPF, matrícula, e-mail ou telefone.
-    - Ganhou conta = ligar (`servidor_conta`), nunca cadastrar de novo. A pessoa aparece uma vez, pela conta; o que faltar nela vem daqui. A ligação não muda lotação.
-    - Chefia com conta (`cargo_ocupacoes`) vence a daqui, que só aparece no organograma ("Chefia só no organograma").
+  - **Quem não tem conta** entra pelo Quadro de pessoal (ver a regra própria, migration 481). Não dá acesso a nada. O organograma mostra só nome, função, setor, chefia e foto: **`organograma_dados()` nunca devolve vínculo, portaria,
+    salário nem CPF**, e o PDF também não. O detalhe é pedido à parte (`pessoal_ficha`), ao abrir a pessoa, e só por quem pode.
+    - Chefia com conta (`cargo_ocupacoes`) vence a marcada no Quadro, que só aparece no organograma ("Chefia só no organograma").
     - Foto só com a autorização da pessoa (o banco recusa sem ela), no bucket fechado `servidores`. Saiu da Secretaria: a foto e o arquivo são apagados. Fotos em lote: exige dois nomes iguais e uma pessoa só, e nunca troca
       sozinho a foto de quem já tem.
-    - **A lista de verdade nunca entra no repositório**: vai pela tela. Os testes usam nomes inventados.
   - **PDF = `js/organograma-pdf.js`** (prefixo `orp`): organograma inteiro em A3, folha de um setor em A4 e caderno com sumário. Vetor, com o timbre comum. **Texto em rascunho nunca entra**, nem para quem aprova: o
     arquivo circula fora do sistema. Letra de 6 pt para cima; a sigla nunca é cortada; APA e ARIE só abreviam quando o nome não cabe. O tamanho das caixas é calculado: setor novo não pede ajuste.
-  - Guardas: `bash supabase/tests/organograma/local/rodar.sh` (99), `tests/organograma.test.js` (20), `tests/organograma-pdf.test.js` (5), `tests/servidores.test.js` (16).
+  - Guardas: `bash supabase/tests/organograma/local/rodar.sh` (99), `tests/organograma.test.js` (20), `tests/organograma-pdf.test.js` (5), `tests/pessoal.test.js` (31).
 - GABIN, COORD/CIGMA, OUV, REGAR, SIMAMC, FEMAF e CEMAF só agrupam: o cargo de chefia deles fica inativo. A chefia do CIGMA se registra no CIGMA.
 - Guardas: `supabase/tests/estrutura/` (compara o acesso de cada pessoa antes e depois), `supabase/tests/tarefas/local/60_o_que_e_setor.sql`, `tests/cadastros-mesa.test.js`.
 
@@ -6629,6 +6627,27 @@ Bens da SEMA ligados aos projetos, vindo do DIMA (mesmo autor). Plano, decisões
   - Câmera que lê um atrás do outro = `qrScannerSeguido` (`js/qr-scanner.js`, que está no app da Pesquisa: mudou, sobe `VERSOES.pesquisa`).
 - Avisos no sino: `sistema` / `patrimonio_*` (termo, prazo, devolução e resposta levam a Meus bens; `patrimonio_inventario`, ao inventário; o resto, à ficha). Rotina diária `patrimonio-lembretes`. LGPD: TRAT-031.
 - Guardas: `bash supabase/tests/patrimonio/local/rodar.sh` (423), `tests/patrimonio.test.js` (35), `tests/patrimonio-modulos.test.js` (20), `tests/patrimonio-baixa.test.js` (29) e `tests/patrimonio-inventario.test.js` (38). `rodar.sh --exemplo` refaz os dados de `tests/fixtures/patrimonio.json`.
+
+## Regra do sistema — Quadro de pessoal (migration 481, 02/01/2027)
+`pages/quadro-pessoal.html` (Administrativo › Gestão de Pessoas): todos que trabalham na Secretaria, com ou sem conta, e o vínculo de cada um. Plano e as 8 decisões do dono em `docs/pessoal/plano.md`.
+- **REPOSITÓRIO PÚBLICO: nome, CPF, salário, empresa, contrato e portaria reais só no banco.** Os testes usam dados inventados.
+- Nenhuma tabela (`servidores`, `servidor_*`, `terc_*`, `pessoal_*`) tem policy ou GRANT: tudo por função, erro `pessoal: texto`.
+- **Quem vê = `_pes_escopo`, única conta disso, pelo CARGO (titular ou substituto de hoje), nunca pelo perfil**: Super Admin, secretário e adjunto veem todos; diretor, a própria diretoria e o que fica abaixo; o diretor acima do setor dono
+  do módulo (DIGEP, em `modulo_unidades`) vê todos. O menu lê `pessoal_nivel()` por `minhas_permissoes`; credenciamento não vale para este módulo.
+- **Quem cadastra**: Super Admin e até duas pessoas da DIGEP escolhidas por ele (`pessoal_cadastrador`), que passam a ver tudo. Saiu do setor, perde o acesso sozinha.
+- **Uma pessoa, uma linha em `servidores`.** Quem tem conta aparece sem ninguém cadastrar, e a linha nasce na primeira gravação com o MESMO id da conta. Nome, função, setor e foto dela são lidos da conta; a lotação segue em
+  `usuario_lotacoes`, que dá acesso. Brigadista e monitor ficam nos módulos deles. Ganhou conta = ligar (`servidor_conta`), nunca cadastrar de novo.
+- **Vínculo com data, um por vez** (`servidor_vinculos`); mudar fecha o anterior na véspera. O que cada tipo pede é dado (`servidor_vinculo_tipos.campos`): tipo ou campo novo é linha na tabela, sem mudar a tela.
+  `obr` não salva sem; `cobra` salva e fica na lista do que falta.
+- **Chefia sem portaria salva e é cobrada no alto da lista.** Quem chefia se registra na Estrutura Organizacional; a portaria, o símbolo e a gratificação, aqui (`servidor_funcoes`). `cargos.simbolo` e `cargo_ocupacoes.portaria` ficam
+  sempre vazios (CHECK): são tabelas lidas por qualquer conta.
+- **Salário e custo são do posto do contrato, com data**: reajuste é linha nova; correção usa a mesma data, pede motivo e guarda o valor errado. Salário de efetivo e de comissionado não se registra (decisão do dono).
+- **CPF só em `servidor_cpf`, sem gatilho de trilha** (ela guardaria o número). Nenhuma função devolve o CPF inteiro, nem para o Super Admin.
+- Abrir ficha e baixar portaria ficam em `pessoal_acessos` (só o Super Admin vê). A portaria vai no bucket fechado `pessoal`, e o caminho só sai por `pessoal_arquivo`.
+- "Saiu da Secretaria" encerra o vínculo e **não** desativa a conta: avisa o Super Admin. A própria pessoa vê a ficha em Meus dados (`pessoal_minha`), sem o custo do posto.
+- O que falta em cada ficha = `_pes_falta`, única conta disso; a tela só escolhe o grupo (`PES_SIT`).
+- Telas: `js/pessoal.js` (regras e a parte fechada da ficha, também no organograma e em Meus dados), `-tela.js`, `-contratos.js` (prefixo `pec`) e `-planilha.js` (`srv`). Sino: `sistema` / `pessoal_*`. LGPD: TRAT-034.
+- Guardas: `bash supabase/tests/pessoal/local/rodar.sh` (141) e `tests/pessoal.test.js` (31). `rodar.sh --exemplo` refaz `tests/fixtures/pessoal.json`.
 
 ## Regra do sistema — Primeiros cadastros (migrations 476, 479 e 480, 31/12/2026)
 O roteiro que pergunta, um por vez, o que falta para usar cada módulo, e some quando está feito. Plano, decisões do dono e os passos em `docs/roteiro/plano.md`.

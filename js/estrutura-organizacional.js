@@ -32,9 +32,11 @@ const estAntes = (dia, n) => { const d = new Date(dia + 'T12:00:00'); d.setDate(
 const estSetor = id => EST.setores.find(s => s.id === id)
 const estNome = s => s ? (s.nome && s.nome !== s.sigla ? `${s.sigla} — ${s.nome}` : s.sigla) : ''
 const estCargo = s => EST.cargos.find(c => c.unidade_sigla === s.sigla)
+// Chefia de quem não tem conta: marcada no Quadro de pessoal, só para o organograma
+const estSemConta = u => EST.serv.find(s => s.ativo && s.chefia && s.unidade_id === u.id)
 // Caixa sem cargo ativo (Gabinete, Ouvidorias, CEMAF…) só agrupa: quem responde é a de cima ou as de dentro
-const estChefia = s => { const c = estCargo(s); return !s.ativo ? 'inativa' : c && c.substituto_id ? 'interino' : c && c.titular_id ? 'ok' : srvChefe(s) ? 'semconta' : !c || s.tipo === 'colegiado' ? 'livre' : 'vago' }
-const estLotacoesDe = id => [...EST.cargos.filter(c => c.titular_id === id).map(c => ({ chefia: true, sigla: c.unidade_sigla, nome: c.unidade_nome, desde: c.titular_desde, portaria: c.portaria_nomeacao })),
+const estChefia = s => { const c = estCargo(s); return !s.ativo ? 'inativa' : c && c.substituto_id ? 'interino' : c && c.titular_id ? 'ok' : estSemConta(s) ? 'semconta' : !c || s.tipo === 'colegiado' ? 'livre' : 'vago' }
+const estLotacoesDe = id => [...EST.cargos.filter(c => c.titular_id === id).map(c => ({ chefia: true, sigla: c.unidade_sigla, nome: c.unidade_nome, desde: c.titular_desde })),
   ...EST.lotacoes.filter(l => l.usuario_id === id).map(l => ({ id: l.id, unidade: l.unidade_org_id, sigla: l.unidade_sigla, nome: l.unidade_nome, desde: l.data_inicio, portaria: l.portaria, principal: l.principal, obs: l.observacoes }))]
 const estLotacao = p => estLotacoesDe(p.id).length ? 'com' : p.perfil === 'brigadista' ? 'campo' : 'sem'
 const estSubst = d => !d.ativa || d.data_fim < imtDia() ? 'fim' : d.data_inicio > imtDia() ? 'depois' : 'agora'
@@ -49,7 +51,7 @@ const estDefs = {
       tipo: { titulo: 'Tipo', valor: s => s.tipo, opcoes: _estPares(EST_TIPO) },
       pai: { titulo: 'Faz parte de', valor: s => s.pai_id, nome: s => (estSetor(s.pai_id) || {}).sigla || '—', grupo: s => estNome(estSetor(s.pai_id)), sem: 'No topo', todos: 'Todos' },
     },
-    texto: s => { const c = estCargo(s) || {}; return [s.sigla, s.nome, ...(s.anteriores || []), c.denominacao, (srvChefe(s) || {}).nome, c.titular_nome, c.substituto_nome].join(' ') },
+    texto: s => { const c = estCargo(s) || {}; return [s.sigla, s.nome, ...(s.anteriores || []), c.denominacao, (estSemConta(s) || {}).nome, c.titular_nome, c.substituto_nome].join(' ') },
     ordenar: l => [...l].sort((a, b) => Object.keys(EST_TIPO).indexOf(a.tipo) - Object.keys(EST_TIPO).indexOf(b.tipo) || a.sigla.localeCompare(b.sigla, 'pt-BR')),
   },
   pessoas: {
@@ -95,7 +97,7 @@ const EST_CAMPOS_CHEFIA = [
   { k: 'usuario_id', r: 'Quem chefia', t: 'escolha', obr: true, largo: true, ops: estOpPessoas, dica: 'Só aparece quem tem conta ativa em Usuários.' },
   { k: 'data_inicio', r: 'Desde', t: 'data', obr: true, dica: 'A data da nomeação.' },
   { k: 'data_fim', r: 'Último dia', t: 'data', dica: 'Só se já terminou.', confere: (v, d) => v && v < d.data_inicio ? 'O último dia é antes do começo.' : '' },
-  EST_PORTARIA, { k: 'observacoes', r: 'Observações', t: 'area', linhas: 2 },
+  { k: 'observacoes', r: 'Observações', t: 'area', linhas: 2 },
 ]
 const EST_CAMPOS_SUBST = [
   { k: 'cargo_id', r: 'Cargo', t: 'escolha', obr: true, largo: true, ops: estOpCargos },
@@ -117,7 +119,7 @@ const EST_CAMPOS_DONO = [
 ]
 const EST_CAMPOS_CRED = [
   { k: 'usuario_id', r: 'Pessoa', t: 'escolha', obr: true, largo: true, ops: estOpPessoas },
-  { k: 'modulo_id', r: 'Tela', t: 'escolha', obr: true, largo: true, ops: () => EST.modulos.map(m => [m.id, `${m.nome} (${m.grupo})`]) },
+  { k: 'modulo_id', r: 'Tela', t: 'escolha', obr: true, largo: true, ops: () => EST.modulos.filter(m => m.chave !== 'pessoal').map(m => [m.id, `${m.nome} (${m.grupo})`]) },
   { k: 'nivel', r: 'O que pode', t: 'escolha', obr: true, novo: 'visualizar', ops: [['visualizar', 'Só ver'], ['editar', 'Editar']], dica: 'Nunca passa do que o perfil da pessoa permite.' },
   { k: 'prazo', r: 'Prazo', t: 'escolha', obr: true, novo: '90', ops: [['30', '30 dias'], ['90', '90 dias'], ['180', '180 dias']], dica: 'Termina sozinho no fim do prazo.' },
   { k: 'justificativa', r: 'Por que precisa', t: 'area', obr: true, dica: 'Pelo menos 20 letras. Fica guardada.', confere: v => v.length < 20 ? 'Explique com pelo menos 20 letras.' : '' }, EST_PORTARIA,
@@ -128,14 +130,14 @@ async function estIniciar() {
   const eu = EST.eu = await cadEntrar(['super_admin'])
   if (!eu) return
   cadMontar(gerarLayout('Estrutura Organizacional', 'estrutura-organizacional'), imtAbasHTML('est', 'O que ver', [
-    { id: 'setores', rotulo: 'Setores', icone: 'building' }, { id: 'pessoas', rotulo: 'Pessoas', icone: 'users' }, { id: 'servidores', rotulo: 'Servidores sem conta', icone: 'user' }, { id: 'substituicoes', rotulo: 'Substituições', icone: 'swap' },
+    { id: 'setores', rotulo: 'Setores', icone: 'building' }, { id: 'pessoas', rotulo: 'Pessoas', icone: 'users' }, { id: 'substituicoes', rotulo: 'Substituições', icone: 'swap' },
     { id: 'acesso', rotulo: 'Acesso por setor', icone: 'shield' }, { id: 'credenciamentos', rotulo: 'Credenciamentos', icone: 'key' }]))
   const comum = { acoes: document.getElementById('est-acoes'), eu: eu.id }, onde = id => document.getElementById('est-' + id)
   const T = EST.T
   T.setores = cadTela({ ...comum, id: 'ests', el: onde('setores'), chave: 'siguc_estrutura_tela', um: 'setor', varios: 'setores', buscar: 'Buscar setor ou quem chefia…',
     def: estDefs.setores, lista: () => EST.setores, agrupar: { chefia: 'Chefia', pai: 'Faz parte de' }, novo: { rotulo: 'Novo setor', abrir: () => estSetorForm() },
     linha: s => { const c = estCargo(s) || {}, q = estChefia(s); return { titulo: estNome(s), meta: esc([EST_TIPO[s.tipo] || s.tipo, s.pai_id ? 'faz parte de ' + ((estSetor(s.pai_id) || {}).sigla || '—') : 'no topo'].join(' · ')),
-      sit: { vago: 'Sem chefia', interino: c.substituto_nome, ok: c.titular_nome, semconta: (srvChefe(s) || {}).nome, livre: '', inativa: 'Desativado' }[q], nivel: { vago: 'erro', interino: 'info' }[q] || 'neutro', extra: q === 'interino' ? `no lugar de ${esc(c.titular_nome || '—')}` : '' } },
+      sit: { vago: 'Sem chefia', interino: c.substituto_nome, ok: c.titular_nome, semconta: (estSemConta(s) || {}).nome, livre: '', inativa: 'Desativado' }[q], nivel: { vago: 'erro', interino: 'info' }[q] || 'neutro', extra: q === 'interino' ? `no lugar de ${esc(c.titular_nome || '—')}` : '' } },
     cabeca: s => s.sigla, titulo: s => s.nome, sub: s => esc(EST_TIPO[s.tipo] || s.tipo),
     sit: s => ({ vago: ['Sem chefia', 'erro'], interino: ['Com substituto agora', 'info'], ok: ['Com chefia', 'feito'], semconta: ['Chefia só no organograma', 'info'], livre: ['Não precisa de chefia', 'neutro'], inativa: ['Desativado', 'neutro'] })[estChefia(s)], passo: estSetorPasso, corpo: estSetorCorpo, acao: estSetorAcao })
   T.pessoas = cadTela({ ...comum, id: 'estp', el: onde('pessoas'), chave: 'siguc_estrutura_pessoas_tela', um: 'pessoa', varios: 'pessoas', fem: true, buscar: 'Buscar pessoa ou setor…',
@@ -163,9 +165,9 @@ async function estIniciar() {
     linha: c => { const q = estCred(c); return { titulo: c.usuario_nome, meta: esc(`${c.modulo_nome} · ${EST_ACESSO[c.nivel] || c.nivel}`), sit: { vence: `Vence em ${imtQtd(c.dias_restantes, 'dia', 'dias')}`, ativo: `Até ${formatData(c.data_fim)}`, agendado: `Começa em ${formatData(c.data_inicio)}`, expirado: 'Vencido', revogado: 'Revogado' }[q], nivel: { vence: 'alerta', ativo: 'feito' }[q] || 'neutro' } },
     titulo: c => c.usuario_nome, sub: c => esc(`${c.modulo_nome} · ${EST_ACESSO[c.nivel] || c.nivel}`), sit: c => ({ vence: [`Vence em ${imtQtd(c.dias_restantes, 'dia', 'dias')}`, 'alerta'], ativo: [`Ativo até ${formatData(c.data_fim)}`, 'feito'], agendado: [`Começa em ${formatData(c.data_inicio)}`, 'neutro'], expirado: ['Vencido', 'neutro'], revogado: ['Revogado', 'erro'] })[estCred(c)],
     passo: c => estCred(c) === 'vence' ? { texto: 'Se a pessoa ainda precisa desta tela, renove. Senão, deixe vencer: o acesso some sozinho.', acao: 'renovar', rotulo: 'Renovar' } : null, corpo: estCredCorpo, acao: estCredAcao })
-  T.servidores = srvTela(comum, onde('servidores'))
   EST.abas = cadAbas(T)
   const { ver, item } = imtLerEndereco()
+  if (ver === 'servidores') { location.replace('quadro-pessoal.html' + (item ? '?item=' + encodeURIComponent(item) : '')); return }   // a aba virou tela própria (migration 481)
   await EST.abas.ir(ver)
   await estCarregar(item)
 }
@@ -185,13 +187,12 @@ async function estCarregar(item) {
     db.from('vw_credenciamentos').select('*').order('concedido_em', { ascending: false }),
     db.rpc('servidores_lista'),
   ])
-  cadFalhas([[un, 'Os setores'], [ca, 'As chefias'], [us, 'As pessoas'], [lo, 'As lotações'], [dl, 'As substituições'], [mo, 'As telas'], [dn, 'Os setores donos'], [cr, 'Os credenciamentos'], [sv, 'Os servidores sem conta']])
+  cadFalhas([[un, 'Os setores'], [ca, 'As chefias'], [us, 'As pessoas'], [lo, 'As lotações'], [dl, 'As substituições'], [mo, 'As telas'], [dn, 'Os setores donos'], [cr, 'Os credenciamentos'], [sv, 'Quem não tem conta']])
   const d = r => r.data || []
   Object.assign(EST, { setores: d(un), cargos: d(ca), cargosTodos: d(cg), pessoas: d(us), ocupacoes: d(oc), subst: d(dl), lotacoes: d(lo), modulos: d(mo), donos: d(dn), cred: d(cr), serv: d(sv) })
   const vagos = EST.setores.filter(s => estChefia(s) === 'vago').length, sem = EST.pessoas.filter(p => estLotacao(p) === 'sem').length
-  document.getElementById('est-frase').innerHTML = [imtQtd(EST.setores.filter(s => s.ativo && s.tipo !== 'colegiado').length, 'setor', 'setores'), `${vagos} sem chefia`, `${imtQtd(sem, 'pessoa', 'pessoas')} sem lotação`, '<a href="organograma.html">Ver o organograma</a>'].join(' · ')
+  document.getElementById('est-frase').innerHTML = [imtQtd(EST.setores.filter(s => s.ativo && s.tipo !== 'colegiado').length, 'setor', 'setores'), `${vagos} sem chefia`, `${imtQtd(sem, 'pessoa', 'pessoas')} sem lotação`, '<a href="organograma.html">Ver o organograma</a>', '<a href="quadro-pessoal.html">Quadro de pessoal</a>'].join(' · ')
   imtContar('est-n-setores', vagos, 'Sem chefia'); imtContar('est-n-pessoas', sem, 'Sem lotação'); imtContar('est-n-substituicoes', EST.subst.filter(x => estSubst(x) === 'agora').length, 'Valendo agora'); imtContar('est-n-credenciamentos', EST.cred.filter(c => estCred(c) === 'vence').length, 'Vencendo')
-  imtContar('est-n-servidores', EST.serv.filter(x => ['conta', 'setor'].includes(srvSit(x))).length, 'Precisam de você')
   for (const [k, T] of Object.entries(EST.T)) T.desenhar(EST.abas.atual === k ? item : undefined)
 }
 // Resposta de uma gravação sem formulário
@@ -200,7 +201,7 @@ function estFeito(r, certo, item) { if (r.error) { toast('Não foi salvo: ' + r.
 // ── Setor ───────────────────────────────────────────────────────────
 function estSetorPasso(s) {
   if (estChefia(s) === 'vago') return { texto: 'Ninguém chefia este setor. Registre quem foi nomeado.', acao: 'chefia', rotulo: 'Registrar quem chefia' }
-  if (estChefia(s) === 'semconta') return { texto: `${srvChefe(s).nome} aparece como chefia no organograma, mas não recebe avisos nem aprova nada. ${srvChefe(s).usuario_id ? 'Já tem conta: registre a chefia aqui.' : 'Para isso, crie a conta em Usuários e registre a chefia aqui.'}`, acao: 'chefia', rotulo: 'Registrar quem chefia' }
+  if (estChefia(s) === 'semconta') return { texto: `${estSemConta(s).nome} aparece como chefia no organograma, mas não recebe avisos nem aprova nada. ${estSemConta(s).usuario_id ? 'Já tem conta: registre a chefia aqui.' : 'Para isso, crie a conta em Usuários e registre a chefia aqui.'}`, acao: 'chefia', rotulo: 'Registrar quem chefia' }
   if (estChefia(s) === 'inativa') return { texto: 'O setor está fora do organograma.', acao: 'ativar', rotulo: 'Reativar o setor' }
   return null
 }
@@ -208,14 +209,14 @@ function estSetorCorpo(s) {
   const c = estCargo(s) || {}, oc = EST.ocupacoes.filter(o => o.cargo_id === c.cargo_id), hoje = imtDia(), q = estChefia(s)
   const antes = oc.filter(o => o.data_fim && o.data_fim < hoje), gente = EST.lotacoes.filter(l => l.unidade_org_id === s.id), sem = EST.serv.filter(x => x.ativo && !x.usuario_id && x.unidade_id === s.id), abaixo = EST.setores.filter(x => x.pai_id === s.id && x.ativo), telas = EST.donos.filter(d => d.unidade_org_id === s.id)
   return (!c.cargo_id && s.ativo ? imtSec('Chefia', '<p class="imt-nota">Esta caixa só agrupa: não tem chefia própria.</p>')
-    : imtSec('Chefia', imtDl([['Cargo', esc(c.denominacao || '')], ['Titular', esc(c.titular_nome || (q === 'semconta' ? `${srvChefe(s).nome} (só no organograma)` : 'Vago'))], ['Desde', c.titular_desde ? esc(formatData(c.titular_desde)) : ''], ['Portaria', esc(c.portaria_nomeacao || '')], ['No lugar agora', c.substituto_nome ? esc(`${c.substituto_nome}, até ${formatData(c.delegacao_fim)}`) : ''], ['Nível', esc(EST_NIVEL[c.nivel] || c.nivel || '')], ['Símbolo', esc(c.simbolo || '')]])
-      + `<div class="imt-docs">${s.ativo && c.titular_id ? cadBtn('chefia', 'Trocar quem chefia') + cadBtn('vagar', 'Deixou o cargo') + cadBtn('substituir', 'Registrar substituição') : s.ativo && q === 'livre' ? cadBtn('chefia', 'Registrar quem responde') : ''}</div>`))
+    : imtSec('Chefia', imtDl([['Cargo', esc(c.denominacao || '')], ['Titular', esc(c.titular_nome || (q === 'semconta' ? `${estSemConta(s).nome} (só no organograma)` : 'Vago'))], ['Desde', c.titular_desde ? esc(formatData(c.titular_desde)) : ''], ['No lugar agora', c.substituto_nome ? esc(`${c.substituto_nome}, até ${formatData(c.delegacao_fim)}`) : ''], ['Nível', esc(EST_NIVEL[c.nivel] || c.nivel || '')]])
+      + `<div class="imt-docs">${s.ativo && c.titular_id ? cadBtn('chefia', 'Trocar quem chefia') + cadBtn('vagar', 'Deixou o cargo') + cadBtn('substituir', 'Registrar substituição') + cadLink('quadro-pessoal.html?item=' + encodeURIComponent(c.titular_id), 'Portaria, no Quadro de pessoal') : s.ativo && q === 'livre' ? cadBtn('chefia', 'Registrar quem responde') : ''}</div>`))
     + cadFicha(EST_CAMPOS_SETOR, s, { titulo: 'Setor', botoes: cadBtn('editar', 'Editar') + (s.ativo ? cadBtn('desativar', 'Desativar') : '') })
     + imtSec('Nomes anteriores', (s.anteriores || []).length ? `<p class="imt-nota">${esc(s.anteriores.join(' · '))}</p>` : '')
-    + imtSec('Quem trabalha aqui', q === 'inativa' ? '' : cadLinhas(gente.map(l => [esc(l.usuario_nome), `Desde ${esc(formatData(l.data_inicio))}${l.principal ? '' : ' · não é o principal'}`, cadBtn('pessoa', 'Abrir', ` data-id="${esc(l.usuario_id)}" aria-label="Abrir ${esc(l.usuario_nome)}"`)]).concat(sem.map(x => [esc(x.nome), esc([x.funcao, 'sem conta'].filter(Boolean).join(' · ')), cadBtn('servidor', 'Abrir', ` data-id="${esc(x.id)}" aria-label="Abrir ${esc(x.nome)}"`)])), 'Ninguém lotado, além de quem chefia.'))
-    + imtSec('Setores que fazem parte', abaixo.length ? cadLinhas(abaixo.map(x => [esc(estNome(x)), esc((estCargo(x) || {}).titular_nome || (srvChefe(x) || {}).nome || (estChefia(x) === 'livre' ? '' : 'Sem chefia')), cadBtn('setor', 'Abrir', ` data-id="${esc(x.id)}" aria-label="Abrir ${esc(x.sigla)}"`)])) : '')
+    + imtSec('Quem trabalha aqui', q === 'inativa' ? '' : cadLinhas(gente.map(l => [esc(l.usuario_nome), `Desde ${esc(formatData(l.data_inicio))}${l.principal ? '' : ' · não é o principal'}`, cadBtn('pessoa', 'Abrir', ` data-id="${esc(l.usuario_id)}" aria-label="Abrir ${esc(l.usuario_nome)}"`)]).concat(sem.map(x => [esc(x.nome), esc([x.funcao, 'sem conta'].filter(Boolean).join(' · ')), cadLink('quadro-pessoal.html?item=' + encodeURIComponent(x.id), 'Abrir')])), 'Ninguém lotado, além de quem chefia.'))
+    + imtSec('Setores que fazem parte', abaixo.length ? cadLinhas(abaixo.map(x => [esc(estNome(x)), esc((estCargo(x) || {}).titular_nome || (estSemConta(x) || {}).nome || (estChefia(x) === 'livre' ? '' : 'Sem chefia')), cadBtn('setor', 'Abrir', ` data-id="${esc(x.id)}" aria-label="Abrir ${esc(x.sigla)}"`)])) : '')
     + imtSec('Telas deste setor', telas.length ? cadLinhas(telas.map(d => [esc(d.modulo_nome), esc(EST_ACESSO[d.nivel_concedido] || d.nivel_concedido)])) : '')
-    + imtSec('Quem já chefiou', antes.length ? cadLinhas(antes.map(o => [esc(estQuem(o.usuarios)), esc(`${formatData(o.data_inicio)} a ${formatData(o.data_fim)}${o.portaria ? ' · ' + o.portaria : ''}`)])) : '')
+    + imtSec('Quem já chefiou', antes.length ? cadLinhas(antes.map(o => [esc(estQuem(o.usuarios)), esc(`${formatData(o.data_inicio)} a ${formatData(o.data_fim)}`)])) : '')
 }
 function estSetorForm(s) {
   cadAbrir({ T: EST.T.setores, titulo: s ? 'Editar setor' : 'Novo setor', campos: EST_CAMPOS_SETOR, d: s, pref: 'set', certo: s ? 'Setor atualizado.' : 'Setor criado, já com o cargo de chefia.', fim: estCarregar,
@@ -226,7 +227,6 @@ async function estSetorAcao(acao, s, botao) {
   if (acao === 'editar') estSetorForm(s)
   else if (acao === 'setor') T.abrir(botao.dataset.id)
   else if (acao === 'pessoa') estIr('pessoas', botao.dataset.id)
-  else if (acao === 'servidor') estIr('servidores', botao.dataset.id)
   else if (acao === 'substituir') estSubstituir(c)
   else if (acao === 'chefia') estChefiar(s, c)
   else if (acao === 'vagar') {
@@ -245,7 +245,7 @@ const estAberta = c => EST.ocupacoes.find(o => o.cargo_id === c.cargo_id && o.da
 function estChefiar(s, c) {
   const atual = estAberta(c)
   const campos = EST_CAMPOS_CHEFIA.map(x => x.k !== 'data_inicio' ? x : { ...x, confere: (v, d) => atual && !d.data_fim && v <= atual.data_inicio ? `Precisa ser depois de ${formatData(atual.data_inicio)}, quando ${c.titular_nome} começou.` : '' }).filter(x => !(atual && x.k === 'data_fim'))
-  cadAbrir({ T: EST.T.setores, titulo: atual ? 'Trocar quem chefia' : 'Registrar quem chefia', dentro: true, campos, pref: 'che', certo: 'Chefia registrada.', fim: () => estCarregar(s.id),
+  cadAbrir({ T: EST.T.setores, titulo: atual ? 'Trocar quem chefia' : 'Registrar quem chefia', dentro: true, campos, pref: 'che', certo: 'Chefia registrada. Falta a portaria: informe no Quadro de pessoal.', fim: () => estCarregar(s.id),
     antes: atual ? `<p>Hoje é ${esc(c.titular_nome)}. Essa chefia termina na véspera da nova.</p>` : '',
     gravar: async x => {
       if (atual) { const r = await cadTabela('cargo_ocupacoes', atual, { data_fim: estAntes(x.data_inicio, 1) }); if (r.error) return r }

@@ -3,7 +3,7 @@
 //
 // campo: { k: coluna, r: rótulo, t: tipo }
 //   t: texto (padrão) | area | numero | data | datahora | email | tel | senha | escolha | sim | marcas | lista (separada por vírgula) | nota (só texto)
-//   obr: obrigatório · dica: frase embaixo · ph: exemplo · largo: ocupa a linha toda da janela · so: 'novo' | 'editar'
+//   obr: obrigatório · depois: salva sem, e a tela cobra mais tarde · dica: frase embaixo · ph: exemplo · largo: ocupa a linha toda da janela · so: 'novo' | 'editar'
 //   ops: [[valor, rótulo]] ou função(d) · vazio: rótulo da opção em branco · atual(d): rótulo do valor guardado que não está nas opções
 //   novo: valor inicial · valor(d): de onde ler, quando não é d[k] · trava(d): frase; o campo aparece, não muda e não vai no pedido
 //   se: [coluna, v => bool]: só aparece (e só é pedido) conforme o valor de um campo anterior; escondido, grava vazio
@@ -26,7 +26,7 @@ function cadCampo(c, d, pref) {
   if (c.t === 'sim') return caixa(`<label class="imt-check imt-mt"><input type="checkbox" ${at}${v ? ' checked' : ''}> <span>${esc(c.r)}</span></label>`)
   if (c.t === 'marcas') return caixa(`<fieldset class="cad-marcas" ${at}><legend class="imt-rot">${esc(c.r)}${c.obr ? '' : ' <span class="imt-opc">(opcional)</span>'}</legend>${
     cadOps(c, d).map(([x, r]) => `<label class="imt-check"><input type="checkbox" value="${esc(x)}"${(v || []).includes(x) ? ' checked' : ''}> <span>${esc(r)}</span></label>`).join('') || '<p class="imt-nota imt-nota-1">Nada para marcar ainda.</p>'}</fieldset>`)
-  const rot = imtRot(id, esc(c.r), !c.obr && !trava && !(c.t === 'escolha' && c.vazio === undefined))
+  const rot = imtRot(id, esc(c.r) + (c.depois ? ' <span class="imt-opc">(pode ficar para depois)</span>' : ''), !c.obr && !c.depois && !trava && !(c.t === 'escolha' && c.vazio === undefined))
   if (c.t === 'escolha') {
     const ops = cadOps(c, d).map(([x, r]) => [String(x), r]), tem = _cadVazio(v) || ops.some(([x]) => x === String(v))
     // o valor guardado aparece sempre, mesmo fora das opções: senão salvar outra coisa o trocaria sem ninguém ver

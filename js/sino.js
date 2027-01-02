@@ -70,6 +70,7 @@
         if (/^acesso_(pedido|sem_gestor|aprovado|recusado|revogado)$/.test(sub)) return p + 'socio-questionarios.html?ver=pedidos';
         if (sub.indexOf('renova_') === 0) return RENOVA[sub.slice(7)] ? p + RENOVA[sub.slice(7)] : null;   // o que vence todo ano (migration 480)
         if (sub === 'focos_satelite') return appState.perfil === 'super_admin' ? p + 'saude-sistema.html' : null;
+        if (sub === 'pessoal_cuida' || sub === 'pessoal_saiu') return p + 'quadro-pessoal.html';
         if (sub === 'credenciamento_vencimento') return appState.perfil === 'super_admin' ? p + 'estrutura-organizacional.html?ver=credenciamentos' : null;
         return null;
       default: return null;

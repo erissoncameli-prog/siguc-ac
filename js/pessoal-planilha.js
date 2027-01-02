@@ -1,5 +1,5 @@
-// Estrutura Organizacional › Servidores sem conta: quem trabalha na Secretaria e não entra no Sigabio. Só para o organograma: não dá acesso a nada.
-// Cadastro um a um, por planilha e fotos em lote. Prefixo srv. Tudo por função do banco (migration 468); as regras são de lá, aqui só se confere antes.
+// Quadro de pessoal: trazer a lista de uma planilha (com o vínculo) e enviar várias fotos de uma vez. Prefixo srv.
+// Tudo por função do banco (migration 481); as regras são de lá, aqui só se confere antes, para a pessoa ver o que vai acontecer.
 
 // ── Regras puras ────────────────────────────────────────────────────
 const _srvChave = t => imtNorm(t).replace(/\s+/g, ' ').trim()
@@ -13,17 +13,29 @@ function srvNome(t) {
   return s.toLowerCase().split(' ').map((p, i) => i && _srvMiudas.includes(p) ? p : _srvSiglas.includes(p) ? p.toUpperCase() : p.replace(/(^|[-'’(/])(\p{L})/gu, (_, a, b) => a + b.toUpperCase())).join(' ')
 }
 
-// O título da coluna diz o que ela é. A ordem importa: "Cargo de chefia" é chefia, "Nome do setor" é setor.
+// O título da coluna diz o que ela é. A ordem importa: "Cargo de chefia" é chefia, "Nome da empresa" é empresa.
 const SRV_COLUNAS = [
-  ['setor', /setor|lota(ç|c)|unidade|divisao|departamento|local de trabalho/],
-  ['nome', /^nome|^servidor|^colaborador|^funcionari|^pessoa/],
-  ['chefia', /chefia|chefe/],
-  ['funcao', /func|cargo|ocupac/],
+  ['cpf', /^cpf|\bcpf\b/], ['matricula', /matricula/], ['vinculo', /vinculo|regime/], ['empresa', /empresa|contratada/], ['contrato', /contrato/], ['posto', /posto/],
+  ['orgao', /orgao|cedente/], ['instituicao', /instituicao|faculdade|escola/], ['processo', /processo seletivo|edital/], ['simbolo', /simbolo/], ['ato', /ato de|nomeacao|decreto/],
+  ['chefia', /chefia|chefe/], ['prazo', /prazo|termino|^fim|vencimento|ate quando/], ['desde', /desde|admissao|entrada|inicio|ingresso|exercicio/],
+  ['cargo', /cargo (efetivo|do concurso|em comissao)/], ['setor', /setor|lota(ç|c)|unidade|divisao|departamento|local de trabalho/],
+  ['nome', /^nome|^servidor|^colaborador|^funcionari|^pessoa/], ['funcao', /^func|ocupac|atividade/], ['cargo', /cargo|func/],
 ]
 function srvTitulos(linha) {
   const r = {}
   linha.forEach((c, i) => { const t = _srvLimpa(c), k = t && t.length < 40 && SRV_COLUNAS.find(([k, x]) => r[k] === undefined && x.test(t)); if (k) r[k[0]] = i })
+  // só uma coluna de cargo: é ela que aparece no organograma, como função
+  if (r.funcao === undefined && r.cargo !== undefined) r.funcao = r.cargo
   return r.nome !== undefined && r.setor !== undefined ? r : null
+}
+// O que está escrito na coluna Vínculo → o tipo do cadastro. Não reconheceu: null, e a pessoa entra sem o vínculo.
+const SRV_VINCULOS = [['comissionado', /comiss/], ['terceirizado', /terceir/], ['cedido', /cedid|disposicao|requisit/], ['temporario', /temporari|seletivo|provisori/], ['estagiario', /estagi/], ['bolsista', /bolsi|consult/], ['efetivo', /efetiv|estatut|concurs|quadro permanente/], ['outro', /volunt|outro/]]
+const srvVinculo = t => { const x = _srvLimpa(t), a = x && SRV_VINCULOS.find(([, r]) => r.test(x)); return a ? a[0] : null }
+// Data do Excel, dd/mm/aaaa ou aaaa-mm-dd → aaaa-mm-dd
+function srvData(v) {
+  if (v instanceof Date) return isNaN(v) ? '' : v.toISOString().slice(0, 10)
+  const t = String(v ?? '').trim(), m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(t), iso = m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : t.slice(0, 10), d = new Date(iso + 'T00:00:00Z')
+  return /^\d{4}-\d{2}-\d{2}$/.test(iso) && !isNaN(d) && d.toISOString().slice(0, 10) === iso ? iso : ''
 }
 const _srvSim = v => /^(s|sim|x|1|true|verdadeiro|chefe|chefia|titular)$/.test(_srvLimpa(v))
 // abas: [[linhas]] (cada linha, uma lista de células). Usa a primeira aba que tem título de nome e de setor.
@@ -31,8 +43,13 @@ function srvLer(abas) {
   for (const linhas of abas) {
     const i = linhas.slice(0, 25).findIndex(l => srvTitulos(l))
     if (i < 0) continue
-    const t = srvTitulos(linhas[i]), v = (l, k) => t[k] === undefined ? '' : String(l[t[k]] ?? '').replace(/\s+/g, ' ').trim()
-    const pessoas = linhas.slice(i + 1).map((l, n) => ({ linha: i + n + 2, nome: srvNome(v(l, 'nome')), funcao: srvNome(v(l, 'funcao')), setor: v(l, 'setor'), chefia: _srvSim(v(l, 'chefia')) }))
+    const t = srvTitulos(linhas[i]), v = (l, k) => t[k] === undefined || l[t[k]] instanceof Date ? '' : String(l[t[k]] ?? '').replace(/\s+/g, ' ').trim()
+    const pessoas = linhas.slice(i + 1).map((l, n) => {
+      const cpf = v(l, 'cpf').replace(/\D/g, '')
+      return { linha: i + n + 2, nome: srvNome(v(l, 'nome')), funcao: srvNome(v(l, 'funcao')), setor: v(l, 'setor'), chefia: _srvSim(v(l, 'chefia')), cpf: cpf.length > 7 ? cpf.padStart(11, '0') : cpf,   // o Excel come os zeros da frente
+        vinculo: v(l, 'vinculo'), contrato: v(l, 'contrato'), empresa: v(l, 'empresa'), posto: v(l, 'posto'), desde: t.desde === undefined ? '' : srvData(l[t.desde]), prazo: t.prazo === undefined ? '' : srvData(l[t.prazo]),
+        dados: Object.fromEntries([['cargo', srvNome(v(l, 'cargo'))], ...['matricula', 'simbolo', 'ato', 'orgao', 'instituicao', 'processo'].map(k => [k, v(l, k)])].filter(x => x[1])) }
+    })
     return { pessoas: pessoas.filter(p => p.nome.length > 2), temFuncao: t.funcao !== undefined, temChefia: t.chefia !== undefined }
   }
   return null
@@ -61,33 +78,66 @@ function srvSetor(texto, setores) {
   }
   return null
 }
-// O que vai acontecer com cada linha. contas: [{ nome, setor }] de quem já entra no Sigabio; mapa: o que a pessoa respondeu para os setores não reconhecidos.
-const SRV_VAI = {
-  sem_setor: ['Falta dizer o setor', 'erro'], repetida: ['Repetida na planilha: fica fora', 'neutro'], conta: ['Já aparece, tem conta: fica fora', 'neutro'],
-  novo: ['Entra', 'feito'], muda: ['Atualiza', 'info'], igual: ['Já está assim', 'neutro'],
+// O posto do contrato, pelo número do contrato (ou pela empresa) e pelo nome do posto. Na dúvida, null: a pessoa entra sem o posto e fica cobrada na lista.
+function srvPosto(p, contratos) {
+  const num = t => _srvLimpa(t).replace(/^(contrato|n|no|numero)\s+/, ''), k = num(p.contrato), e = _srvLimpa(p.empresa), q = _srvLimpa(p.posto)
+  const c = contratos.filter(x => (k || e) && (!k || num(x.numero) === k) && (!e || _srvLimpa(x.empresa).includes(e) || e.includes(_srvLimpa(x.empresa)))), l = c.length === 1 ? c[0].postos.filter(x => x.ativo) : []
+  const um = q ? l.filter(x => _srvLimpa(x.nome) === q) : l
+  return um.length === 1 ? um[0].id : null
 }
-function srvConferir(pessoas, { setores, servidores, contas, chefias = {} }, mapa = {}, temFuncao = true, temChefia = true) {
-  const vistas = new Set(), chefe = {}, conta = new Map(contas.map(c => [_srvChave(c.nome), c])), sigla = id => (setores.find(s => s.id === id) || {}).sigla || '—'
-  const porNome = new Map(); servidores.filter(s => s.ativo).forEach(s => { const k = _srvChave(s.nome); porNome.set(k, [...(porNome.get(k) || []), s]) })
+// O que vai acontecer com cada linha. quadro: [{ id, nome, funcao, unidade_id, chefia, conta_ativa, ativo, tipo, tem_cpf }]; tipos: o que cada vínculo pede; contratos: os do cadastro;
+// chefias: { setor: nome de quem já chefia com conta }; mapa: o que a pessoa respondeu para os setores não reconhecidos.
+const SRV_VAI = {
+  sem_setor: ['Falta dizer o setor', 'erro'], repetida: ['Repetida na planilha: fica fora', 'neutro'],
+  novo: ['Entra', 'feito'], muda: ['Atualiza', 'info'], conta: ['Tem conta, e nada a acrescentar', 'neutro'], igual: ['Já está assim', 'neutro'],
+}
+function srvConferir(pessoas, { setores, quadro, tipos = [], contratos = [], chefias = {} }, mapa = {}, temFuncao = true, temChefia = true) {
+  const vistas = new Set(), chefe = {}, sigla = id => (setores.find(s => s.id === id) || {}).sigla || '—', cpfs = new Set()
+  const porNome = new Map(); quadro.filter(s => s.ativo).forEach(s => { const k = _srvChave(s.nome); porNome.set(k, [...(porNome.get(k) || []), s]) })
+  // vínculo e CPF: o que entra e o que fica de fora, dito na tela
+  const mais = (p, s) => {
+    const nota = [], r = {}, tipo = srvVinculo(p.vinculo), t = tipos.find(x => x.codigo === tipo), novo = !(s && s.tipo)
+    if (p.cpf) { if (!pesCpfOk(p.cpf)) nota.push('o CPF não confere: entra sem ele'); else if (cpfs.has(p.cpf)) nota.push('CPF repetido na planilha: entra sem ele'); else { cpfs.add(p.cpf); if (!(s && s.tem_cpf)) r.cpf = p.cpf } }
+    if (p.vinculo && !t) nota.push(`não reconheci o vínculo "${p.vinculo}": entra sem ele`)
+    else if (t && s && s.tipo && s.tipo !== tipo) nota.push('tem outro vínculo no cadastro: mude pela ficha')
+    else if (t) {
+      const dados = Object.fromEntries(Object.entries(p.dados).filter(([k]) => t.campos.some(c => c.k === k))), posto = tipo === 'terceirizado' ? srvPosto(p, contratos) : null, obr = t.campos.filter(c => c.obr && !dados[c.k])
+      if (tipo === 'outro') dados.qual = p.vinculo
+      if (obr.length && tipo !== 'outro' && novo) nota.push(`falta ${obr.map(c => c.r.toLowerCase()).join(' e ')}: entra sem o vínculo`)
+      else {
+        if (tipo === 'terceirizado' && !posto) nota.push('não achei o posto no cadastro de contratos: fica para completar')
+        if (novo || posto || p.desde || p.prazo || Object.keys(dados).length) r.vinculo = { tipo, desde: p.desde || null, previsto_ate: t.prazo && p.prazo ? p.prazo : null, posto_id: posto, dados }
+      }
+    }
+    return { r, nota, tem: [r.vinculo ? (novo ? t.nome.toLowerCase() : 'completa o vínculo') : '', r.cpf ? 'CPF' : ''].filter(Boolean) }
+  }
   return pessoas.map(p => {
-    const k = _srvChave(p.nome), setor = srvSetor(p.setor, setores) || mapa[_srvLimpa(p.setor)] || null, r = { ...p, unidade_id: setor }
-    const c = conta.get(k)
-    if (c && c.setor) return { ...r, vai: 'conta' }
+    const k = _srvChave(p.nome), setor = srvSetor(p.setor, setores) || mapa[_srvLimpa(p.setor)] || null, r = { linha: p.linha, nome: p.nome, funcao: p.funcao, setor: p.setor, chefia: p.chefia, unidade_id: setor }, iguais = porNome.get(k) || []
+    // quem tem conta: nome, função, setor e chefia vêm dela; daqui só entram o vínculo e o CPF
+    const conta = iguais.filter(s => s.conta_ativa).length === 1 && iguais.find(s => s.conta_ativa && (iguais.length === 1 || (s.setores || []).includes(setor)))
+    if (conta) {
+      if (vistas.has('conta' + conta.id)) return { ...r, vai: 'repetida' }
+      vistas.add('conta' + conta.id)
+      const m = mais(p, conta), base = { ...r, id: conta.id, conta: true, funcao: conta.funcao, chefia: false, unidade_id: (conta.setores || [])[0] || setor, ...m.r }
+      return { ...base, vai: m.tem.length ? 'muda' : 'conta', nota: [...(m.tem.length ? ['tem conta: ' + m.tem.join(', ')] : []), ...m.nota].join('; ') }
+    }
     if (vistas.has(k + setor)) return { ...r, vai: 'repetida' }
     if (!setor) return { ...r, vai: 'sem_setor' }
     vistas.add(k + setor)
-    const iguais = porNome.get(k) || [], s = iguais.find(x => x.unidade_id === setor) || (iguais.length === 1 ? iguais[0] : null)
+    const s = iguais.find(x => !x.conta_ativa && x.unidade_id === setor) || (iguais.length === 1 && !iguais[0].conta_ativa ? iguais[0] : null)
     if (s) r.id = s.id
     if (!temFuncao || (s && !p.funcao)) r.funcao = s ? s.funcao : ''
     if (!temChefia) r.chefia = !!(s && s.chefia && s.unidade_id === setor)
-    const outra = chefias[setor] || (servidores.find(x => x.ativo && x.chefia && x.unidade_id === setor && x.id !== r.id && !pessoas.some(q => temChefia && !q.chefia && _srvChave(q.nome) === _srvChave(x.nome))) || {}).nome || chefe[setor]
+    const outra = chefias[setor] || (quadro.find(x => x.ativo && x.chefia && x.unidade_id === setor && x.id !== r.id && !pessoas.some(q => temChefia && !q.chefia && _srvChave(q.nome) === _srvChave(x.nome))) || {}).nome || chefe[setor]
     // um setor, uma chefia: a pessoa entra, sem a marca
     const semMarca = r.chefia && outra ? `sem a chefia: já é ${outra}` : ''
     if (semMarca) r.chefia = false
     if (r.chefia) chefe[setor] = p.nome
-    if (!s) return { ...r, vai: 'novo', nota: [c ? 'tem conta sem setor: depois, confirme a ligação' : '', semMarca].filter(Boolean).join('; ') }
-    const nota = [s.unidade_id !== setor ? `sai de ${sigla(s.unidade_id)}` : '', (s.funcao || '') !== (r.funcao || '') ? 'função' : '', s.chefia !== r.chefia ? (r.chefia ? 'passa a chefiar' : 'deixa de chefiar') : '', s.nome !== p.nome ? 'nome' : ''].filter(Boolean).join(', ')
-    return { ...r, vai: nota ? 'muda' : 'igual', nota: [nota, semMarca].filter(Boolean).join('; ') }
+    const m = mais(p, s)
+    Object.assign(r, m.r)
+    if (!s) return { ...r, vai: 'novo', nota: [m.tem.join(', '), semMarca, ...m.nota].filter(Boolean).join('; ') }
+    const nota = [s.unidade_id !== setor ? `sai de ${sigla(s.unidade_id)}` : '', (s.funcao || '') !== (r.funcao || '') ? 'função' : '', s.chefia !== r.chefia ? (r.chefia ? 'passa a chefiar' : 'deixa de chefiar') : '', s.nome !== p.nome ? 'nome' : '', ...m.tem].filter(Boolean).join(', ')
+    return { ...r, vai: nota ? 'muda' : 'igual', nota: [nota, semMarca, ...m.nota].filter(Boolean).join('; ') }
   })
 }
 // Arquivo "Maria Silva - DAF.jpg" → a pessoa. Exige dois nomes iguais, com o primeiro, e uma pessoa só: foto trocada é pior que foto sem dono.
@@ -99,87 +149,16 @@ function srvFotoDe(arquivo, gente) {
   return l.length && (l.length === 1 || l[0].n > l[1].n) ? l[0].g : null
 }
 
-// ── Lista ───────────────────────────────────────────────────────────
-const SRV_SIT = {
-  conta:  { rotulo: 'Parece que já tem conta', curto: 'Tem conta?', dica: 'Confira se é a mesma pessoa', urgente: true },
-  setor:  { rotulo: 'O setor foi desativado', curto: 'Sem setor', dica: 'Não aparece no organograma', urgente: true },
-  foto:   { rotulo: 'Sem foto' }, ok: { rotulo: 'Com foto' },
-  ligado: { rotulo: 'Já tem conta', curto: 'Com conta', dica: 'Aparece pela conta' }, saiu: { rotulo: 'Saíram', curto: 'Saiu', um: 'Saiu da Secretaria' },
-}
-const srvSit = s => { const u = estSetor(s.unidade_id); return !s.ativo ? 'saiu' : s.usuario_id ? 'ligado' : !u || !u.ativo ? 'setor' : s.parecida ? 'conta' : s.foto_url ? 'ok' : 'foto' }
-const srvSigla = s => (estSetor(s.unidade_id) || {}).sigla || '—'
-const srvChefe = u => EST.serv.find(s => s.ativo && s.chefia && s.unidade_id === u.id)
-estDefs.servidores = {
-  campos: {
-    situacao: { titulo: 'Situação', valor: srvSit, opcoes: SRV_SIT },
-    setor: { titulo: 'Setor', valor: s => s.unidade_id, nome: srvSigla, grupo: s => estNome(estSetor(s.unidade_id)), todos: 'Todos' },
-  },
-  marcas: { chefe: { rotulo: 'Só quem chefia', vale: s => s.chefia } },
-  texto: s => [s.nome, s.funcao, srvSigla(s), (estSetor(s.unidade_id) || {}).nome, s.conta].join(' '), ordenar: estPorNome('nome'),
-}
-const SRV_CAMPOS = [
-  { k: 'nome', r: 'Nome completo', obr: true, largo: true, limpa: srvNome, confere: v => v.length < 3 || v.length > 120 ? 'O nome deve ter de 3 a 120 letras.' : '' },
-  { k: 'funcao', r: 'Função', largo: true, ph: 'Engenheira florestal', sug: () => EST.serv.map(s => s.funcao), dica: 'Como deve aparecer no organograma.', confere: v => v && v.length > 120 ? 'Use até 120 letras.' : '' },
-  { k: 'unidade_id', r: 'Setor onde trabalha', t: 'escolha', obr: true, largo: true, ops: estOpLotacao, atual: s => `${srvSigla(s)} (desativado)` },
-  { k: 'chefia', r: 'Chefia este setor', t: 'sim', largo: true, dica: 'Só aparece assim no organograma: não dá acesso a nada.' },
-]
-const srvRpc = async (fn, p) => { const { data, error } = await db.rpc(fn, p); return { data, error: error && { message: String(error.message || error).replace(/^servidores:\s*/, '') } } }
+// ── Foto de quem não tem conta ──────────────────────────────────────
+const srvAutorizou = () => sigucConfirmar({ titulo: 'A pessoa autorizou?', texto: 'A foto aparece no organograma para quem usa o Sigabio. Ela é opcional: envie só com a autorização da pessoa.', ok: 'Autorizou, enviar' })
 async function srvApagarArquivo(url) {
   if ((await fotoApagar(url)).error) toast('A foto saiu do organograma, mas o arquivo antigo não foi apagado. Avise quem cuida do sistema.', 'warning')
 }
 async function srvEnviarFoto(s, p) {
   let antes = null
-  const r = await fotoGuardar('servidores', `${s.id}/${Date.now()}`, p, async url => { const x = await srvRpc('servidor_foto', { p_id: s.id, p_url: url, p_autorizou: true }); antes = x.data; return x })
+  const r = await fotoGuardar('servidores', `${s.id}/${Date.now()}`, p, async url => { const x = await pesRpc('servidor_foto', { p_id: s.id, p_url: url, p_autorizou: true }); antes = x.data; return x })
   if (!r.error) await srvApagarArquivo(antes)
   return r
-}
-
-function srvTela(comum, el) {
-  const b = (estreita, acao, icone, rotulo) => estreita ? `<button type="button" class="imt-cab-b" data-srv="${acao}" aria-label="${rotulo}">${bico(icone)}</button>` : `<button type="button" class="btn btn-secondary" data-srv="${acao}">${bico(icone)} ${rotulo}</button>`
-  return cadTela({ ...comum, id: 'srv', el, chave: 'siguc_estrutura_servidores_tela', um: 'pessoa', varios: 'pessoas', fem: true, buscar: 'Buscar pessoa, função ou setor…',
-    vazia: 'Ninguém cadastrado ainda. Traga a lista de uma planilha com nome, função e setor, ou cadastre um por um.',
-    def: estDefs.servidores, lista: () => EST.serv, agrupar: { situacao: 'Situação', setor: 'Setor' }, novo: { rotulo: 'Nova pessoa', abrir: () => srvForm() },
-    mais: e => b(e, 'planilha', 'upload', 'Trazer planilha') + (EST.serv.length ? b(e, 'fotos', 'camera', 'Várias fotos') : ''), clique: ev => { const x = ev.target.closest('[data-srv]'); if (x) ({ planilha: srvPlanilha, fotos: srvFotos })[x.dataset.srv]() },
-    linha: s => ({ titulo: s.nome, meta: esc([s.funcao, srvSigla(s)].filter(Boolean).join(' · ')), sit: SRV_SIT[srvSit(s)].curto || SRV_SIT[srvSit(s)].rotulo, nivel: { conta: 'alerta', setor: 'erro', ok: 'feito', ligado: 'info' }[srvSit(s)] || 'neutro', extra: s.chefia ? 'Chefia' : '' }),
-    foto: s => s.ativo ? cadFotoHTML({ nome: s.nome }) : '',
-    aoDesenhar: f => { const s = EST.T.servidores.det; if (s && s.ativo) cadFotoLigar(f, { nome: s.nome, url: s.foto_url, certo: 'Foto guardada. Já aparece no organograma.' }, async p => await srvAutorizou() ? srvEnviarFoto(s, p) : { error: 'falta a autorização da pessoa.' }, () => estCarregar(s.id)) },
-    titulo: s => s.nome, sub: s => esc([s.funcao, srvSigla(s)].filter(Boolean).join(' · ')), sit: s => [SRV_SIT[srvSit(s)].um || SRV_SIT[srvSit(s)].rotulo, { conta: 'alerta', setor: 'erro', ok: 'feito', ligado: 'info' }[srvSit(s)] || 'neutro'], passo: srvPasso, corpo: srvCorpo, acao: srvAcao })
-}
-const srvAutorizou = () => sigucConfirmar({ titulo: 'A pessoa autorizou?', texto: 'A foto aparece no organograma para quem usa o Sigabio. Ela é opcional: envie só com a autorização da pessoa.', ok: 'Autorizou, enviar' })
-function srvPasso(s) {
-  const q = srvSit(s)
-  if (q === 'conta') return { texto: `Existe uma conta ativa com o nome ${s.parecida.nome}. Se for a mesma pessoa, ligue: ela aparece uma vez só.`, acao: 'ligar', rotulo: 'É a mesma pessoa' }
-  if (q === 'setor') return { texto: 'O setor foi desativado e a pessoa sumiu do organograma. Diga onde ela trabalha agora.', acao: 'editar', rotulo: 'Escolher o setor' }
-  if (q === 'saiu') return { texto: 'Esta pessoa não aparece mais no organograma.', acao: 'voltou', rotulo: 'Voltou para a Secretaria' }
-  return null
-}
-function srvCorpo(s) {
-  return cadFicha(SRV_CAMPOS, s, { titulo: 'Cadastro', botoes: s.ativo ? cadBtn('editar', 'Editar') + cadBtn('saiu', 'Saiu da Secretaria') : '' })
-    + (s.ativo ? imtSec('Foto', s.foto_url ? imtDl([['Autorização', esc(`Informada por ${s.foto_por || '—'}, em ${imtDataHora(s.foto_em)}`)]]) + `<div class="imt-docs">${cadBtn('tirar-foto', 'Tirar a foto')}</div>` : '<p class="imt-nota">Clique no retrato, no alto da ficha, para pôr uma foto. Sem ela, aparecem as iniciais.</p>') : '')
-    + (s.ativo ? imtSec('Conta no Sigabio', s.usuario_id ? `<p class="imt-nota">Ligada à conta de ${esc(s.conta)}. O organograma usa os dados da conta; o que faltar lá, vem daqui.</p><div class="imt-docs">${cadConta(s.usuario_id, 'Abrir a conta')}${cadBtn('desligar', 'Não é a mesma pessoa')}</div>`
-      : `<p class="imt-nota">Não tem. Se ganhar uma, ligue aqui para a pessoa não aparecer duas vezes.</p><div class="imt-docs">${cadBtn('conta', 'Ligar a uma conta')}</div>`) : '')
-}
-function srvForm(s) {
-  cadAbrir({ T: EST.T.servidores, titulo: s ? 'Editar cadastro' : 'Nova pessoa', campos: SRV_CAMPOS, d: s, pref: 'srv', certo: s ? 'Cadastro atualizado.' : 'Pessoa cadastrada. Já aparece no organograma.', fim: estCarregar,
-    gravar: async x => { const { data, error } = await srvRpc('servidor_salvar', { p: { ...x, ...(s ? { id: s.id } : {}) } }); return { id: data, error } } })
-}
-async function srvAcao(acao, s) {
-  const fim = (r, certo) => { if (!r.error && r.data && acao !== 'ligar') srvApagarArquivo(r.data); estFeito(r, certo, s.id) }
-  if (acao === 'editar') srvForm(s)
-  else if (acao === 'saiu') {
-    if (!(await sigucConfirmar({ titulo: `${s.nome} saiu da Secretaria?`, texto: 'Sai do organograma, deixa de aparecer como chefia e a foto é apagada.', ok: 'Saiu', perigo: true }))) return
-    fim(await srvRpc('servidor_ativo', { p_id: s.id, p_ativo: false }), 'Pessoa tirada do organograma.')
-  } else if (acao === 'voltou') fim(await srvRpc('servidor_ativo', { p_id: s.id, p_ativo: true }), 'Pessoa de volta ao organograma. Confira o setor.')
-  else if (acao === 'tirar-foto') {
-    if (!(await sigucConfirmar({ titulo: 'Tirar a foto?', texto: 'O arquivo é apagado. No lugar, aparecem as iniciais.', ok: 'Tirar', perigo: true }))) return
-    fim(await srvRpc('servidor_foto', { p_id: s.id, p_url: null, p_autorizou: null }), 'Foto tirada.')
-  } else if (acao === 'ligar') fim(await srvRpc('servidor_conta', { p_id: s.id, p_usuario: s.parecida.id }), 'Ligada à conta.')
-  else if (acao === 'desligar') fim(await srvRpc('servidor_conta', { p_id: s.id, p_usuario: null }), 'Conta desligada.')
-  else if (acao === 'conta') {
-    const usadas = new Set(EST.serv.map(x => x.usuario_id))
-    cadAbrir({ T: EST.T.servidores, titulo: 'Ligar a uma conta', dentro: true, pref: 'srvc', rotulo: 'Ligar', certo: 'Ligada à conta.', fim: () => estCarregar(s.id),
-      campos: [{ k: 'usuario', r: 'Conta desta pessoa', t: 'escolha', obr: true, largo: true, ops: () => EST.pessoas.filter(p => !usadas.has(p.id)).map(p => [p.id, p.nome_completo]) }], gravar: ({ usuario }) => srvRpc('servidor_conta', { p_id: s.id, p_usuario: usuario }) })
-  }
 }
 
 // ── Planilha ────────────────────────────────────────────────────────
@@ -200,34 +179,36 @@ async function srvModelo(botao) {
   try {
     await arqLibs('xlsx')
     const wb = new ExcelJS.Workbook()
-    arqAba(wb, 'Servidores', [['Nome', 40], ['Função', 32], ['Setor', 18], ['Chefia', 12]], [['Exemplo da Silva', 'Engenheira florestal', 'DEUC', ''], ['Outro Exemplo', 'Administrador', 'DAF', 'sim']])
-    arqAba(wb, 'Siglas dos setores', [['Sigla', 18], ['Setor', 70]], EST.setores.filter(s => s.ativo && s.tipo !== 'colegiado').sort((a, b) => a.sigla.localeCompare(b.sigla, 'pt-BR')).map(s => [s.sigla, s.nome]))
-    arqBaixar(await wb.xlsx.writeBuffer(), 'sigabio-modelo-servidores.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
+    arqAba(wb, 'Pessoas', [['Nome', 34], ['CPF', 18], ['Função', 24], ['Setor', 12], ['Chefia', 10], ['Vínculo', 18], ['Cargo efetivo', 24], ['Matrícula', 14], ['Símbolo', 12], ['Desde', 14], ['Prazo', 14], ['Empresa', 24], ['Contrato', 14], ['Posto', 22], ['Órgão de origem', 20], ['Instituição de ensino', 22]],
+      [['Exemplo da Silva', '', 'Engenheira florestal', 'DEUC', '', 'Efetivo', 'Engenheira', '000-0', '', '02/01/2020', '', '', '', '', '', ''], ['Outro Exemplo', '', 'Copeira', 'DAF', '', 'Terceirizado', '', '', '', '01/03/2026', '', 'Empresa Exemplo', '10/2026', 'Copeira', '', ''], ['Terceiro Exemplo', '', 'Apoio', 'DAF', 'sim', 'Comissionado', '', '', 'X-1', '05/01/2026', '', '', '', '', '', '']])
+    arqAba(wb, 'Siglas dos setores', [['Sigla', 18], ['Setor', 70]], PES.q.setores.filter(s => s.ativo && s.tipo !== 'colegiado').sort((a, b) => a.sigla.localeCompare(b.sigla, 'pt-BR')).map(s => [s.sigla, s.nome]))
+    arqAba(wb, 'Vínculos aceitos', [['Vínculo', 28], ['O que preencher', 80]], PES.q.tipos.map(t => [t.nome, [t.codigo === 'terceirizado' ? 'Empresa, Contrato e Posto' : t.campos.map(c => c.r).join(', '), t.prazo].filter(Boolean).join(', ')]))
+    arqBaixar(await wb.xlsx.writeBuffer(), 'sigabio-modelo-pessoal.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
   } catch (e) { toast('O modelo não foi montado: ' + e.message, 'error') } finally { volta() }
 }
 function srvContexto() {
   const chefias = {}
-  EST.cargos.filter(c => c.titular_id).forEach(c => { const s = EST.setores.find(x => x.sigla === c.unidade_sigla); if (s) chefias[s.id] = c.titular_nome })
-  return { setores: EST.setores, servidores: EST.serv, chefias, contas: EST.pessoas.filter(p => !['brigadista', 'pesquisador_externo'].includes(p.perfil)).map(p => ({ nome: p.nome_completo, setor: estLotacao(p) === 'com' })) }
+  PES.q.pessoas.filter(p => p.ativo && p.conta_ativa).forEach(p => p.chefias.forEach(id => { chefias[id] = p.nome }))
+  return { setores: PES.q.setores, quadro: PES.q.pessoas, tipos: PES.q.tipos, contratos: PES.contratos, chefias }
 }
 function srvPlanilha() {
   let lido = null, linhas = []
   const mapa = {}, ctx = srvContexto()
-  const j = imtJanela('Trazer planilha de servidores', `<p class="imt-nota imt-nota-1">Excel (.xlsx) ou CSV, com uma pessoa por linha e os títulos <b>Nome</b> e <b>Setor</b>. <b>Função</b> e <b>Chefia</b> são opcionais. O resto da planilha é ignorado: CPF, matrícula e telefone não são lidos.</p>
+  const j = imtJanela('Trazer planilha do pessoal', `<p class="imt-nota imt-nota-1">Excel (.xlsx) ou CSV, com uma pessoa por linha e os títulos <b>Nome</b> e <b>Setor</b>. Também leio CPF, função, chefia, vínculo, cargo, matrícula, símbolo, datas, empresa, contrato e posto. Telefone, endereço e salário não são lidos. Cadastre antes os contratos, para os terceirizados já entrarem no posto.</p>
     <div class="srv-arq"><label class="btn btn-secondary" for="srv-arq">${bico('upload')} Escolher o arquivo</label><input type="file" id="srv-arq" class="srv-esconde" accept=".xlsx,.csv,.txt"><button type="button" class="btn btn-secondary" id="srv-modelo">${bico('download')} Baixar um modelo</button></div>
-    <div id="srv-previa" role="status"></div>`, 'Gravar', 860, { soConsulta: true })
+    <div id="srv-previa" role="status"></div>`, 'Gravar', 960, { soConsulta: true })
   const cx = j.el.querySelector('#srv-previa')
   j.ok.disabled = true
   const vale = () => linhas.filter(l => ['novo', 'muda'].includes(l.vai))
   const desenhar = () => {
     linhas = srvConferir(lido.pessoas, ctx, mapa, lido.temFuncao, lido.temChefia)
     const n = v => linhas.filter(l => l.vai === v).length, ordem = Object.keys(SRV_VAI), faltam = new Map()
-    linhas.forEach(l => { if (l.vai !== 'conta' && !srvSetor(l.setor, ctx.setores)) faltam.set(_srvLimpa(l.setor), l.setor) })
-    const quantas = k => lido.pessoas.filter(p => _srvLimpa(p.setor) === k).length, ops = estOpLotacao()
+    linhas.forEach(l => { if (!l.conta && !srvSetor(l.setor, ctx.setores)) faltam.set(_srvLimpa(l.setor), l.setor) })
+    const quantas = k => lido.pessoas.filter(p => _srvLimpa(p.setor) === k).length, ops = pesOpSetores()
     cx.innerHTML = `<p class="srv-resumo">${[`<b>${imtQtd(n('novo'), 'pessoa nova', 'pessoas novas')}</b>`, n('muda') && imtQtd(n('muda'), 'muda', 'mudam'), n('igual') && imtQtd(n('igual'), 'já está assim', 'já estão assim'), n('conta') + n('repetida') && imtQtd(n('conta') + n('repetida'), 'fica fora', 'ficam fora'), n('sem_setor') && `<span class="imt-erro">${imtQtd(n('sem_setor'), 'pessoa sem setor', 'pessoas sem setor')}</span>`].filter(Boolean).join(' · ')}</p>
       ${faltam.size ? `<fieldset class="srv-faltam"><legend>Não reconheci ${faltam.size === 1 ? 'este setor' : 'estes setores'}. Diga qual é:</legend>${[...faltam].map(([k, t], i) => `<div><label for="srv-de-${i}"><b>${esc(t || 'Sem setor escrito')}</b> <small>${imtQtd(quantas(k), 'pessoa', 'pessoas')}</small></label><select class="form-control" id="srv-de-${i}" data-srv-de="${esc(k)}"><option value="">Não gravar estas pessoas</option>${ops.map(([v, r]) => `<option value="${esc(v)}"${mapa[k] === v ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select></div>`).join('')}</fieldset>` : ''}
       <div class="table-wrap srv-tab"><table><thead><tr><th>Nome</th><th>Função</th><th>Setor</th><th>O que acontece</th></tr></thead><tbody>${[...linhas].sort((a, b) => ordem.indexOf(a.vai) - ordem.indexOf(b.vai) || a.linha - b.linha).map(l =>
-        `<tr><td>${esc(l.nome)}${l.chefia ? ' <small>chefia</small>' : ''}</td><td>${esc(l.funcao || '—')}</td><td>${esc(l.unidade_id ? srvSigla(l) : l.setor || '—')}</td><td><span class="imt-${SRV_VAI[l.vai][1]}">${SRV_VAI[l.vai][0]}</span>${l.nota ? `<small>${esc(l.nota)}</small>` : ''}</td></tr>`).join('')}</tbody></table></div>`
+        `<tr><td>${esc(l.nome)}${l.chefia ? ' <small>chefia</small>' : ''}</td><td>${esc(l.funcao || '—')}</td><td>${esc(l.unidade_id ? (pesSetor(l.unidade_id) || {}).sigla || '—' : l.setor || '—')}</td><td><span class="imt-${SRV_VAI[l.vai][1]}">${SRV_VAI[l.vai][0]}</span>${l.nota ? `<small>${esc(l.nota)}</small>` : ''}</td></tr>`).join('')}</tbody></table></div>`
     const g = vale().length
     j.ok.disabled = !g; j.ok.textContent = g ? `Gravar ${imtQtd(g, 'pessoa', 'pessoas')}` : 'Gravar'
   }
@@ -248,18 +229,17 @@ function srvPlanilha() {
     ev.target.value = ''
   })
   j.ok.addEventListener('click', async () => {
-    const l = vale().map(({ id, nome, funcao, unidade_id, chefia }) => ({ ...(id ? { id } : {}), nome, funcao, unidade_id, chefia }))
-    if (!(await imtGravar(j.ok, () => srvRpc('servidores_importar', { p_linhas: l }), `Pronto: ${imtQtd(l.length, 'pessoa gravada', 'pessoas gravadas')}.`))) return
-    j.fechar(); estCarregar()
+    const l = vale().map(({ id, nome, funcao, unidade_id, chefia, cpf, vinculo, conta }) => ({ ...(id ? { id } : {}), nome, ...(conta ? {} : { funcao, unidade_id, chefia }), ...(cpf ? { cpf } : {}), ...(vinculo ? { vinculo } : {}) }))
+    if (!(await imtGravar(j.ok, () => pesRpc('pessoal_importar', { p_linhas: l }), `Pronto: ${imtQtd(l.length, 'pessoa gravada', 'pessoas gravadas')}.`))) return
+    j.fechar(); pesCarregar()
   })
 }
 
 // ── Várias fotos ────────────────────────────────────────────────────
 // Serve também para quem tem conta e ainda não pôs foto: vai para o perfil da pessoa, como em Usuários.
+// A foto de quem tem conta só o Super Admin troca.
 function srvGente() {
-  const serv = EST.serv.filter(s => s.ativo && !s.usuario_id).map(s => ({ v: 's:' + s.id, id: s.id, nome: s.nome, sigla: srvSigla(s), foto: s.foto_url }))
-  const conta = EST.pessoas.filter(p => estLotacao(p) === 'com').map(p => ({ v: 'c:' + p.id, id: p.id, conta: true, nome: p.nome_completo, sigla: estLotacoesDe(p.id)[0].sigla, foto: p.foto_url }))
-  return [...serv, ...conta].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+  return PES.q.pessoas.filter(p => p.ativo && (!p.conta_ativa || PES.q.admin)).map(p => ({ v: p.id, id: p.conta_ativa ? p.usuario_id : p.id, conta: p.conta_ativa, nome: p.nome, sigla: pesSiglas(p), foto: p.foto })).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
 }
 function srvFotos() {
   const gente = srvGente(), fotos = []
@@ -316,7 +296,7 @@ function srvFotos() {
     } }
     await Promise.all([um(), um(), um()])
     volta(); conta()
-    if (feitas) { j.salvo(); estCarregar() }
+    if (feitas) { j.salvo(); pesCarregar() }
     if (feitas === l.length) { toast(`Pronto: ${imtQtd(feitas, 'foto enviada', 'fotos enviadas')}.`, 'success'); fotos.forEach(f => f.url && URL.revokeObjectURL(f.url)); j.fechar() }
     else toast(`${imtQtd(l.length - feitas, 'foto não foi enviada', 'fotos não foram enviadas')}. Veja o motivo em cada uma e tente de novo.`, 'error')
   })

@@ -78,7 +78,7 @@ test.describe('Tela', () => {
     await acao(page, 'salvar').click(); await expect(avisou(page)).toContainText('Falta preencher: Quem chefia')
     await campo(page, 'usuario_id').selectOption(ID(4)); await campo(page, 'data_inicio').fill('2026-12-01'); await acao(page, 'salvar').click()
     await expect(page.locator('#rot-passo')).toContainText('Carla Consulta já está na chefia, mas a conta só consulta'); await expect(page.locator('#rot-passo a.btn-primary')).toHaveAttribute('href', `usuarios.html?item=${ID(4)}&roteiro=1`)
-    expect((await pedidos(page, 'cargo_ocupacoes.insert'))[0].args).toEqual({ cargo_id: ID(300), usuario_id: ID(4), data_inicio: '2026-12-01', portaria: null }); await expect(page.locator('.rot-frase b')).toHaveText('1 de 38'); semErro(page)
+    expect((await pedidos(page, 'cargo_ocupacoes.insert'))[0].args).toEqual({ cargo_id: ID(300), usuario_id: ID(4), data_inicio: '2026-12-01' }); await expect(page.locator('.rot-frase b')).toHaveText('1 de 38'); semErro(page)
   })
   test('sem conta: cria ali mesmo, com os campos de Usuários, e a pessoa nova já vem escolhida', async ({ page }) => {
     await roteiro(page); await page.route('**/functions/v1/admin-criar-usuario', async r => { await page.evaluate(id => window.__TAB.usuarios.push({ id, nome_completo: 'Nova Pessoa', email: 'n@exemplo.invalid', perfil: 'tecnico', ativo: true }), ID(9)); r.fulfill({ json: { id: ID(9) }, headers: { 'access-control-allow-origin': '*' } }) })

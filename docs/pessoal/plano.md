@@ -1,6 +1,7 @@
-# Quadro de pessoal — proposta (02/01/2027)
+# Quadro de pessoal — plano e decisões
 
-**Situação: proposta apresentada, esperando as respostas do dono. Nada construído.** Maquete clicável no artifact "Quadro de pessoal, proposta".
+**Situação (02/01/2027): etapas 1 e 2 construídas no ramo `claude/gallant-fermi-2t8r5m`, com os testes passando. Falta o "sim" do dono para aplicar a migration 481 em produção e ir para a `main`** (nesta ordem: a tela nova precisa do banco).
+Maquete clicável no artifact "Quadro de pessoal, proposta".
 
 ## Pedido do dono
 
@@ -33,16 +34,25 @@ salário e custo) e outros. Quem chefia, a portaria; quem tem gratificação, qu
 2. Contratos, postos e planilha com o vínculo.
 3. Avisos do que vence (`_renova_itens`) e relatórios por vínculo, setor e contrato.
 
-## Decisões pedidas (a primeira opção é a recomendada)
+## Decisões do dono (02/01/2027)
 
-1. Diretor vê quem: a própria diretoria, e a DAF vê todos | todos veem todos.
-2. Quem cadastra: só o Super Admin, com planilha da DIGEP | também uma ou duas pessoas da DIGEP.
-3. Salário de efetivo e comissionado: não registrar | registrar.
-4. Chefia sem portaria: salva e cobra | não deixa salvar.
-5. CPF: não guardar | guardar, mostrado em parte.
-6. A própria pessoa vê a ficha dela em Meus dados: sim | não.
-7. Brigadistas e monitores: ficam nos módulos deles | entram aqui também.
-8. Começo: etapas 1 e 2 juntas | só a etapa 1.
+1. **Diretor vê** a própria diretoria; a DAF vê todos.
+2. **Cadastram** o Super Admin e também uma ou duas pessoas da DIGEP, que passam a ver tudo.
+3. **Salário de efetivo e comissionado** não se registra: só cargo, símbolo e gratificação.
+4. **Chefia sem portaria** salva e é cobrada no alto da lista até informar.
+5. **CPF** fica guardado e aparece só em parte.
+6. **A própria pessoa** vê a ficha dela em Meus dados, sem poder mudar.
+7. **Brigadistas e monitores** ficam nos módulos deles.
+8. Etapas 1 e 2 juntas.
 
-Falta receber: tabela de símbolos e gratificações em vigor e a lista de pessoal (DIGEP), contratos com a planilha de custos (DILIC), e quem é o adjunto e quem dirige a DAF e a DIMA.
-Prazo de guarda da ficha de quem saiu: perguntar à DIGEP e ao Jurídico.
+## Ao aplicar
+
+- A migration 481 leva o símbolo de 3 cargos e as 9 pessoas da antiga lista da Equipe para o cadastro fechado e fecha as duas aberturas. Nada é apagado: `equipe_servidores` fica sem acesso.
+- Antes da `main`, passar o caminho real em produção numa transação desfeita (a produção é Postgres 17, o teste local é 16).
+- Em 02/01/2027, **nenhuma conta tem lotação na DIGEP**: para liberar quem vai cadastrar, criar a conta em Usuários, registrar a lotação em Estrutura Organizacional e escolher em Quadro de pessoal › Quem cuida.
+
+## Falta receber
+
+- DIGEP: a lista de pessoal e a tabela de símbolos e gratificações em vigor. DILIC: os contratos, com salário e custo por posto. Tudo entra pela tela, nunca pelo repositório.
+- Quem é o adjunto e quem dirige a DAF e a DIMA: sem o cargo registrado, eles não veem o Quadro.
+- Prazo de guarda da ficha de quem saiu: perguntar à DIGEP e ao Jurídico (o TRAT-034 diz que está por definir).

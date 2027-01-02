@@ -1,0 +1,5206 @@
+{
+ "admin": {
+  "contratos": [
+   {
+    "cnpj": null,
+    "empresa": "Asseio Bom",
+    "encerrado_em": null,
+    "fim": "2026-10-31",
+    "id": "10000000-0000-4000-8000-000000000002",
+    "inicio": "2024-06-01",
+    "numero": "4/2024",
+    "objeto": null,
+    "observacao": null,
+    "postos": [
+     {
+      "ativo": true,
+      "custo": 3900.0,
+      "gente": [
+       {
+        "id": "10000000-0000-4000-8000-000000000011",
+        "nome": "Nélio Sá",
+        "setores": [
+         "9bd0e027-d7e8-2b5a-7b84-bfc62033330e"
+        ]
+       }
+      ],
+      "id": "10000000-0000-4000-8000-000000000008",
+      "jornada": null,
+      "nome": "Servente de limpeza",
+      "quantidade": 2,
+      "salario": 1400.0,
+      "valor_desde": "2024-06-01",
+      "valores": [
+       {
+        "anulado": false,
+        "custo": 3900.0,
+        "desde": "2024-06-01",
+        "motivo": null,
+        "salario": 1400.0
+       }
+      ]
+     }
+    ],
+    "processo": null
+   },
+   {
+    "cnpj": "11222333000181",
+    "empresa": "Limpa Tudo Ltda.",
+    "encerrado_em": null,
+    "fim": "2027-12-31",
+    "id": "10000000-0000-4000-8000-000000000001",
+    "inicio": "2025-01-01",
+    "numero": "10/2025",
+    "objeto": "Limpeza e copa das unidades da sede.",
+    "observacao": null,
+    "postos": [
+     {
+      "ativo": true,
+      "custo": null,
+      "gente": [],
+      "id": "10000000-0000-4000-8000-000000000007",
+      "jornada": null,
+      "nome": "Copeira",
+      "quantidade": 1,
+      "salario": null,
+      "valor_desde": null,
+      "valores": []
+     },
+     {
+      "ativo": true,
+      "custo": 4510.0,
+      "gente": [
+       {
+        "id": "10000000-0000-4000-8000-000000000010",
+        "nome": "Marta Rios",
+        "setores": [
+         "9bd0e027-d7e8-2b5a-7b84-bfc62033330e"
+        ]
+       }
+      ],
+      "id": "10000000-0000-4000-8000-000000000004",
+      "jornada": "44 h por semana",
+      "nome": "Servente de limpeza",
+      "quantidade": 3,
+      "salario": 1650.5,
+      "valor_desde": "2026-05-01",
+      "valores": [
+       {
+        "anulado": false,
+        "custo": 4510.0,
+        "desde": "2026-05-01",
+        "motivo": "Convenção coletiva",
+        "salario": 1650.5
+       },
+       {
+        "anulado": false,
+        "custo": 4200.0,
+        "desde": "2025-01-01",
+        "motivo": null,
+        "salario": 1500.0
+       }
+      ]
+     }
+    ],
+    "processo": null
+   },
+   {
+    "cnpj": null,
+    "empresa": "Vigia Certo",
+    "encerrado_em": null,
+    "fim": null,
+    "id": "10000000-0000-4000-8000-000000000003",
+    "inicio": "2026-08-01",
+    "numero": "7/2026",
+    "objeto": null,
+    "observacao": null,
+    "postos": [],
+    "processo": null
+   }
+  ],
+  "fichas": {
+   "00000000-0000-0000-0000-000000000001": {
+    "acessos": [],
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [
+     {
+      "ato": {
+       "arquivo": true,
+       "ate": null,
+       "desde": null,
+       "doe": "DOE nº 14.101",
+       "especie": "chefia",
+       "id": "10000000-0000-4000-8000-000000000024",
+       "motivo_fim": null,
+       "nome": null,
+       "observacao": null,
+       "portaria": "Portaria nº 12/2026",
+       "portaria_data": "2026-03-02",
+       "sigla": "DIMA",
+       "simbolo": "X-3",
+       "unidade_id": "30e232fe-4a64-4b16-1819-616f1ee7a80f",
+       "valor": null
+      },
+      "desde": "2026-03-02",
+      "setor": "Diretoria de Meio Ambiente",
+      "sigla": "DIMA",
+      "simbolo": "X-3",
+      "unidade_id": "30e232fe-4a64-4b16-1819-616f1ee7a80f"
+     }
+    ],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": null,
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000001",
+    "nasceu_da_conta": true,
+    "nome": "Diana Prado",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "30e232fe-4a64-4b16-1819-616f1ee7a80f"
+    ],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000001",
+    "vinculo": {
+     "ate": null,
+     "campos": [
+      {
+       "k": "cargo",
+       "ph": "Chefe de divisão",
+       "r": "Cargo em comissão",
+       "t": "texto"
+      },
+      {
+       "cobra": true,
+       "k": "simbolo",
+       "r": "Símbolo",
+       "t": "texto"
+      },
+      {
+       "cobra": true,
+       "k": "ato",
+       "ph": "Decreto nº 12/2026",
+       "r": "Ato de nomeação",
+       "t": "texto"
+      },
+      {
+       "k": "ato_data",
+       "r": "Data do ato",
+       "t": "data"
+      },
+      {
+       "k": "doe",
+       "ph": "DOE nº 14.000",
+       "r": "Diário Oficial",
+       "t": "texto"
+      }
+     ],
+     "dados": {
+      "ato": "Decreto nº 9/2026",
+      "ato_data": "2026-03-01",
+      "cargo": "Diretora",
+      "doe": "DOE nº 14.100",
+      "simbolo": "X-3"
+     },
+     "desde": "2026-03-02",
+     "id": "10000000-0000-4000-8000-000000000023",
+     "motivo_fim": null,
+     "nome": "Comissionado",
+     "observacao": null,
+     "posto": null,
+     "posto_id": null,
+     "previsto_ate": null,
+     "projeto": null,
+     "rotulo_desde": "Nomeado em",
+     "rotulo_prazo": null,
+     "tipo": "comissionado"
+    }
+   },
+   "00000000-0000-0000-0000-000000000002": {
+    "acessos": [],
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [
+     {
+      "ato": null,
+      "desde": "2026-03-02",
+      "setor": "Departamento de UCs",
+      "sigla": "DEUC",
+      "simbolo": null,
+      "unidade_id": "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9"
+     }
+    ],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "portaria",
+      "t": "Falta a portaria da chefia: DEUC"
+     },
+     {
+      "c": "vinculo",
+      "t": "Falta o vínculo"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": "Geógrafo",
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000002",
+    "nasceu_da_conta": true,
+    "nome": "Carlos Lima",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9"
+    ],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000002",
+    "vinculo": null
+   },
+   "00000000-0000-0000-0000-000000000003": {
+    "acessos": [
+     {
+      "nome": "Diana Prado",
+      "o_que": "ficha",
+      "ultima": "2026-12-15T14:00:00Z",
+      "vezes": 1
+     }
+    ],
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "dados",
+      "t": "Falta: ato de nomeação"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": "Gestor da unidade",
+    "gratificacoes": [
+     {
+      "arquivo": false,
+      "ate": null,
+      "desde": "2026-04-01",
+      "doe": null,
+      "especie": "gratificacao",
+      "id": "10000000-0000-4000-8000-000000000025",
+      "motivo_fim": null,
+      "nome": "Função gratificada",
+      "observacao": null,
+      "portaria": "Portaria nº 20/2026",
+      "portaria_data": null,
+      "sigla": null,
+      "simbolo": "G-1",
+      "unidade_id": null,
+      "valor": 800.0
+     }
+    ],
+    "id": "00000000-0000-0000-0000-000000000003",
+    "nasceu_da_conta": true,
+    "nome": "Tiago Melo",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "eef4d4bf-4972-6e27-aecf-9f53a4bf7787"
+    ],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000003",
+    "vinculo": {
+     "ate": null,
+     "campos": [
+      {
+       "k": "cargo",
+       "ph": "Chefe de divisão",
+       "r": "Cargo em comissão",
+       "t": "texto"
+      },
+      {
+       "cobra": true,
+       "k": "simbolo",
+       "r": "Símbolo",
+       "t": "texto"
+      },
+      {
+       "cobra": true,
+       "k": "ato",
+       "ph": "Decreto nº 12/2026",
+       "r": "Ato de nomeação",
+       "t": "texto"
+      },
+      {
+       "k": "ato_data",
+       "r": "Data do ato",
+       "t": "data"
+      },
+      {
+       "k": "doe",
+       "ph": "DOE nº 14.000",
+       "r": "Diário Oficial",
+       "t": "texto"
+      }
+     ],
+     "dados": {
+      "cargo": "Gestor de unidade",
+      "simbolo": "X-1"
+     },
+     "desde": "2026-01-05",
+     "id": "10000000-0000-4000-8000-000000000022",
+     "motivo_fim": null,
+     "nome": "Comissionado",
+     "observacao": null,
+     "posto": null,
+     "posto_id": null,
+     "previsto_ate": null,
+     "projeto": null,
+     "rotulo_desde": "Nomeado em",
+     "rotulo_prazo": null,
+     "tipo": "comissionado"
+    }
+   },
+   "00000000-0000-0000-0000-000000000004": {
+    "acessos": [],
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [
+     {
+      "ato": null,
+      "desde": "2026-03-02",
+      "setor": "Núcleo Lago do Amapá",
+      "sigla": "UC-009",
+      "simbolo": null,
+      "unidade_id": "9711480b-985b-4559-f772-a11685af1d03"
+     }
+    ],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "portaria",
+      "t": "Falta a portaria da chefia: UC-009"
+     },
+     {
+      "c": "vinculo",
+      "t": "Falta o vínculo"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": null,
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000004",
+    "nasceu_da_conta": true,
+    "nome": "Gilda Rocha",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "9711480b-985b-4559-f772-a11685af1d03"
+    ],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000004",
+    "vinculo": null
+   },
+   "00000000-0000-0000-0000-000000000005": {
+    "acessos": [],
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [
+     {
+      "ato": null,
+      "desde": "2026-03-02",
+      "setor": "Departamento de Biodiversidade",
+      "sigla": "DEBIO",
+      "simbolo": null,
+      "unidade_id": "892c43a7-7506-9af3-b6cb-0693a6eb1814"
+     }
+    ],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "portaria",
+      "t": "Falta a portaria da chefia: DEBIO"
+     },
+     {
+      "c": "vinculo",
+      "t": "Falta o vínculo"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": null,
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000005",
+    "nasceu_da_conta": true,
+    "nome": "Beto Nunes",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "892c43a7-7506-9af3-b6cb-0693a6eb1814"
+    ],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000005",
+    "vinculo": null
+   },
+   "00000000-0000-0000-0000-000000000006": {
+    "acessos": [],
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "vinculo",
+      "t": "Falta o vínculo"
+     }
+    ],
+    "foto": "http://x/storage/v1/object/public/avatares/6/a.jpg",
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": "Bióloga",
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000006",
+    "nasceu_da_conta": true,
+    "nome": "Bia Castro",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "892c43a7-7506-9af3-b6cb-0693a6eb1814"
+    ],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000006",
+    "vinculo": null
+   },
+   "00000000-0000-0000-0000-000000000007": {
+    "acessos": [],
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "setor",
+      "t": "Falta o setor onde trabalha"
+     },
+     {
+      "c": "vinculo",
+      "t": "Falta o vínculo"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": null,
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000007",
+    "nasceu_da_conta": true,
+    "nome": "Sofia Reis",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000007",
+    "vinculo": null
+   },
+   "00000000-0000-0000-0000-000000000008": {
+    "acessos": [],
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "vinculo",
+      "t": "Falta o vínculo"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": null,
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000008",
+    "nasceu_da_conta": true,
+    "nome": "Nilo Sem Acesso",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9"
+    ],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000008",
+    "vinculo": null
+   },
+   "00000000-0000-0000-0000-000000000010": {
+    "acessos": [],
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "setor",
+      "t": "Falta o setor onde trabalha"
+     },
+     {
+      "c": "vinculo",
+      "t": "Falta o vínculo"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": null,
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000010",
+    "nasceu_da_conta": true,
+    "nome": "Lia Sem Setor",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000010",
+    "vinculo": null
+   },
+   "00000000-0000-0000-0000-000000000011": {
+    "acessos": [],
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "vinculo",
+      "t": "Falta o vínculo"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": null,
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000011",
+    "nasceu_da_conta": true,
+    "nome": "Davi Alves",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "9bd0e027-d7e8-2b5a-7b84-bfc62033330e"
+    ],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000011",
+    "vinculo": null
+   },
+   "00000000-0000-0000-0000-000000000012": {
+    "acessos": [],
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "vinculo",
+      "t": "Falta o vínculo"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": null,
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000012",
+    "nasceu_da_conta": true,
+    "nome": "Sara Dias",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "9bd0e027-d7e8-2b5a-7b84-bfc62033330e"
+    ],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000012",
+    "vinculo": null
+   },
+   "00000000-0000-0000-0000-000000000013": {
+    "acessos": [],
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "vinculo",
+      "t": "Falta o vínculo"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": null,
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000013",
+    "nasceu_da_conta": true,
+    "nome": "Paula Digep",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "e23050eb-778b-100c-bded-b2c6a2105acf"
+    ],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000013",
+    "vinculo": null
+   },
+   "00000000-0000-0000-0000-000000000014": {
+    "acessos": [],
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "vinculo",
+      "t": "Falta o vínculo"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": null,
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000014",
+    "nasceu_da_conta": true,
+    "nome": "Otto Digep",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "e23050eb-778b-100c-bded-b2c6a2105acf"
+    ],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000014",
+    "vinculo": null
+   },
+   "10000000-0000-4000-8000-000000000010": {
+    "acessos": [],
+    "anteriores": [
+     {
+      "ate": "2024-12-31",
+      "campos": [],
+      "dados": {},
+      "desde": "2024-06-01",
+      "id": "10000000-0000-4000-8000-000000000016",
+      "motivo_fim": "Passou para o contrato 10/2025, Limpa Tudo Ltda.",
+      "nome": "Terceirizado",
+      "observacao": null,
+      "posto": {
+       "contrato_id": "10000000-0000-4000-8000-000000000002",
+       "custo": 3900.0,
+       "empresa": "Asseio Bom",
+       "fim": "2026-10-31",
+       "jornada": null,
+       "nome": "Servente de limpeza",
+       "numero": "4/2024",
+       "salario": 1400.0,
+       "valor_desde": "2024-06-01"
+      },
+      "posto_id": "10000000-0000-4000-8000-000000000008",
+      "previsto_ate": null,
+      "projeto": null,
+      "rotulo_desde": "Começou em",
+      "rotulo_prazo": null,
+      "tipo": "terceirizado"
+     }
+    ],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": false,
+    "cpf": "***.456.789-**",
+    "falta": [],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": "Servente",
+    "gratificacoes": [],
+    "id": "10000000-0000-4000-8000-000000000010",
+    "nasceu_da_conta": null,
+    "nome": "Marta Rios",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "9bd0e027-d7e8-2b5a-7b84-bfc62033330e"
+    ],
+    "terminadas": [],
+    "unidade_id": "9bd0e027-d7e8-2b5a-7b84-bfc62033330e",
+    "usuario_id": null,
+    "vinculo": {
+     "ate": null,
+     "campos": [],
+     "dados": {},
+     "desde": "2025-01-01",
+     "id": "10000000-0000-4000-8000-000000000017",
+     "motivo_fim": null,
+     "nome": "Terceirizado",
+     "observacao": null,
+     "posto": {
+      "contrato_id": "10000000-0000-4000-8000-000000000001",
+      "custo": 4510.0,
+      "empresa": "Limpa Tudo Ltda.",
+      "fim": "2027-12-31",
+      "jornada": "44 h por semana",
+      "nome": "Servente de limpeza",
+      "numero": "10/2025",
+      "salario": 1650.5,
+      "valor_desde": "2026-05-01"
+     },
+     "posto_id": "10000000-0000-4000-8000-000000000004",
+     "previsto_ate": null,
+     "projeto": null,
+     "rotulo_desde": "Começou em",
+     "rotulo_prazo": null,
+     "tipo": "terceirizado"
+    }
+   },
+   "10000000-0000-4000-8000-000000000011": {
+    "acessos": [],
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": false,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "prazo",
+      "t": "O contrato da empresa terminou em 31/10/2026"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": "Vigia",
+    "gratificacoes": [],
+    "id": "10000000-0000-4000-8000-000000000011",
+    "nasceu_da_conta": null,
+    "nome": "Nélio Sá",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "9bd0e027-d7e8-2b5a-7b84-bfc62033330e"
+    ],
+    "terminadas": [],
+    "unidade_id": "9bd0e027-d7e8-2b5a-7b84-bfc62033330e",
+    "usuario_id": null,
+    "vinculo": {
+     "ate": null,
+     "campos": [],
+     "dados": {},
+     "desde": "2024-06-01",
+     "id": "10000000-0000-4000-8000-000000000018",
+     "motivo_fim": null,
+     "nome": "Terceirizado",
+     "observacao": null,
+     "posto": {
+      "contrato_id": "10000000-0000-4000-8000-000000000002",
+      "custo": 3900.0,
+      "empresa": "Asseio Bom",
+      "fim": "2026-10-31",
+      "jornada": null,
+      "nome": "Servente de limpeza",
+      "numero": "4/2024",
+      "salario": 1400.0,
+      "valor_desde": "2024-06-01"
+     },
+     "posto_id": "10000000-0000-4000-8000-000000000008",
+     "previsto_ate": null,
+     "projeto": null,
+     "rotulo_desde": "Começou em",
+     "rotulo_prazo": null,
+     "tipo": "terceirizado"
+    }
+   },
+   "10000000-0000-4000-8000-000000000012": {
+    "acessos": [],
+    "anteriores": [],
+    "ativo": true,
+    "chefia": true,
+    "chefias": [
+     {
+      "ato": null,
+      "desde": null,
+      "setor": "Divisão de UCs",
+      "sigla": "DUC",
+      "simbolo": null,
+      "unidade_id": "eef4d4bf-4972-6e27-aecf-9f53a4bf7787"
+     }
+    ],
+    "conta_ativa": false,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "portaria",
+      "t": "Falta a portaria da chefia: DUC"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": "Engenheira",
+    "gratificacoes": [],
+    "id": "10000000-0000-4000-8000-000000000012",
+    "nasceu_da_conta": null,
+    "nome": "Rosa Pio",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "eef4d4bf-4972-6e27-aecf-9f53a4bf7787"
+    ],
+    "terminadas": [],
+    "unidade_id": "eef4d4bf-4972-6e27-aecf-9f53a4bf7787",
+    "usuario_id": null,
+    "vinculo": {
+     "ate": null,
+     "campos": [
+      {
+       "cobra": true,
+       "dica": "O cargo do concurso. A função que ele exerce fica no cadastro.",
+       "k": "cargo",
+       "ph": "Técnico em Gestão Pública",
+       "r": "Cargo",
+       "t": "texto"
+      },
+      {
+       "k": "matricula",
+       "r": "Matrícula",
+       "t": "texto"
+      }
+     ],
+     "dados": {
+      "cargo": "Engenheira agrônoma",
+      "matricula": "900-1"
+     },
+     "desde": "2012-02-01",
+     "id": "10000000-0000-4000-8000-000000000019",
+     "motivo_fim": null,
+     "nome": "Efetivo",
+     "observacao": null,
+     "posto": null,
+     "posto_id": null,
+     "previsto_ate": null,
+     "projeto": null,
+     "rotulo_desde": "Entrou em",
+     "rotulo_prazo": null,
+     "tipo": "efetivo"
+    }
+   },
+   "10000000-0000-4000-8000-000000000013": {
+    "acessos": [],
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": false,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "prazo",
+      "t": "O prazo terminou em 30/11/2026"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": "Estagiário",
+    "gratificacoes": [],
+    "id": "10000000-0000-4000-8000-000000000013",
+    "nasceu_da_conta": null,
+    "nome": "Caio Sul",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "892c43a7-7506-9af3-b6cb-0693a6eb1814"
+    ],
+    "terminadas": [],
+    "unidade_id": "892c43a7-7506-9af3-b6cb-0693a6eb1814",
+    "usuario_id": null,
+    "vinculo": {
+     "ate": null,
+     "campos": [
+      {
+       "k": "instituicao",
+       "obr": true,
+       "r": "Instituição de ensino",
+       "t": "texto"
+      },
+      {
+       "k": "curso",
+       "r": "Curso",
+       "t": "texto"
+      },
+      {
+       "k": "bolsa",
+       "r": "Bolsa por mês",
+       "t": "valor"
+      },
+      {
+       "k": "supervisor",
+       "r": "Quem supervisiona",
+       "t": "texto"
+      }
+     ],
+     "dados": {
+      "bolsa": "900.00",
+      "curso": "Biologia",
+      "instituicao": "Faculdade de Teste"
+     },
+     "desde": "2026-02-01",
+     "id": "10000000-0000-4000-8000-000000000020",
+     "motivo_fim": null,
+     "nome": "Estagiário",
+     "observacao": null,
+     "posto": null,
+     "posto_id": null,
+     "previsto_ate": "2026-11-30",
+     "projeto": null,
+     "rotulo_desde": "Começou em",
+     "rotulo_prazo": "Fim do termo",
+     "tipo": "estagiario"
+    }
+   },
+   "10000000-0000-4000-8000-000000000014": {
+    "acessos": [],
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": false,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "vinculo",
+      "t": "Falta o vínculo"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": "Assistente",
+    "gratificacoes": [],
+    "id": "10000000-0000-4000-8000-000000000014",
+    "nasceu_da_conta": null,
+    "nome": "SARA DIAS",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "9bd0e027-d7e8-2b5a-7b84-bfc62033330e"
+    ],
+    "terminadas": [],
+    "unidade_id": "9bd0e027-d7e8-2b5a-7b84-bfc62033330e",
+    "usuario_id": null,
+    "vinculo": null
+   },
+   "10000000-0000-4000-8000-000000000015": {
+    "acessos": [],
+    "anteriores": [
+     {
+      "ate": "2026-06-30",
+      "campos": [
+       {
+        "k": "qual",
+        "obr": true,
+        "ph": "Voluntário",
+        "r": "Qual vínculo",
+        "t": "texto"
+       },
+       {
+        "k": "documento",
+        "r": "Documento",
+        "t": "texto"
+       }
+      ],
+      "dados": {
+       "qual": "Voluntária"
+      },
+      "desde": "2020-01-01",
+      "id": "10000000-0000-4000-8000-000000000021",
+      "motivo_fim": "Mudou de cidade",
+      "nome": "Outro",
+      "observacao": null,
+      "posto": null,
+      "posto_id": null,
+      "previsto_ate": null,
+      "projeto": null,
+      "rotulo_desde": "Desde",
+      "rotulo_prazo": "Prazo",
+      "tipo": "outro"
+     }
+    ],
+    "ativo": false,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": false,
+    "cpf": null,
+    "falta": [],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": "Copeira",
+    "gratificacoes": [],
+    "id": "10000000-0000-4000-8000-000000000015",
+    "nasceu_da_conta": null,
+    "nome": "Zilda Antiga",
+    "saiu_em": "2026-06-30",
+    "saiu_motivo": "Mudou de cidade",
+    "setores": [
+     "9bd0e027-d7e8-2b5a-7b84-bfc62033330e"
+    ],
+    "terminadas": [],
+    "unidade_id": "9bd0e027-d7e8-2b5a-7b84-bfc62033330e",
+    "usuario_id": null,
+    "vinculo": null
+   }
+  },
+  "quadro": {
+   "admin": true,
+   "cadastra": true,
+   "cadastradores": [
+    {
+     "desde": "2026-12-01T13:00:00+00:00",
+     "id": "00000000-0000-0000-0000-000000000013",
+     "nome": "Paula Digep",
+     "vale": true
+    }
+   ],
+   "contas": [
+    [
+     "00000000-0000-0000-0000-000000000005",
+     "Beto Nunes"
+    ],
+    [
+     "00000000-0000-0000-0000-000000000006",
+     "Bia Castro"
+    ],
+    [
+     "00000000-0000-0000-0000-000000000016",
+     "Bruno Brigada"
+    ],
+    [
+     "00000000-0000-0000-0000-000000000002",
+     "Carlos Lima"
+    ],
+    [
+     "00000000-0000-0000-0000-000000000011",
+     "Davi Alves"
+    ],
+    [
+     "00000000-0000-0000-0000-000000000004",
+     "Gilda Rocha"
+    ],
+    [
+     "00000000-0000-0000-0000-000000000010",
+     "Lia Sem Setor"
+    ],
+    [
+     "00000000-0000-0000-0000-000000000008",
+     "Nilo Sem Acesso"
+    ],
+    [
+     "00000000-0000-0000-0000-000000000014",
+     "Otto Digep"
+    ],
+    [
+     "00000000-0000-0000-0000-000000000013",
+     "Paula Digep"
+    ],
+    [
+     "00000000-0000-0000-0000-000000000012",
+     "Sara Dias"
+    ],
+    [
+     "00000000-0000-0000-0000-000000000007",
+     "Sofia Reis"
+    ]
+   ],
+   "do_setor": [
+    [
+     "00000000-0000-0000-0000-000000000014",
+     "Otto Digep"
+    ],
+    [
+     "00000000-0000-0000-0000-000000000013",
+     "Paula Digep"
+    ]
+   ],
+   "dona": "DIGEP",
+   "meus": [],
+   "pessoas": [
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [
+      "892c43a7-7506-9af3-b6cb-0693a6eb1814"
+     ],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "portaria",
+       "t": "Falta a portaria da chefia: DEBIO"
+      },
+      {
+       "c": "vinculo",
+       "t": "Falta o vínculo"
+      }
+     ],
+     "foto": null,
+     "funcao": null,
+     "id": "00000000-0000-0000-0000-000000000005",
+     "nome": "Beto Nunes",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "892c43a7-7506-9af3-b6cb-0693a6eb1814"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000005"
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "vinculo",
+       "t": "Falta o vínculo"
+      }
+     ],
+     "foto": "http://x/storage/v1/object/public/avatares/6/a.jpg",
+     "funcao": "Bióloga",
+     "id": "00000000-0000-0000-0000-000000000006",
+     "nome": "Bia Castro",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "892c43a7-7506-9af3-b6cb-0693a6eb1814"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000006"
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": false,
+     "falta": [
+      {
+       "c": "prazo",
+       "t": "O prazo terminou em 30/11/2026"
+      }
+     ],
+     "foto": null,
+     "funcao": "Estagiário",
+     "id": "10000000-0000-4000-8000-000000000013",
+     "nome": "Caio Sul",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "892c43a7-7506-9af3-b6cb-0693a6eb1814"
+     ],
+     "tem_cpf": false,
+     "texto": "Faculdade de Teste",
+     "tipo": "estagiario",
+     "unidade_id": "892c43a7-7506-9af3-b6cb-0693a6eb1814",
+     "usuario_id": null
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [
+      "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9"
+     ],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "portaria",
+       "t": "Falta a portaria da chefia: DEUC"
+      },
+      {
+       "c": "vinculo",
+       "t": "Falta o vínculo"
+      }
+     ],
+     "foto": null,
+     "funcao": "Geógrafo",
+     "id": "00000000-0000-0000-0000-000000000002",
+     "nome": "Carlos Lima",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000002"
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "vinculo",
+       "t": "Falta o vínculo"
+      }
+     ],
+     "foto": null,
+     "funcao": null,
+     "id": "00000000-0000-0000-0000-000000000011",
+     "nome": "Davi Alves",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "9bd0e027-d7e8-2b5a-7b84-bfc62033330e"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000011"
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [
+      "30e232fe-4a64-4b16-1819-616f1ee7a80f"
+     ],
+     "conta_ativa": true,
+     "falta": [],
+     "foto": null,
+     "funcao": null,
+     "id": "00000000-0000-0000-0000-000000000001",
+     "nome": "Diana Prado",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "30e232fe-4a64-4b16-1819-616f1ee7a80f"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": "comissionado",
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000001"
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [
+      "9711480b-985b-4559-f772-a11685af1d03"
+     ],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "portaria",
+       "t": "Falta a portaria da chefia: UC-009"
+      },
+      {
+       "c": "vinculo",
+       "t": "Falta o vínculo"
+      }
+     ],
+     "foto": null,
+     "funcao": null,
+     "id": "00000000-0000-0000-0000-000000000004",
+     "nome": "Gilda Rocha",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "9711480b-985b-4559-f772-a11685af1d03"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000004"
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "setor",
+       "t": "Falta o setor onde trabalha"
+      },
+      {
+       "c": "vinculo",
+       "t": "Falta o vínculo"
+      }
+     ],
+     "foto": null,
+     "funcao": null,
+     "id": "00000000-0000-0000-0000-000000000010",
+     "nome": "Lia Sem Setor",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000010"
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": false,
+     "falta": [],
+     "foto": null,
+     "funcao": "Servente",
+     "id": "10000000-0000-4000-8000-000000000010",
+     "nome": "Marta Rios",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "9bd0e027-d7e8-2b5a-7b84-bfc62033330e"
+     ],
+     "tem_cpf": true,
+     "texto": "Limpa Tudo Ltda.",
+     "tipo": "terceirizado",
+     "unidade_id": "9bd0e027-d7e8-2b5a-7b84-bfc62033330e",
+     "usuario_id": null
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "vinculo",
+       "t": "Falta o vínculo"
+      }
+     ],
+     "foto": null,
+     "funcao": null,
+     "id": "00000000-0000-0000-0000-000000000008",
+     "nome": "Nilo Sem Acesso",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000008"
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": false,
+     "falta": [
+      {
+       "c": "prazo",
+       "t": "O contrato da empresa terminou em 31/10/2026"
+      }
+     ],
+     "foto": null,
+     "funcao": "Vigia",
+     "id": "10000000-0000-4000-8000-000000000011",
+     "nome": "Nélio Sá",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "9bd0e027-d7e8-2b5a-7b84-bfc62033330e"
+     ],
+     "tem_cpf": false,
+     "texto": "Asseio Bom",
+     "tipo": "terceirizado",
+     "unidade_id": "9bd0e027-d7e8-2b5a-7b84-bfc62033330e",
+     "usuario_id": null
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "vinculo",
+       "t": "Falta o vínculo"
+      }
+     ],
+     "foto": null,
+     "funcao": null,
+     "id": "00000000-0000-0000-0000-000000000014",
+     "nome": "Otto Digep",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "e23050eb-778b-100c-bded-b2c6a2105acf"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000014"
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "vinculo",
+       "t": "Falta o vínculo"
+      }
+     ],
+     "foto": null,
+     "funcao": null,
+     "id": "00000000-0000-0000-0000-000000000013",
+     "nome": "Paula Digep",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "e23050eb-778b-100c-bded-b2c6a2105acf"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000013"
+    },
+    {
+     "ativo": true,
+     "chefia": true,
+     "chefias": [
+      "eef4d4bf-4972-6e27-aecf-9f53a4bf7787"
+     ],
+     "conta_ativa": false,
+     "falta": [
+      {
+       "c": "portaria",
+       "t": "Falta a portaria da chefia: DUC"
+      }
+     ],
+     "foto": null,
+     "funcao": "Engenheira",
+     "id": "10000000-0000-4000-8000-000000000012",
+     "nome": "Rosa Pio",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "eef4d4bf-4972-6e27-aecf-9f53a4bf7787"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": "efetivo",
+     "unidade_id": "eef4d4bf-4972-6e27-aecf-9f53a4bf7787",
+     "usuario_id": null
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": false,
+     "falta": [
+      {
+       "c": "vinculo",
+       "t": "Falta o vínculo"
+      }
+     ],
+     "foto": null,
+     "funcao": "Assistente",
+     "id": "10000000-0000-4000-8000-000000000014",
+     "nome": "SARA DIAS",
+     "parecida": {
+      "id": "00000000-0000-0000-0000-000000000012",
+      "nome": "Sara Dias"
+     },
+     "saiu_em": null,
+     "setores": [
+      "9bd0e027-d7e8-2b5a-7b84-bfc62033330e"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": "9bd0e027-d7e8-2b5a-7b84-bfc62033330e",
+     "usuario_id": null
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "vinculo",
+       "t": "Falta o vínculo"
+      }
+     ],
+     "foto": null,
+     "funcao": null,
+     "id": "00000000-0000-0000-0000-000000000012",
+     "nome": "Sara Dias",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "9bd0e027-d7e8-2b5a-7b84-bfc62033330e"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000012"
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "setor",
+       "t": "Falta o setor onde trabalha"
+      },
+      {
+       "c": "vinculo",
+       "t": "Falta o vínculo"
+      }
+     ],
+     "foto": null,
+     "funcao": null,
+     "id": "00000000-0000-0000-0000-000000000007",
+     "nome": "Sofia Reis",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000007"
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "dados",
+       "t": "Falta: ato de nomeação"
+      }
+     ],
+     "foto": null,
+     "funcao": "Gestor da unidade",
+     "id": "00000000-0000-0000-0000-000000000003",
+     "nome": "Tiago Melo",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "eef4d4bf-4972-6e27-aecf-9f53a4bf7787"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": "comissionado",
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000003"
+    },
+    {
+     "ativo": false,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": false,
+     "falta": [],
+     "foto": null,
+     "funcao": "Copeira",
+     "id": "10000000-0000-4000-8000-000000000015",
+     "nome": "Zilda Antiga",
+     "parecida": null,
+     "saiu_em": "2026-06-30",
+     "setores": [
+      "9bd0e027-d7e8-2b5a-7b84-bfc62033330e"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": "9bd0e027-d7e8-2b5a-7b84-bfc62033330e",
+     "usuario_id": null
+    }
+   ],
+   "projetos": [
+    [
+     "projeto-a",
+     "Projeto A"
+    ]
+   ],
+   "setores": [
+    {
+     "anteriores": null,
+     "ativo": true,
+     "id": "9bd0e027-d7e8-2b5a-7b84-bfc62033330e",
+     "nome": "Diretoria de Administração",
+     "pai_id": "c82c1ece-ac73-cf0e-63a2-8f4bba05f301",
+     "sigla": "DAF",
+     "tipo": "diretoria"
+    },
+    {
+     "anteriores": null,
+     "ativo": true,
+     "id": "892c43a7-7506-9af3-b6cb-0693a6eb1814",
+     "nome": "Departamento de Biodiversidade",
+     "pai_id": "30e232fe-4a64-4b16-1819-616f1ee7a80f",
+     "sigla": "DEBIO",
+     "tipo": "departamento"
+    },
+    {
+     "anteriores": null,
+     "ativo": true,
+     "id": "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9",
+     "nome": "Departamento de UCs",
+     "pai_id": "30e232fe-4a64-4b16-1819-616f1ee7a80f",
+     "sigla": "DEUC",
+     "tipo": "departamento"
+    },
+    {
+     "anteriores": null,
+     "ativo": true,
+     "id": "e23050eb-778b-100c-bded-b2c6a2105acf",
+     "nome": "Divisão de Gestão de Pessoas",
+     "pai_id": "9bd0e027-d7e8-2b5a-7b84-bfc62033330e",
+     "sigla": "DIGEP",
+     "tipo": "divisao"
+    },
+    {
+     "anteriores": null,
+     "ativo": true,
+     "id": "30e232fe-4a64-4b16-1819-616f1ee7a80f",
+     "nome": "Diretoria de Meio Ambiente",
+     "pai_id": "c82c1ece-ac73-cf0e-63a2-8f4bba05f301",
+     "sigla": "DIMA",
+     "tipo": "diretoria"
+    },
+    {
+     "anteriores": null,
+     "ativo": true,
+     "id": "eef4d4bf-4972-6e27-aecf-9f53a4bf7787",
+     "nome": "Divisão de UCs",
+     "pai_id": "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9",
+     "sigla": "DUC",
+     "tipo": "divisao"
+    },
+    {
+     "anteriores": null,
+     "ativo": true,
+     "id": "c82c1ece-ac73-cf0e-63a2-8f4bba05f301",
+     "nome": "Secretaria",
+     "pai_id": null,
+     "sigla": "SECRETARIA",
+     "tipo": "secretaria"
+    },
+    {
+     "anteriores": null,
+     "ativo": true,
+     "id": "9711480b-985b-4559-f772-a11685af1d03",
+     "nome": "Núcleo Lago do Amapá",
+     "pai_id": "eef4d4bf-4972-6e27-aecf-9f53a4bf7787",
+     "sigla": "UC-009",
+     "tipo": "nucleo"
+    }
+   ],
+   "tipos": [
+    {
+     "ativo": true,
+     "campos": [
+      {
+       "cobra": true,
+       "dica": "O cargo do concurso. A função que ele exerce fica no cadastro.",
+       "k": "cargo",
+       "ph": "Técnico em Gestão Pública",
+       "r": "Cargo",
+       "t": "texto"
+      },
+      {
+       "k": "matricula",
+       "r": "Matrícula",
+       "t": "texto"
+      }
+     ],
+     "cobra_prazo": false,
+     "codigo": "efetivo",
+     "desde": "Entrou em",
+     "nome": "Efetivo",
+     "ordem": 10,
+     "prazo": null
+    },
+    {
+     "ativo": true,
+     "campos": [
+      {
+       "k": "cargo",
+       "ph": "Chefe de divisão",
+       "r": "Cargo em comissão",
+       "t": "texto"
+      },
+      {
+       "cobra": true,
+       "k": "simbolo",
+       "r": "Símbolo",
+       "t": "texto"
+      },
+      {
+       "cobra": true,
+       "k": "ato",
+       "ph": "Decreto nº 12/2026",
+       "r": "Ato de nomeação",
+       "t": "texto"
+      },
+      {
+       "k": "ato_data",
+       "r": "Data do ato",
+       "t": "data"
+      },
+      {
+       "k": "doe",
+       "ph": "DOE nº 14.000",
+       "r": "Diário Oficial",
+       "t": "texto"
+      }
+     ],
+     "cobra_prazo": false,
+     "codigo": "comissionado",
+     "desde": "Nomeado em",
+     "nome": "Comissionado",
+     "ordem": 20,
+     "prazo": null
+    },
+    {
+     "ativo": true,
+     "campos": [],
+     "cobra_prazo": false,
+     "codigo": "terceirizado",
+     "desde": "Começou em",
+     "nome": "Terceirizado",
+     "ordem": 30,
+     "prazo": null
+    },
+    {
+     "ativo": true,
+     "campos": [
+      {
+       "k": "orgao",
+       "obr": true,
+       "r": "Órgão de origem",
+       "t": "texto"
+      },
+      {
+       "k": "cargo",
+       "r": "Cargo de lá",
+       "t": "texto"
+      },
+      {
+       "k": "quem_paga",
+       "ops": [
+        [
+         "origem",
+         "O órgão de origem"
+        ],
+        [
+         "sema",
+         "A SEMA"
+        ],
+        [
+         "ressarce",
+         "O órgão de origem, e a SEMA devolve"
+        ]
+       ],
+       "r": "Quem paga o salário",
+       "t": "escolha"
+      },
+      {
+       "cobra": true,
+       "k": "ato",
+       "r": "Ato da cessão",
+       "t": "texto"
+      }
+     ],
+     "cobra_prazo": false,
+     "codigo": "cedido",
+     "desde": "Cedido desde",
+     "nome": "Cedido por outro órgão",
+     "ordem": 40,
+     "prazo": "Prazo da cessão"
+    },
+    {
+     "ativo": true,
+     "campos": [
+      {
+       "cobra": true,
+       "k": "processo",
+       "ph": "Edital nº 1/2026",
+       "r": "Processo seletivo",
+       "t": "texto"
+      },
+      {
+       "k": "contrato",
+       "r": "Contrato",
+       "t": "texto"
+      }
+     ],
+     "cobra_prazo": true,
+     "codigo": "temporario",
+     "desde": "Começou em",
+     "nome": "Contrato temporário",
+     "ordem": 50,
+     "prazo": "Fim do contrato"
+    },
+    {
+     "ativo": true,
+     "campos": [
+      {
+       "k": "instituicao",
+       "obr": true,
+       "r": "Instituição de ensino",
+       "t": "texto"
+      },
+      {
+       "k": "curso",
+       "r": "Curso",
+       "t": "texto"
+      },
+      {
+       "k": "bolsa",
+       "r": "Bolsa por mês",
+       "t": "valor"
+      },
+      {
+       "k": "supervisor",
+       "r": "Quem supervisiona",
+       "t": "texto"
+      }
+     ],
+     "cobra_prazo": true,
+     "codigo": "estagiario",
+     "desde": "Começou em",
+     "nome": "Estagiário",
+     "ordem": 60,
+     "prazo": "Fim do termo"
+    },
+    {
+     "ativo": true,
+     "campos": [
+      {
+       "cobra": true,
+       "k": "projeto",
+       "r": "Projeto que paga",
+       "t": "projeto"
+      },
+      {
+       "cobra": true,
+       "k": "termo",
+       "r": "Termo ou contrato",
+       "t": "texto"
+      },
+      {
+       "k": "valor",
+       "r": "Valor por mês",
+       "t": "valor"
+      }
+     ],
+     "cobra_prazo": true,
+     "codigo": "bolsista",
+     "desde": "Começou em",
+     "nome": "Bolsista ou consultor",
+     "ordem": 70,
+     "prazo": "Fim do termo"
+    },
+    {
+     "ativo": true,
+     "campos": [
+      {
+       "k": "qual",
+       "obr": true,
+       "ph": "Voluntário",
+       "r": "Qual vínculo",
+       "t": "texto"
+      },
+      {
+       "k": "documento",
+       "r": "Documento",
+       "t": "texto"
+      }
+     ],
+     "cobra_prazo": false,
+     "codigo": "outro",
+     "desde": "Desde",
+     "nome": "Outro",
+     "ordem": 90,
+     "prazo": "Prazo"
+    }
+   ],
+   "tudo": true
+  }
+ },
+ "digep": {
+  "contratos": [
+   {
+    "cnpj": null,
+    "empresa": "Asseio Bom",
+    "encerrado_em": null,
+    "fim": "2026-10-31",
+    "id": "10000000-0000-4000-8000-000000000002",
+    "inicio": "2024-06-01",
+    "numero": "4/2024",
+    "objeto": null,
+    "observacao": null,
+    "postos": [
+     {
+      "ativo": true,
+      "custo": 3900.0,
+      "gente": [
+       {
+        "id": "10000000-0000-4000-8000-000000000011",
+        "nome": "Nélio Sá",
+        "setores": [
+         "9bd0e027-d7e8-2b5a-7b84-bfc62033330e"
+        ]
+       }
+      ],
+      "id": "10000000-0000-4000-8000-000000000008",
+      "jornada": null,
+      "nome": "Servente de limpeza",
+      "quantidade": 2,
+      "salario": 1400.0,
+      "valor_desde": "2024-06-01",
+      "valores": [
+       {
+        "anulado": false,
+        "custo": 3900.0,
+        "desde": "2024-06-01",
+        "motivo": null,
+        "salario": 1400.0
+       }
+      ]
+     }
+    ],
+    "processo": null
+   },
+   {
+    "cnpj": "11222333000181",
+    "empresa": "Limpa Tudo Ltda.",
+    "encerrado_em": null,
+    "fim": "2027-12-31",
+    "id": "10000000-0000-4000-8000-000000000001",
+    "inicio": "2025-01-01",
+    "numero": "10/2025",
+    "objeto": "Limpeza e copa das unidades da sede.",
+    "observacao": null,
+    "postos": [
+     {
+      "ativo": true,
+      "custo": null,
+      "gente": [],
+      "id": "10000000-0000-4000-8000-000000000007",
+      "jornada": null,
+      "nome": "Copeira",
+      "quantidade": 1,
+      "salario": null,
+      "valor_desde": null,
+      "valores": []
+     },
+     {
+      "ativo": true,
+      "custo": 4510.0,
+      "gente": [
+       {
+        "id": "10000000-0000-4000-8000-000000000010",
+        "nome": "Marta Rios",
+        "setores": [
+         "9bd0e027-d7e8-2b5a-7b84-bfc62033330e"
+        ]
+       }
+      ],
+      "id": "10000000-0000-4000-8000-000000000004",
+      "jornada": "44 h por semana",
+      "nome": "Servente de limpeza",
+      "quantidade": 3,
+      "salario": 1650.5,
+      "valor_desde": "2026-05-01",
+      "valores": [
+       {
+        "anulado": false,
+        "custo": 4510.0,
+        "desde": "2026-05-01",
+        "motivo": "Convenção coletiva",
+        "salario": 1650.5
+       },
+       {
+        "anulado": false,
+        "custo": 4200.0,
+        "desde": "2025-01-01",
+        "motivo": null,
+        "salario": 1500.0
+       }
+      ]
+     }
+    ],
+    "processo": null
+   },
+   {
+    "cnpj": null,
+    "empresa": "Vigia Certo",
+    "encerrado_em": null,
+    "fim": null,
+    "id": "10000000-0000-4000-8000-000000000003",
+    "inicio": "2026-08-01",
+    "numero": "7/2026",
+    "objeto": null,
+    "observacao": null,
+    "postos": [],
+    "processo": null
+   }
+  ],
+  "fichas": {
+   "00000000-0000-0000-0000-000000000001": {
+    "acessos": null,
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [
+     {
+      "ato": {
+       "arquivo": true,
+       "ate": null,
+       "desde": null,
+       "doe": "DOE nº 14.101",
+       "especie": "chefia",
+       "id": "10000000-0000-4000-8000-000000000024",
+       "motivo_fim": null,
+       "nome": null,
+       "observacao": null,
+       "portaria": "Portaria nº 12/2026",
+       "portaria_data": "2026-03-02",
+       "sigla": "DIMA",
+       "simbolo": "X-3",
+       "unidade_id": "30e232fe-4a64-4b16-1819-616f1ee7a80f",
+       "valor": null
+      },
+      "desde": "2026-03-02",
+      "setor": "Diretoria de Meio Ambiente",
+      "sigla": "DIMA",
+      "simbolo": "X-3",
+      "unidade_id": "30e232fe-4a64-4b16-1819-616f1ee7a80f"
+     }
+    ],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": null,
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000001",
+    "nasceu_da_conta": true,
+    "nome": "Diana Prado",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "30e232fe-4a64-4b16-1819-616f1ee7a80f"
+    ],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000001",
+    "vinculo": {
+     "ate": null,
+     "campos": [
+      {
+       "k": "cargo",
+       "ph": "Chefe de divisão",
+       "r": "Cargo em comissão",
+       "t": "texto"
+      },
+      {
+       "cobra": true,
+       "k": "simbolo",
+       "r": "Símbolo",
+       "t": "texto"
+      },
+      {
+       "cobra": true,
+       "k": "ato",
+       "ph": "Decreto nº 12/2026",
+       "r": "Ato de nomeação",
+       "t": "texto"
+      },
+      {
+       "k": "ato_data",
+       "r": "Data do ato",
+       "t": "data"
+      },
+      {
+       "k": "doe",
+       "ph": "DOE nº 14.000",
+       "r": "Diário Oficial",
+       "t": "texto"
+      }
+     ],
+     "dados": {
+      "ato": "Decreto nº 9/2026",
+      "ato_data": "2026-03-01",
+      "cargo": "Diretora",
+      "doe": "DOE nº 14.100",
+      "simbolo": "X-3"
+     },
+     "desde": "2026-03-02",
+     "id": "10000000-0000-4000-8000-000000000023",
+     "motivo_fim": null,
+     "nome": "Comissionado",
+     "observacao": null,
+     "posto": null,
+     "posto_id": null,
+     "previsto_ate": null,
+     "projeto": null,
+     "rotulo_desde": "Nomeado em",
+     "rotulo_prazo": null,
+     "tipo": "comissionado"
+    }
+   },
+   "00000000-0000-0000-0000-000000000002": {
+    "acessos": null,
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [
+     {
+      "ato": null,
+      "desde": "2026-03-02",
+      "setor": "Departamento de UCs",
+      "sigla": "DEUC",
+      "simbolo": null,
+      "unidade_id": "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9"
+     }
+    ],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "portaria",
+      "t": "Falta a portaria da chefia: DEUC"
+     },
+     {
+      "c": "vinculo",
+      "t": "Falta o vínculo"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": "Geógrafo",
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000002",
+    "nasceu_da_conta": true,
+    "nome": "Carlos Lima",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9"
+    ],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000002",
+    "vinculo": null
+   },
+   "00000000-0000-0000-0000-000000000003": {
+    "acessos": null,
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "dados",
+      "t": "Falta: ato de nomeação"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": "Gestor da unidade",
+    "gratificacoes": [
+     {
+      "arquivo": false,
+      "ate": null,
+      "desde": "2026-04-01",
+      "doe": null,
+      "especie": "gratificacao",
+      "id": "10000000-0000-4000-8000-000000000025",
+      "motivo_fim": null,
+      "nome": "Função gratificada",
+      "observacao": null,
+      "portaria": "Portaria nº 20/2026",
+      "portaria_data": null,
+      "sigla": null,
+      "simbolo": "G-1",
+      "unidade_id": null,
+      "valor": 800.0
+     }
+    ],
+    "id": "00000000-0000-0000-0000-000000000003",
+    "nasceu_da_conta": true,
+    "nome": "Tiago Melo",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "eef4d4bf-4972-6e27-aecf-9f53a4bf7787"
+    ],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000003",
+    "vinculo": {
+     "ate": null,
+     "campos": [
+      {
+       "k": "cargo",
+       "ph": "Chefe de divisão",
+       "r": "Cargo em comissão",
+       "t": "texto"
+      },
+      {
+       "cobra": true,
+       "k": "simbolo",
+       "r": "Símbolo",
+       "t": "texto"
+      },
+      {
+       "cobra": true,
+       "k": "ato",
+       "ph": "Decreto nº 12/2026",
+       "r": "Ato de nomeação",
+       "t": "texto"
+      },
+      {
+       "k": "ato_data",
+       "r": "Data do ato",
+       "t": "data"
+      },
+      {
+       "k": "doe",
+       "ph": "DOE nº 14.000",
+       "r": "Diário Oficial",
+       "t": "texto"
+      }
+     ],
+     "dados": {
+      "cargo": "Gestor de unidade",
+      "simbolo": "X-1"
+     },
+     "desde": "2026-01-05",
+     "id": "10000000-0000-4000-8000-000000000022",
+     "motivo_fim": null,
+     "nome": "Comissionado",
+     "observacao": null,
+     "posto": null,
+     "posto_id": null,
+     "previsto_ate": null,
+     "projeto": null,
+     "rotulo_desde": "Nomeado em",
+     "rotulo_prazo": null,
+     "tipo": "comissionado"
+    }
+   },
+   "00000000-0000-0000-0000-000000000004": {
+    "acessos": null,
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [
+     {
+      "ato": null,
+      "desde": "2026-03-02",
+      "setor": "Núcleo Lago do Amapá",
+      "sigla": "UC-009",
+      "simbolo": null,
+      "unidade_id": "9711480b-985b-4559-f772-a11685af1d03"
+     }
+    ],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "portaria",
+      "t": "Falta a portaria da chefia: UC-009"
+     },
+     {
+      "c": "vinculo",
+      "t": "Falta o vínculo"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": null,
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000004",
+    "nasceu_da_conta": true,
+    "nome": "Gilda Rocha",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "9711480b-985b-4559-f772-a11685af1d03"
+    ],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000004",
+    "vinculo": null
+   },
+   "00000000-0000-0000-0000-000000000005": {
+    "acessos": null,
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [
+     {
+      "ato": null,
+      "desde": "2026-03-02",
+      "setor": "Departamento de Biodiversidade",
+      "sigla": "DEBIO",
+      "simbolo": null,
+      "unidade_id": "892c43a7-7506-9af3-b6cb-0693a6eb1814"
+     }
+    ],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "portaria",
+      "t": "Falta a portaria da chefia: DEBIO"
+     },
+     {
+      "c": "vinculo",
+      "t": "Falta o vínculo"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": null,
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000005",
+    "nasceu_da_conta": true,
+    "nome": "Beto Nunes",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "892c43a7-7506-9af3-b6cb-0693a6eb1814"
+    ],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000005",
+    "vinculo": null
+   },
+   "00000000-0000-0000-0000-000000000006": {
+    "acessos": null,
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "vinculo",
+      "t": "Falta o vínculo"
+     }
+    ],
+    "foto": "http://x/storage/v1/object/public/avatares/6/a.jpg",
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": "Bióloga",
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000006",
+    "nasceu_da_conta": true,
+    "nome": "Bia Castro",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "892c43a7-7506-9af3-b6cb-0693a6eb1814"
+    ],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000006",
+    "vinculo": null
+   },
+   "00000000-0000-0000-0000-000000000007": {
+    "acessos": null,
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "setor",
+      "t": "Falta o setor onde trabalha"
+     },
+     {
+      "c": "vinculo",
+      "t": "Falta o vínculo"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": null,
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000007",
+    "nasceu_da_conta": true,
+    "nome": "Sofia Reis",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000007",
+    "vinculo": null
+   },
+   "00000000-0000-0000-0000-000000000008": {
+    "acessos": null,
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "vinculo",
+      "t": "Falta o vínculo"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": null,
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000008",
+    "nasceu_da_conta": true,
+    "nome": "Nilo Sem Acesso",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9"
+    ],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000008",
+    "vinculo": null
+   },
+   "00000000-0000-0000-0000-000000000010": {
+    "acessos": null,
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "setor",
+      "t": "Falta o setor onde trabalha"
+     },
+     {
+      "c": "vinculo",
+      "t": "Falta o vínculo"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": null,
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000010",
+    "nasceu_da_conta": true,
+    "nome": "Lia Sem Setor",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000010",
+    "vinculo": null
+   },
+   "00000000-0000-0000-0000-000000000011": {
+    "acessos": null,
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "vinculo",
+      "t": "Falta o vínculo"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": null,
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000011",
+    "nasceu_da_conta": true,
+    "nome": "Davi Alves",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "9bd0e027-d7e8-2b5a-7b84-bfc62033330e"
+    ],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000011",
+    "vinculo": null
+   },
+   "00000000-0000-0000-0000-000000000012": {
+    "acessos": null,
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "vinculo",
+      "t": "Falta o vínculo"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": null,
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000012",
+    "nasceu_da_conta": true,
+    "nome": "Sara Dias",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "9bd0e027-d7e8-2b5a-7b84-bfc62033330e"
+    ],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000012",
+    "vinculo": null
+   },
+   "00000000-0000-0000-0000-000000000013": {
+    "acessos": null,
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "vinculo",
+      "t": "Falta o vínculo"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": null,
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000013",
+    "nasceu_da_conta": true,
+    "nome": "Paula Digep",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "e23050eb-778b-100c-bded-b2c6a2105acf"
+    ],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000013",
+    "vinculo": null
+   },
+   "00000000-0000-0000-0000-000000000014": {
+    "acessos": null,
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "vinculo",
+      "t": "Falta o vínculo"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": null,
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000014",
+    "nasceu_da_conta": true,
+    "nome": "Otto Digep",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "e23050eb-778b-100c-bded-b2c6a2105acf"
+    ],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000014",
+    "vinculo": null
+   },
+   "10000000-0000-4000-8000-000000000010": {
+    "acessos": null,
+    "anteriores": [
+     {
+      "ate": "2024-12-31",
+      "campos": [],
+      "dados": {},
+      "desde": "2024-06-01",
+      "id": "10000000-0000-4000-8000-000000000016",
+      "motivo_fim": "Passou para o contrato 10/2025, Limpa Tudo Ltda.",
+      "nome": "Terceirizado",
+      "observacao": null,
+      "posto": {
+       "contrato_id": "10000000-0000-4000-8000-000000000002",
+       "custo": 3900.0,
+       "empresa": "Asseio Bom",
+       "fim": "2026-10-31",
+       "jornada": null,
+       "nome": "Servente de limpeza",
+       "numero": "4/2024",
+       "salario": 1400.0,
+       "valor_desde": "2024-06-01"
+      },
+      "posto_id": "10000000-0000-4000-8000-000000000008",
+      "previsto_ate": null,
+      "projeto": null,
+      "rotulo_desde": "Começou em",
+      "rotulo_prazo": null,
+      "tipo": "terceirizado"
+     }
+    ],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": false,
+    "cpf": "***.456.789-**",
+    "falta": [],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": "Servente",
+    "gratificacoes": [],
+    "id": "10000000-0000-4000-8000-000000000010",
+    "nasceu_da_conta": null,
+    "nome": "Marta Rios",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "9bd0e027-d7e8-2b5a-7b84-bfc62033330e"
+    ],
+    "terminadas": [],
+    "unidade_id": "9bd0e027-d7e8-2b5a-7b84-bfc62033330e",
+    "usuario_id": null,
+    "vinculo": {
+     "ate": null,
+     "campos": [],
+     "dados": {},
+     "desde": "2025-01-01",
+     "id": "10000000-0000-4000-8000-000000000017",
+     "motivo_fim": null,
+     "nome": "Terceirizado",
+     "observacao": null,
+     "posto": {
+      "contrato_id": "10000000-0000-4000-8000-000000000001",
+      "custo": 4510.0,
+      "empresa": "Limpa Tudo Ltda.",
+      "fim": "2027-12-31",
+      "jornada": "44 h por semana",
+      "nome": "Servente de limpeza",
+      "numero": "10/2025",
+      "salario": 1650.5,
+      "valor_desde": "2026-05-01"
+     },
+     "posto_id": "10000000-0000-4000-8000-000000000004",
+     "previsto_ate": null,
+     "projeto": null,
+     "rotulo_desde": "Começou em",
+     "rotulo_prazo": null,
+     "tipo": "terceirizado"
+    }
+   },
+   "10000000-0000-4000-8000-000000000011": {
+    "acessos": null,
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": false,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "prazo",
+      "t": "O contrato da empresa terminou em 31/10/2026"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": "Vigia",
+    "gratificacoes": [],
+    "id": "10000000-0000-4000-8000-000000000011",
+    "nasceu_da_conta": null,
+    "nome": "Nélio Sá",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "9bd0e027-d7e8-2b5a-7b84-bfc62033330e"
+    ],
+    "terminadas": [],
+    "unidade_id": "9bd0e027-d7e8-2b5a-7b84-bfc62033330e",
+    "usuario_id": null,
+    "vinculo": {
+     "ate": null,
+     "campos": [],
+     "dados": {},
+     "desde": "2024-06-01",
+     "id": "10000000-0000-4000-8000-000000000018",
+     "motivo_fim": null,
+     "nome": "Terceirizado",
+     "observacao": null,
+     "posto": {
+      "contrato_id": "10000000-0000-4000-8000-000000000002",
+      "custo": 3900.0,
+      "empresa": "Asseio Bom",
+      "fim": "2026-10-31",
+      "jornada": null,
+      "nome": "Servente de limpeza",
+      "numero": "4/2024",
+      "salario": 1400.0,
+      "valor_desde": "2024-06-01"
+     },
+     "posto_id": "10000000-0000-4000-8000-000000000008",
+     "previsto_ate": null,
+     "projeto": null,
+     "rotulo_desde": "Começou em",
+     "rotulo_prazo": null,
+     "tipo": "terceirizado"
+    }
+   },
+   "10000000-0000-4000-8000-000000000012": {
+    "acessos": null,
+    "anteriores": [],
+    "ativo": true,
+    "chefia": true,
+    "chefias": [
+     {
+      "ato": null,
+      "desde": null,
+      "setor": "Divisão de UCs",
+      "sigla": "DUC",
+      "simbolo": null,
+      "unidade_id": "eef4d4bf-4972-6e27-aecf-9f53a4bf7787"
+     }
+    ],
+    "conta_ativa": false,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "portaria",
+      "t": "Falta a portaria da chefia: DUC"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": "Engenheira",
+    "gratificacoes": [],
+    "id": "10000000-0000-4000-8000-000000000012",
+    "nasceu_da_conta": null,
+    "nome": "Rosa Pio",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "eef4d4bf-4972-6e27-aecf-9f53a4bf7787"
+    ],
+    "terminadas": [],
+    "unidade_id": "eef4d4bf-4972-6e27-aecf-9f53a4bf7787",
+    "usuario_id": null,
+    "vinculo": {
+     "ate": null,
+     "campos": [
+      {
+       "cobra": true,
+       "dica": "O cargo do concurso. A função que ele exerce fica no cadastro.",
+       "k": "cargo",
+       "ph": "Técnico em Gestão Pública",
+       "r": "Cargo",
+       "t": "texto"
+      },
+      {
+       "k": "matricula",
+       "r": "Matrícula",
+       "t": "texto"
+      }
+     ],
+     "dados": {
+      "cargo": "Engenheira agrônoma",
+      "matricula": "900-1"
+     },
+     "desde": "2012-02-01",
+     "id": "10000000-0000-4000-8000-000000000019",
+     "motivo_fim": null,
+     "nome": "Efetivo",
+     "observacao": null,
+     "posto": null,
+     "posto_id": null,
+     "previsto_ate": null,
+     "projeto": null,
+     "rotulo_desde": "Entrou em",
+     "rotulo_prazo": null,
+     "tipo": "efetivo"
+    }
+   },
+   "10000000-0000-4000-8000-000000000013": {
+    "acessos": null,
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": false,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "prazo",
+      "t": "O prazo terminou em 30/11/2026"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": "Estagiário",
+    "gratificacoes": [],
+    "id": "10000000-0000-4000-8000-000000000013",
+    "nasceu_da_conta": null,
+    "nome": "Caio Sul",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "892c43a7-7506-9af3-b6cb-0693a6eb1814"
+    ],
+    "terminadas": [],
+    "unidade_id": "892c43a7-7506-9af3-b6cb-0693a6eb1814",
+    "usuario_id": null,
+    "vinculo": {
+     "ate": null,
+     "campos": [
+      {
+       "k": "instituicao",
+       "obr": true,
+       "r": "Instituição de ensino",
+       "t": "texto"
+      },
+      {
+       "k": "curso",
+       "r": "Curso",
+       "t": "texto"
+      },
+      {
+       "k": "bolsa",
+       "r": "Bolsa por mês",
+       "t": "valor"
+      },
+      {
+       "k": "supervisor",
+       "r": "Quem supervisiona",
+       "t": "texto"
+      }
+     ],
+     "dados": {
+      "bolsa": "900.00",
+      "curso": "Biologia",
+      "instituicao": "Faculdade de Teste"
+     },
+     "desde": "2026-02-01",
+     "id": "10000000-0000-4000-8000-000000000020",
+     "motivo_fim": null,
+     "nome": "Estagiário",
+     "observacao": null,
+     "posto": null,
+     "posto_id": null,
+     "previsto_ate": "2026-11-30",
+     "projeto": null,
+     "rotulo_desde": "Começou em",
+     "rotulo_prazo": "Fim do termo",
+     "tipo": "estagiario"
+    }
+   },
+   "10000000-0000-4000-8000-000000000014": {
+    "acessos": null,
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": false,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "vinculo",
+      "t": "Falta o vínculo"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": "Assistente",
+    "gratificacoes": [],
+    "id": "10000000-0000-4000-8000-000000000014",
+    "nasceu_da_conta": null,
+    "nome": "SARA DIAS",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "9bd0e027-d7e8-2b5a-7b84-bfc62033330e"
+    ],
+    "terminadas": [],
+    "unidade_id": "9bd0e027-d7e8-2b5a-7b84-bfc62033330e",
+    "usuario_id": null,
+    "vinculo": null
+   },
+   "10000000-0000-4000-8000-000000000015": {
+    "acessos": null,
+    "anteriores": [
+     {
+      "ate": "2026-06-30",
+      "campos": [
+       {
+        "k": "qual",
+        "obr": true,
+        "ph": "Voluntário",
+        "r": "Qual vínculo",
+        "t": "texto"
+       },
+       {
+        "k": "documento",
+        "r": "Documento",
+        "t": "texto"
+       }
+      ],
+      "dados": {
+       "qual": "Voluntária"
+      },
+      "desde": "2020-01-01",
+      "id": "10000000-0000-4000-8000-000000000021",
+      "motivo_fim": "Mudou de cidade",
+      "nome": "Outro",
+      "observacao": null,
+      "posto": null,
+      "posto_id": null,
+      "previsto_ate": null,
+      "projeto": null,
+      "rotulo_desde": "Desde",
+      "rotulo_prazo": "Prazo",
+      "tipo": "outro"
+     }
+    ],
+    "ativo": false,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": false,
+    "cpf": null,
+    "falta": [],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": "Copeira",
+    "gratificacoes": [],
+    "id": "10000000-0000-4000-8000-000000000015",
+    "nasceu_da_conta": null,
+    "nome": "Zilda Antiga",
+    "saiu_em": "2026-06-30",
+    "saiu_motivo": "Mudou de cidade",
+    "setores": [
+     "9bd0e027-d7e8-2b5a-7b84-bfc62033330e"
+    ],
+    "terminadas": [],
+    "unidade_id": "9bd0e027-d7e8-2b5a-7b84-bfc62033330e",
+    "usuario_id": null,
+    "vinculo": null
+   }
+  },
+  "quadro": {
+   "admin": false,
+   "cadastra": true,
+   "cadastradores": null,
+   "contas": [
+    [
+     "00000000-0000-0000-0000-000000000005",
+     "Beto Nunes"
+    ],
+    [
+     "00000000-0000-0000-0000-000000000006",
+     "Bia Castro"
+    ],
+    [
+     "00000000-0000-0000-0000-000000000016",
+     "Bruno Brigada"
+    ],
+    [
+     "00000000-0000-0000-0000-000000000002",
+     "Carlos Lima"
+    ],
+    [
+     "00000000-0000-0000-0000-000000000011",
+     "Davi Alves"
+    ],
+    [
+     "00000000-0000-0000-0000-000000000004",
+     "Gilda Rocha"
+    ],
+    [
+     "00000000-0000-0000-0000-000000000010",
+     "Lia Sem Setor"
+    ],
+    [
+     "00000000-0000-0000-0000-000000000008",
+     "Nilo Sem Acesso"
+    ],
+    [
+     "00000000-0000-0000-0000-000000000014",
+     "Otto Digep"
+    ],
+    [
+     "00000000-0000-0000-0000-000000000013",
+     "Paula Digep"
+    ],
+    [
+     "00000000-0000-0000-0000-000000000012",
+     "Sara Dias"
+    ],
+    [
+     "00000000-0000-0000-0000-000000000007",
+     "Sofia Reis"
+    ]
+   ],
+   "do_setor": null,
+   "dona": "DIGEP",
+   "meus": [],
+   "pessoas": [
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [
+      "892c43a7-7506-9af3-b6cb-0693a6eb1814"
+     ],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "portaria",
+       "t": "Falta a portaria da chefia: DEBIO"
+      },
+      {
+       "c": "vinculo",
+       "t": "Falta o vínculo"
+      }
+     ],
+     "foto": null,
+     "funcao": null,
+     "id": "00000000-0000-0000-0000-000000000005",
+     "nome": "Beto Nunes",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "892c43a7-7506-9af3-b6cb-0693a6eb1814"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000005"
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "vinculo",
+       "t": "Falta o vínculo"
+      }
+     ],
+     "foto": "http://x/storage/v1/object/public/avatares/6/a.jpg",
+     "funcao": "Bióloga",
+     "id": "00000000-0000-0000-0000-000000000006",
+     "nome": "Bia Castro",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "892c43a7-7506-9af3-b6cb-0693a6eb1814"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000006"
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": false,
+     "falta": [
+      {
+       "c": "prazo",
+       "t": "O prazo terminou em 30/11/2026"
+      }
+     ],
+     "foto": null,
+     "funcao": "Estagiário",
+     "id": "10000000-0000-4000-8000-000000000013",
+     "nome": "Caio Sul",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "892c43a7-7506-9af3-b6cb-0693a6eb1814"
+     ],
+     "tem_cpf": false,
+     "texto": "Faculdade de Teste",
+     "tipo": "estagiario",
+     "unidade_id": "892c43a7-7506-9af3-b6cb-0693a6eb1814",
+     "usuario_id": null
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [
+      "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9"
+     ],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "portaria",
+       "t": "Falta a portaria da chefia: DEUC"
+      },
+      {
+       "c": "vinculo",
+       "t": "Falta o vínculo"
+      }
+     ],
+     "foto": null,
+     "funcao": "Geógrafo",
+     "id": "00000000-0000-0000-0000-000000000002",
+     "nome": "Carlos Lima",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000002"
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "vinculo",
+       "t": "Falta o vínculo"
+      }
+     ],
+     "foto": null,
+     "funcao": null,
+     "id": "00000000-0000-0000-0000-000000000011",
+     "nome": "Davi Alves",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "9bd0e027-d7e8-2b5a-7b84-bfc62033330e"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000011"
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [
+      "30e232fe-4a64-4b16-1819-616f1ee7a80f"
+     ],
+     "conta_ativa": true,
+     "falta": [],
+     "foto": null,
+     "funcao": null,
+     "id": "00000000-0000-0000-0000-000000000001",
+     "nome": "Diana Prado",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "30e232fe-4a64-4b16-1819-616f1ee7a80f"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": "comissionado",
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000001"
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [
+      "9711480b-985b-4559-f772-a11685af1d03"
+     ],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "portaria",
+       "t": "Falta a portaria da chefia: UC-009"
+      },
+      {
+       "c": "vinculo",
+       "t": "Falta o vínculo"
+      }
+     ],
+     "foto": null,
+     "funcao": null,
+     "id": "00000000-0000-0000-0000-000000000004",
+     "nome": "Gilda Rocha",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "9711480b-985b-4559-f772-a11685af1d03"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000004"
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "setor",
+       "t": "Falta o setor onde trabalha"
+      },
+      {
+       "c": "vinculo",
+       "t": "Falta o vínculo"
+      }
+     ],
+     "foto": null,
+     "funcao": null,
+     "id": "00000000-0000-0000-0000-000000000010",
+     "nome": "Lia Sem Setor",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000010"
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": false,
+     "falta": [],
+     "foto": null,
+     "funcao": "Servente",
+     "id": "10000000-0000-4000-8000-000000000010",
+     "nome": "Marta Rios",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "9bd0e027-d7e8-2b5a-7b84-bfc62033330e"
+     ],
+     "tem_cpf": true,
+     "texto": "Limpa Tudo Ltda.",
+     "tipo": "terceirizado",
+     "unidade_id": "9bd0e027-d7e8-2b5a-7b84-bfc62033330e",
+     "usuario_id": null
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "vinculo",
+       "t": "Falta o vínculo"
+      }
+     ],
+     "foto": null,
+     "funcao": null,
+     "id": "00000000-0000-0000-0000-000000000008",
+     "nome": "Nilo Sem Acesso",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000008"
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": false,
+     "falta": [
+      {
+       "c": "prazo",
+       "t": "O contrato da empresa terminou em 31/10/2026"
+      }
+     ],
+     "foto": null,
+     "funcao": "Vigia",
+     "id": "10000000-0000-4000-8000-000000000011",
+     "nome": "Nélio Sá",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "9bd0e027-d7e8-2b5a-7b84-bfc62033330e"
+     ],
+     "tem_cpf": false,
+     "texto": "Asseio Bom",
+     "tipo": "terceirizado",
+     "unidade_id": "9bd0e027-d7e8-2b5a-7b84-bfc62033330e",
+     "usuario_id": null
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "vinculo",
+       "t": "Falta o vínculo"
+      }
+     ],
+     "foto": null,
+     "funcao": null,
+     "id": "00000000-0000-0000-0000-000000000014",
+     "nome": "Otto Digep",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "e23050eb-778b-100c-bded-b2c6a2105acf"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000014"
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "vinculo",
+       "t": "Falta o vínculo"
+      }
+     ],
+     "foto": null,
+     "funcao": null,
+     "id": "00000000-0000-0000-0000-000000000013",
+     "nome": "Paula Digep",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "e23050eb-778b-100c-bded-b2c6a2105acf"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000013"
+    },
+    {
+     "ativo": true,
+     "chefia": true,
+     "chefias": [
+      "eef4d4bf-4972-6e27-aecf-9f53a4bf7787"
+     ],
+     "conta_ativa": false,
+     "falta": [
+      {
+       "c": "portaria",
+       "t": "Falta a portaria da chefia: DUC"
+      }
+     ],
+     "foto": null,
+     "funcao": "Engenheira",
+     "id": "10000000-0000-4000-8000-000000000012",
+     "nome": "Rosa Pio",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "eef4d4bf-4972-6e27-aecf-9f53a4bf7787"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": "efetivo",
+     "unidade_id": "eef4d4bf-4972-6e27-aecf-9f53a4bf7787",
+     "usuario_id": null
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": false,
+     "falta": [
+      {
+       "c": "vinculo",
+       "t": "Falta o vínculo"
+      }
+     ],
+     "foto": null,
+     "funcao": "Assistente",
+     "id": "10000000-0000-4000-8000-000000000014",
+     "nome": "SARA DIAS",
+     "parecida": {
+      "id": "00000000-0000-0000-0000-000000000012",
+      "nome": "Sara Dias"
+     },
+     "saiu_em": null,
+     "setores": [
+      "9bd0e027-d7e8-2b5a-7b84-bfc62033330e"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": "9bd0e027-d7e8-2b5a-7b84-bfc62033330e",
+     "usuario_id": null
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "vinculo",
+       "t": "Falta o vínculo"
+      }
+     ],
+     "foto": null,
+     "funcao": null,
+     "id": "00000000-0000-0000-0000-000000000012",
+     "nome": "Sara Dias",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "9bd0e027-d7e8-2b5a-7b84-bfc62033330e"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000012"
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "setor",
+       "t": "Falta o setor onde trabalha"
+      },
+      {
+       "c": "vinculo",
+       "t": "Falta o vínculo"
+      }
+     ],
+     "foto": null,
+     "funcao": null,
+     "id": "00000000-0000-0000-0000-000000000007",
+     "nome": "Sofia Reis",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000007"
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "dados",
+       "t": "Falta: ato de nomeação"
+      }
+     ],
+     "foto": null,
+     "funcao": "Gestor da unidade",
+     "id": "00000000-0000-0000-0000-000000000003",
+     "nome": "Tiago Melo",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "eef4d4bf-4972-6e27-aecf-9f53a4bf7787"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": "comissionado",
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000003"
+    },
+    {
+     "ativo": false,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": false,
+     "falta": [],
+     "foto": null,
+     "funcao": "Copeira",
+     "id": "10000000-0000-4000-8000-000000000015",
+     "nome": "Zilda Antiga",
+     "parecida": null,
+     "saiu_em": "2026-06-30",
+     "setores": [
+      "9bd0e027-d7e8-2b5a-7b84-bfc62033330e"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": "9bd0e027-d7e8-2b5a-7b84-bfc62033330e",
+     "usuario_id": null
+    }
+   ],
+   "projetos": [
+    [
+     "projeto-a",
+     "Projeto A"
+    ]
+   ],
+   "setores": [
+    {
+     "anteriores": null,
+     "ativo": true,
+     "id": "9bd0e027-d7e8-2b5a-7b84-bfc62033330e",
+     "nome": "Diretoria de Administração",
+     "pai_id": "c82c1ece-ac73-cf0e-63a2-8f4bba05f301",
+     "sigla": "DAF",
+     "tipo": "diretoria"
+    },
+    {
+     "anteriores": null,
+     "ativo": true,
+     "id": "892c43a7-7506-9af3-b6cb-0693a6eb1814",
+     "nome": "Departamento de Biodiversidade",
+     "pai_id": "30e232fe-4a64-4b16-1819-616f1ee7a80f",
+     "sigla": "DEBIO",
+     "tipo": "departamento"
+    },
+    {
+     "anteriores": null,
+     "ativo": true,
+     "id": "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9",
+     "nome": "Departamento de UCs",
+     "pai_id": "30e232fe-4a64-4b16-1819-616f1ee7a80f",
+     "sigla": "DEUC",
+     "tipo": "departamento"
+    },
+    {
+     "anteriores": null,
+     "ativo": true,
+     "id": "e23050eb-778b-100c-bded-b2c6a2105acf",
+     "nome": "Divisão de Gestão de Pessoas",
+     "pai_id": "9bd0e027-d7e8-2b5a-7b84-bfc62033330e",
+     "sigla": "DIGEP",
+     "tipo": "divisao"
+    },
+    {
+     "anteriores": null,
+     "ativo": true,
+     "id": "30e232fe-4a64-4b16-1819-616f1ee7a80f",
+     "nome": "Diretoria de Meio Ambiente",
+     "pai_id": "c82c1ece-ac73-cf0e-63a2-8f4bba05f301",
+     "sigla": "DIMA",
+     "tipo": "diretoria"
+    },
+    {
+     "anteriores": null,
+     "ativo": true,
+     "id": "eef4d4bf-4972-6e27-aecf-9f53a4bf7787",
+     "nome": "Divisão de UCs",
+     "pai_id": "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9",
+     "sigla": "DUC",
+     "tipo": "divisao"
+    },
+    {
+     "anteriores": null,
+     "ativo": true,
+     "id": "c82c1ece-ac73-cf0e-63a2-8f4bba05f301",
+     "nome": "Secretaria",
+     "pai_id": null,
+     "sigla": "SECRETARIA",
+     "tipo": "secretaria"
+    },
+    {
+     "anteriores": null,
+     "ativo": true,
+     "id": "9711480b-985b-4559-f772-a11685af1d03",
+     "nome": "Núcleo Lago do Amapá",
+     "pai_id": "eef4d4bf-4972-6e27-aecf-9f53a4bf7787",
+     "sigla": "UC-009",
+     "tipo": "nucleo"
+    }
+   ],
+   "tipos": [
+    {
+     "ativo": true,
+     "campos": [
+      {
+       "cobra": true,
+       "dica": "O cargo do concurso. A função que ele exerce fica no cadastro.",
+       "k": "cargo",
+       "ph": "Técnico em Gestão Pública",
+       "r": "Cargo",
+       "t": "texto"
+      },
+      {
+       "k": "matricula",
+       "r": "Matrícula",
+       "t": "texto"
+      }
+     ],
+     "cobra_prazo": false,
+     "codigo": "efetivo",
+     "desde": "Entrou em",
+     "nome": "Efetivo",
+     "ordem": 10,
+     "prazo": null
+    },
+    {
+     "ativo": true,
+     "campos": [
+      {
+       "k": "cargo",
+       "ph": "Chefe de divisão",
+       "r": "Cargo em comissão",
+       "t": "texto"
+      },
+      {
+       "cobra": true,
+       "k": "simbolo",
+       "r": "Símbolo",
+       "t": "texto"
+      },
+      {
+       "cobra": true,
+       "k": "ato",
+       "ph": "Decreto nº 12/2026",
+       "r": "Ato de nomeação",
+       "t": "texto"
+      },
+      {
+       "k": "ato_data",
+       "r": "Data do ato",
+       "t": "data"
+      },
+      {
+       "k": "doe",
+       "ph": "DOE nº 14.000",
+       "r": "Diário Oficial",
+       "t": "texto"
+      }
+     ],
+     "cobra_prazo": false,
+     "codigo": "comissionado",
+     "desde": "Nomeado em",
+     "nome": "Comissionado",
+     "ordem": 20,
+     "prazo": null
+    },
+    {
+     "ativo": true,
+     "campos": [],
+     "cobra_prazo": false,
+     "codigo": "terceirizado",
+     "desde": "Começou em",
+     "nome": "Terceirizado",
+     "ordem": 30,
+     "prazo": null
+    },
+    {
+     "ativo": true,
+     "campos": [
+      {
+       "k": "orgao",
+       "obr": true,
+       "r": "Órgão de origem",
+       "t": "texto"
+      },
+      {
+       "k": "cargo",
+       "r": "Cargo de lá",
+       "t": "texto"
+      },
+      {
+       "k": "quem_paga",
+       "ops": [
+        [
+         "origem",
+         "O órgão de origem"
+        ],
+        [
+         "sema",
+         "A SEMA"
+        ],
+        [
+         "ressarce",
+         "O órgão de origem, e a SEMA devolve"
+        ]
+       ],
+       "r": "Quem paga o salário",
+       "t": "escolha"
+      },
+      {
+       "cobra": true,
+       "k": "ato",
+       "r": "Ato da cessão",
+       "t": "texto"
+      }
+     ],
+     "cobra_prazo": false,
+     "codigo": "cedido",
+     "desde": "Cedido desde",
+     "nome": "Cedido por outro órgão",
+     "ordem": 40,
+     "prazo": "Prazo da cessão"
+    },
+    {
+     "ativo": true,
+     "campos": [
+      {
+       "cobra": true,
+       "k": "processo",
+       "ph": "Edital nº 1/2026",
+       "r": "Processo seletivo",
+       "t": "texto"
+      },
+      {
+       "k": "contrato",
+       "r": "Contrato",
+       "t": "texto"
+      }
+     ],
+     "cobra_prazo": true,
+     "codigo": "temporario",
+     "desde": "Começou em",
+     "nome": "Contrato temporário",
+     "ordem": 50,
+     "prazo": "Fim do contrato"
+    },
+    {
+     "ativo": true,
+     "campos": [
+      {
+       "k": "instituicao",
+       "obr": true,
+       "r": "Instituição de ensino",
+       "t": "texto"
+      },
+      {
+       "k": "curso",
+       "r": "Curso",
+       "t": "texto"
+      },
+      {
+       "k": "bolsa",
+       "r": "Bolsa por mês",
+       "t": "valor"
+      },
+      {
+       "k": "supervisor",
+       "r": "Quem supervisiona",
+       "t": "texto"
+      }
+     ],
+     "cobra_prazo": true,
+     "codigo": "estagiario",
+     "desde": "Começou em",
+     "nome": "Estagiário",
+     "ordem": 60,
+     "prazo": "Fim do termo"
+    },
+    {
+     "ativo": true,
+     "campos": [
+      {
+       "cobra": true,
+       "k": "projeto",
+       "r": "Projeto que paga",
+       "t": "projeto"
+      },
+      {
+       "cobra": true,
+       "k": "termo",
+       "r": "Termo ou contrato",
+       "t": "texto"
+      },
+      {
+       "k": "valor",
+       "r": "Valor por mês",
+       "t": "valor"
+      }
+     ],
+     "cobra_prazo": true,
+     "codigo": "bolsista",
+     "desde": "Começou em",
+     "nome": "Bolsista ou consultor",
+     "ordem": 70,
+     "prazo": "Fim do termo"
+    },
+    {
+     "ativo": true,
+     "campos": [
+      {
+       "k": "qual",
+       "obr": true,
+       "ph": "Voluntário",
+       "r": "Qual vínculo",
+       "t": "texto"
+      },
+      {
+       "k": "documento",
+       "r": "Documento",
+       "t": "texto"
+      }
+     ],
+     "cobra_prazo": false,
+     "codigo": "outro",
+     "desde": "Desde",
+     "nome": "Outro",
+     "ordem": 90,
+     "prazo": "Prazo"
+    }
+   ],
+   "tudo": true
+  }
+ },
+ "diretora": {
+  "contratos": [],
+  "fichas": {
+   "00000000-0000-0000-0000-000000000001": {
+    "acessos": null,
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [
+     {
+      "ato": {
+       "arquivo": true,
+       "ate": null,
+       "desde": null,
+       "doe": "DOE nº 14.101",
+       "especie": "chefia",
+       "id": "10000000-0000-4000-8000-000000000024",
+       "motivo_fim": null,
+       "nome": null,
+       "observacao": null,
+       "portaria": "Portaria nº 12/2026",
+       "portaria_data": "2026-03-02",
+       "sigla": "DIMA",
+       "simbolo": "X-3",
+       "unidade_id": "30e232fe-4a64-4b16-1819-616f1ee7a80f",
+       "valor": null
+      },
+      "desde": "2026-03-02",
+      "setor": "Diretoria de Meio Ambiente",
+      "sigla": "DIMA",
+      "simbolo": "X-3",
+      "unidade_id": "30e232fe-4a64-4b16-1819-616f1ee7a80f"
+     }
+    ],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": null,
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000001",
+    "nasceu_da_conta": true,
+    "nome": "Diana Prado",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "30e232fe-4a64-4b16-1819-616f1ee7a80f"
+    ],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000001",
+    "vinculo": {
+     "ate": null,
+     "campos": [
+      {
+       "k": "cargo",
+       "ph": "Chefe de divisão",
+       "r": "Cargo em comissão",
+       "t": "texto"
+      },
+      {
+       "cobra": true,
+       "k": "simbolo",
+       "r": "Símbolo",
+       "t": "texto"
+      },
+      {
+       "cobra": true,
+       "k": "ato",
+       "ph": "Decreto nº 12/2026",
+       "r": "Ato de nomeação",
+       "t": "texto"
+      },
+      {
+       "k": "ato_data",
+       "r": "Data do ato",
+       "t": "data"
+      },
+      {
+       "k": "doe",
+       "ph": "DOE nº 14.000",
+       "r": "Diário Oficial",
+       "t": "texto"
+      }
+     ],
+     "dados": {
+      "ato": "Decreto nº 9/2026",
+      "ato_data": "2026-03-01",
+      "cargo": "Diretora",
+      "doe": "DOE nº 14.100",
+      "simbolo": "X-3"
+     },
+     "desde": "2026-03-02",
+     "id": "10000000-0000-4000-8000-000000000023",
+     "motivo_fim": null,
+     "nome": "Comissionado",
+     "observacao": null,
+     "posto": null,
+     "posto_id": null,
+     "previsto_ate": null,
+     "projeto": null,
+     "rotulo_desde": "Nomeado em",
+     "rotulo_prazo": null,
+     "tipo": "comissionado"
+    }
+   },
+   "00000000-0000-0000-0000-000000000002": {
+    "acessos": null,
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [
+     {
+      "ato": null,
+      "desde": "2026-03-02",
+      "setor": "Departamento de UCs",
+      "sigla": "DEUC",
+      "simbolo": null,
+      "unidade_id": "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9"
+     }
+    ],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "portaria",
+      "t": "Falta a portaria da chefia: DEUC"
+     },
+     {
+      "c": "vinculo",
+      "t": "Falta o vínculo"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": "Geógrafo",
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000002",
+    "nasceu_da_conta": true,
+    "nome": "Carlos Lima",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9"
+    ],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000002",
+    "vinculo": null
+   },
+   "00000000-0000-0000-0000-000000000003": {
+    "acessos": null,
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "dados",
+      "t": "Falta: ato de nomeação"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": "Gestor da unidade",
+    "gratificacoes": [
+     {
+      "arquivo": false,
+      "ate": null,
+      "desde": "2026-04-01",
+      "doe": null,
+      "especie": "gratificacao",
+      "id": "10000000-0000-4000-8000-000000000025",
+      "motivo_fim": null,
+      "nome": "Função gratificada",
+      "observacao": null,
+      "portaria": "Portaria nº 20/2026",
+      "portaria_data": null,
+      "sigla": null,
+      "simbolo": "G-1",
+      "unidade_id": null,
+      "valor": 800.0
+     }
+    ],
+    "id": "00000000-0000-0000-0000-000000000003",
+    "nasceu_da_conta": true,
+    "nome": "Tiago Melo",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "eef4d4bf-4972-6e27-aecf-9f53a4bf7787"
+    ],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000003",
+    "vinculo": {
+     "ate": null,
+     "campos": [
+      {
+       "k": "cargo",
+       "ph": "Chefe de divisão",
+       "r": "Cargo em comissão",
+       "t": "texto"
+      },
+      {
+       "cobra": true,
+       "k": "simbolo",
+       "r": "Símbolo",
+       "t": "texto"
+      },
+      {
+       "cobra": true,
+       "k": "ato",
+       "ph": "Decreto nº 12/2026",
+       "r": "Ato de nomeação",
+       "t": "texto"
+      },
+      {
+       "k": "ato_data",
+       "r": "Data do ato",
+       "t": "data"
+      },
+      {
+       "k": "doe",
+       "ph": "DOE nº 14.000",
+       "r": "Diário Oficial",
+       "t": "texto"
+      }
+     ],
+     "dados": {
+      "cargo": "Gestor de unidade",
+      "simbolo": "X-1"
+     },
+     "desde": "2026-01-05",
+     "id": "10000000-0000-4000-8000-000000000022",
+     "motivo_fim": null,
+     "nome": "Comissionado",
+     "observacao": null,
+     "posto": null,
+     "posto_id": null,
+     "previsto_ate": null,
+     "projeto": null,
+     "rotulo_desde": "Nomeado em",
+     "rotulo_prazo": null,
+     "tipo": "comissionado"
+    }
+   },
+   "00000000-0000-0000-0000-000000000004": {
+    "acessos": null,
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [
+     {
+      "ato": null,
+      "desde": "2026-03-02",
+      "setor": "Núcleo Lago do Amapá",
+      "sigla": "UC-009",
+      "simbolo": null,
+      "unidade_id": "9711480b-985b-4559-f772-a11685af1d03"
+     }
+    ],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "portaria",
+      "t": "Falta a portaria da chefia: UC-009"
+     },
+     {
+      "c": "vinculo",
+      "t": "Falta o vínculo"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": null,
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000004",
+    "nasceu_da_conta": true,
+    "nome": "Gilda Rocha",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "9711480b-985b-4559-f772-a11685af1d03"
+    ],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000004",
+    "vinculo": null
+   },
+   "00000000-0000-0000-0000-000000000005": {
+    "acessos": null,
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [
+     {
+      "ato": null,
+      "desde": "2026-03-02",
+      "setor": "Departamento de Biodiversidade",
+      "sigla": "DEBIO",
+      "simbolo": null,
+      "unidade_id": "892c43a7-7506-9af3-b6cb-0693a6eb1814"
+     }
+    ],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "portaria",
+      "t": "Falta a portaria da chefia: DEBIO"
+     },
+     {
+      "c": "vinculo",
+      "t": "Falta o vínculo"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": null,
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000005",
+    "nasceu_da_conta": true,
+    "nome": "Beto Nunes",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "892c43a7-7506-9af3-b6cb-0693a6eb1814"
+    ],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000005",
+    "vinculo": null
+   },
+   "00000000-0000-0000-0000-000000000006": {
+    "acessos": null,
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "vinculo",
+      "t": "Falta o vínculo"
+     }
+    ],
+    "foto": "http://x/storage/v1/object/public/avatares/6/a.jpg",
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": "Bióloga",
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000006",
+    "nasceu_da_conta": true,
+    "nome": "Bia Castro",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "892c43a7-7506-9af3-b6cb-0693a6eb1814"
+    ],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000006",
+    "vinculo": null
+   },
+   "00000000-0000-0000-0000-000000000008": {
+    "acessos": null,
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": true,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "vinculo",
+      "t": "Falta o vínculo"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": null,
+    "gratificacoes": [],
+    "id": "00000000-0000-0000-0000-000000000008",
+    "nasceu_da_conta": true,
+    "nome": "Nilo Sem Acesso",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9"
+    ],
+    "terminadas": [],
+    "unidade_id": null,
+    "usuario_id": "00000000-0000-0000-0000-000000000008",
+    "vinculo": null
+   },
+   "10000000-0000-4000-8000-000000000012": {
+    "acessos": null,
+    "anteriores": [],
+    "ativo": true,
+    "chefia": true,
+    "chefias": [
+     {
+      "ato": null,
+      "desde": null,
+      "setor": "Divisão de UCs",
+      "sigla": "DUC",
+      "simbolo": null,
+      "unidade_id": "eef4d4bf-4972-6e27-aecf-9f53a4bf7787"
+     }
+    ],
+    "conta_ativa": false,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "portaria",
+      "t": "Falta a portaria da chefia: DUC"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": "Engenheira",
+    "gratificacoes": [],
+    "id": "10000000-0000-4000-8000-000000000012",
+    "nasceu_da_conta": null,
+    "nome": "Rosa Pio",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "eef4d4bf-4972-6e27-aecf-9f53a4bf7787"
+    ],
+    "terminadas": [],
+    "unidade_id": "eef4d4bf-4972-6e27-aecf-9f53a4bf7787",
+    "usuario_id": null,
+    "vinculo": {
+     "ate": null,
+     "campos": [
+      {
+       "cobra": true,
+       "dica": "O cargo do concurso. A função que ele exerce fica no cadastro.",
+       "k": "cargo",
+       "ph": "Técnico em Gestão Pública",
+       "r": "Cargo",
+       "t": "texto"
+      },
+      {
+       "k": "matricula",
+       "r": "Matrícula",
+       "t": "texto"
+      }
+     ],
+     "dados": {
+      "cargo": "Engenheira agrônoma",
+      "matricula": "900-1"
+     },
+     "desde": "2012-02-01",
+     "id": "10000000-0000-4000-8000-000000000019",
+     "motivo_fim": null,
+     "nome": "Efetivo",
+     "observacao": null,
+     "posto": null,
+     "posto_id": null,
+     "previsto_ate": null,
+     "projeto": null,
+     "rotulo_desde": "Entrou em",
+     "rotulo_prazo": null,
+     "tipo": "efetivo"
+    }
+   },
+   "10000000-0000-4000-8000-000000000013": {
+    "acessos": null,
+    "anteriores": [],
+    "ativo": true,
+    "chefia": false,
+    "chefias": [],
+    "conta_ativa": false,
+    "cpf": null,
+    "falta": [
+     {
+      "c": "prazo",
+      "t": "O prazo terminou em 30/11/2026"
+     }
+    ],
+    "foto": null,
+    "foto_em": null,
+    "foto_por": null,
+    "funcao": "Estagiário",
+    "gratificacoes": [],
+    "id": "10000000-0000-4000-8000-000000000013",
+    "nasceu_da_conta": null,
+    "nome": "Caio Sul",
+    "saiu_em": null,
+    "saiu_motivo": null,
+    "setores": [
+     "892c43a7-7506-9af3-b6cb-0693a6eb1814"
+    ],
+    "terminadas": [],
+    "unidade_id": "892c43a7-7506-9af3-b6cb-0693a6eb1814",
+    "usuario_id": null,
+    "vinculo": {
+     "ate": null,
+     "campos": [
+      {
+       "k": "instituicao",
+       "obr": true,
+       "r": "Instituição de ensino",
+       "t": "texto"
+      },
+      {
+       "k": "curso",
+       "r": "Curso",
+       "t": "texto"
+      },
+      {
+       "k": "bolsa",
+       "r": "Bolsa por mês",
+       "t": "valor"
+      },
+      {
+       "k": "supervisor",
+       "r": "Quem supervisiona",
+       "t": "texto"
+      }
+     ],
+     "dados": {
+      "bolsa": "900.00",
+      "curso": "Biologia",
+      "instituicao": "Faculdade de Teste"
+     },
+     "desde": "2026-02-01",
+     "id": "10000000-0000-4000-8000-000000000020",
+     "motivo_fim": null,
+     "nome": "Estagiário",
+     "observacao": null,
+     "posto": null,
+     "posto_id": null,
+     "previsto_ate": "2026-11-30",
+     "projeto": null,
+     "rotulo_desde": "Começou em",
+     "rotulo_prazo": "Fim do termo",
+     "tipo": "estagiario"
+    }
+   }
+  },
+  "quadro": {
+   "admin": false,
+   "cadastra": false,
+   "cadastradores": null,
+   "contas": null,
+   "do_setor": null,
+   "dona": "DIGEP",
+   "meus": [
+    "30e232fe-4a64-4b16-1819-616f1ee7a80f",
+    "892c43a7-7506-9af3-b6cb-0693a6eb1814",
+    "9711480b-985b-4559-f772-a11685af1d03",
+    "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9",
+    "eef4d4bf-4972-6e27-aecf-9f53a4bf7787"
+   ],
+   "pessoas": [
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [
+      "892c43a7-7506-9af3-b6cb-0693a6eb1814"
+     ],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "portaria",
+       "t": "Falta a portaria da chefia: DEBIO"
+      },
+      {
+       "c": "vinculo",
+       "t": "Falta o vínculo"
+      }
+     ],
+     "foto": null,
+     "funcao": null,
+     "id": "00000000-0000-0000-0000-000000000005",
+     "nome": "Beto Nunes",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "892c43a7-7506-9af3-b6cb-0693a6eb1814"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000005"
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "vinculo",
+       "t": "Falta o vínculo"
+      }
+     ],
+     "foto": "http://x/storage/v1/object/public/avatares/6/a.jpg",
+     "funcao": "Bióloga",
+     "id": "00000000-0000-0000-0000-000000000006",
+     "nome": "Bia Castro",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "892c43a7-7506-9af3-b6cb-0693a6eb1814"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000006"
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": false,
+     "falta": [
+      {
+       "c": "prazo",
+       "t": "O prazo terminou em 30/11/2026"
+      }
+     ],
+     "foto": null,
+     "funcao": "Estagiário",
+     "id": "10000000-0000-4000-8000-000000000013",
+     "nome": "Caio Sul",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "892c43a7-7506-9af3-b6cb-0693a6eb1814"
+     ],
+     "tem_cpf": false,
+     "texto": "Faculdade de Teste",
+     "tipo": "estagiario",
+     "unidade_id": "892c43a7-7506-9af3-b6cb-0693a6eb1814",
+     "usuario_id": null
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [
+      "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9"
+     ],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "portaria",
+       "t": "Falta a portaria da chefia: DEUC"
+      },
+      {
+       "c": "vinculo",
+       "t": "Falta o vínculo"
+      }
+     ],
+     "foto": null,
+     "funcao": "Geógrafo",
+     "id": "00000000-0000-0000-0000-000000000002",
+     "nome": "Carlos Lima",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000002"
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [
+      "30e232fe-4a64-4b16-1819-616f1ee7a80f"
+     ],
+     "conta_ativa": true,
+     "falta": [],
+     "foto": null,
+     "funcao": null,
+     "id": "00000000-0000-0000-0000-000000000001",
+     "nome": "Diana Prado",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "30e232fe-4a64-4b16-1819-616f1ee7a80f"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": "comissionado",
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000001"
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [
+      "9711480b-985b-4559-f772-a11685af1d03"
+     ],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "portaria",
+       "t": "Falta a portaria da chefia: UC-009"
+      },
+      {
+       "c": "vinculo",
+       "t": "Falta o vínculo"
+      }
+     ],
+     "foto": null,
+     "funcao": null,
+     "id": "00000000-0000-0000-0000-000000000004",
+     "nome": "Gilda Rocha",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "9711480b-985b-4559-f772-a11685af1d03"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000004"
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "vinculo",
+       "t": "Falta o vínculo"
+      }
+     ],
+     "foto": null,
+     "funcao": null,
+     "id": "00000000-0000-0000-0000-000000000008",
+     "nome": "Nilo Sem Acesso",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": null,
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000008"
+    },
+    {
+     "ativo": true,
+     "chefia": true,
+     "chefias": [
+      "eef4d4bf-4972-6e27-aecf-9f53a4bf7787"
+     ],
+     "conta_ativa": false,
+     "falta": [
+      {
+       "c": "portaria",
+       "t": "Falta a portaria da chefia: DUC"
+      }
+     ],
+     "foto": null,
+     "funcao": "Engenheira",
+     "id": "10000000-0000-4000-8000-000000000012",
+     "nome": "Rosa Pio",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "eef4d4bf-4972-6e27-aecf-9f53a4bf7787"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": "efetivo",
+     "unidade_id": "eef4d4bf-4972-6e27-aecf-9f53a4bf7787",
+     "usuario_id": null
+    },
+    {
+     "ativo": true,
+     "chefia": false,
+     "chefias": [],
+     "conta_ativa": true,
+     "falta": [
+      {
+       "c": "dados",
+       "t": "Falta: ato de nomeação"
+      }
+     ],
+     "foto": null,
+     "funcao": "Gestor da unidade",
+     "id": "00000000-0000-0000-0000-000000000003",
+     "nome": "Tiago Melo",
+     "parecida": null,
+     "saiu_em": null,
+     "setores": [
+      "eef4d4bf-4972-6e27-aecf-9f53a4bf7787"
+     ],
+     "tem_cpf": false,
+     "texto": null,
+     "tipo": "comissionado",
+     "unidade_id": null,
+     "usuario_id": "00000000-0000-0000-0000-000000000003"
+    }
+   ],
+   "projetos": [
+    [
+     "projeto-a",
+     "Projeto A"
+    ]
+   ],
+   "setores": [
+    {
+     "anteriores": null,
+     "ativo": true,
+     "id": "9bd0e027-d7e8-2b5a-7b84-bfc62033330e",
+     "nome": "Diretoria de Administração",
+     "pai_id": "c82c1ece-ac73-cf0e-63a2-8f4bba05f301",
+     "sigla": "DAF",
+     "tipo": "diretoria"
+    },
+    {
+     "anteriores": null,
+     "ativo": true,
+     "id": "892c43a7-7506-9af3-b6cb-0693a6eb1814",
+     "nome": "Departamento de Biodiversidade",
+     "pai_id": "30e232fe-4a64-4b16-1819-616f1ee7a80f",
+     "sigla": "DEBIO",
+     "tipo": "departamento"
+    },
+    {
+     "anteriores": null,
+     "ativo": true,
+     "id": "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9",
+     "nome": "Departamento de UCs",
+     "pai_id": "30e232fe-4a64-4b16-1819-616f1ee7a80f",
+     "sigla": "DEUC",
+     "tipo": "departamento"
+    },
+    {
+     "anteriores": null,
+     "ativo": true,
+     "id": "e23050eb-778b-100c-bded-b2c6a2105acf",
+     "nome": "Divisão de Gestão de Pessoas",
+     "pai_id": "9bd0e027-d7e8-2b5a-7b84-bfc62033330e",
+     "sigla": "DIGEP",
+     "tipo": "divisao"
+    },
+    {
+     "anteriores": null,
+     "ativo": true,
+     "id": "30e232fe-4a64-4b16-1819-616f1ee7a80f",
+     "nome": "Diretoria de Meio Ambiente",
+     "pai_id": "c82c1ece-ac73-cf0e-63a2-8f4bba05f301",
+     "sigla": "DIMA",
+     "tipo": "diretoria"
+    },
+    {
+     "anteriores": null,
+     "ativo": true,
+     "id": "eef4d4bf-4972-6e27-aecf-9f53a4bf7787",
+     "nome": "Divisão de UCs",
+     "pai_id": "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9",
+     "sigla": "DUC",
+     "tipo": "divisao"
+    },
+    {
+     "anteriores": null,
+     "ativo": true,
+     "id": "c82c1ece-ac73-cf0e-63a2-8f4bba05f301",
+     "nome": "Secretaria",
+     "pai_id": null,
+     "sigla": "SECRETARIA",
+     "tipo": "secretaria"
+    },
+    {
+     "anteriores": null,
+     "ativo": true,
+     "id": "9711480b-985b-4559-f772-a11685af1d03",
+     "nome": "Núcleo Lago do Amapá",
+     "pai_id": "eef4d4bf-4972-6e27-aecf-9f53a4bf7787",
+     "sigla": "UC-009",
+     "tipo": "nucleo"
+    }
+   ],
+   "tipos": [
+    {
+     "ativo": true,
+     "campos": [
+      {
+       "cobra": true,
+       "dica": "O cargo do concurso. A função que ele exerce fica no cadastro.",
+       "k": "cargo",
+       "ph": "Técnico em Gestão Pública",
+       "r": "Cargo",
+       "t": "texto"
+      },
+      {
+       "k": "matricula",
+       "r": "Matrícula",
+       "t": "texto"
+      }
+     ],
+     "cobra_prazo": false,
+     "codigo": "efetivo",
+     "desde": "Entrou em",
+     "nome": "Efetivo",
+     "ordem": 10,
+     "prazo": null
+    },
+    {
+     "ativo": true,
+     "campos": [
+      {
+       "k": "cargo",
+       "ph": "Chefe de divisão",
+       "r": "Cargo em comissão",
+       "t": "texto"
+      },
+      {
+       "cobra": true,
+       "k": "simbolo",
+       "r": "Símbolo",
+       "t": "texto"
+      },
+      {
+       "cobra": true,
+       "k": "ato",
+       "ph": "Decreto nº 12/2026",
+       "r": "Ato de nomeação",
+       "t": "texto"
+      },
+      {
+       "k": "ato_data",
+       "r": "Data do ato",
+       "t": "data"
+      },
+      {
+       "k": "doe",
+       "ph": "DOE nº 14.000",
+       "r": "Diário Oficial",
+       "t": "texto"
+      }
+     ],
+     "cobra_prazo": false,
+     "codigo": "comissionado",
+     "desde": "Nomeado em",
+     "nome": "Comissionado",
+     "ordem": 20,
+     "prazo": null
+    },
+    {
+     "ativo": true,
+     "campos": [],
+     "cobra_prazo": false,
+     "codigo": "terceirizado",
+     "desde": "Começou em",
+     "nome": "Terceirizado",
+     "ordem": 30,
+     "prazo": null
+    },
+    {
+     "ativo": true,
+     "campos": [
+      {
+       "k": "orgao",
+       "obr": true,
+       "r": "Órgão de origem",
+       "t": "texto"
+      },
+      {
+       "k": "cargo",
+       "r": "Cargo de lá",
+       "t": "texto"
+      },
+      {
+       "k": "quem_paga",
+       "ops": [
+        [
+         "origem",
+         "O órgão de origem"
+        ],
+        [
+         "sema",
+         "A SEMA"
+        ],
+        [
+         "ressarce",
+         "O órgão de origem, e a SEMA devolve"
+        ]
+       ],
+       "r": "Quem paga o salário",
+       "t": "escolha"
+      },
+      {
+       "cobra": true,
+       "k": "ato",
+       "r": "Ato da cessão",
+       "t": "texto"
+      }
+     ],
+     "cobra_prazo": false,
+     "codigo": "cedido",
+     "desde": "Cedido desde",
+     "nome": "Cedido por outro órgão",
+     "ordem": 40,
+     "prazo": "Prazo da cessão"
+    },
+    {
+     "ativo": true,
+     "campos": [
+      {
+       "cobra": true,
+       "k": "processo",
+       "ph": "Edital nº 1/2026",
+       "r": "Processo seletivo",
+       "t": "texto"
+      },
+      {
+       "k": "contrato",
+       "r": "Contrato",
+       "t": "texto"
+      }
+     ],
+     "cobra_prazo": true,
+     "codigo": "temporario",
+     "desde": "Começou em",
+     "nome": "Contrato temporário",
+     "ordem": 50,
+     "prazo": "Fim do contrato"
+    },
+    {
+     "ativo": true,
+     "campos": [
+      {
+       "k": "instituicao",
+       "obr": true,
+       "r": "Instituição de ensino",
+       "t": "texto"
+      },
+      {
+       "k": "curso",
+       "r": "Curso",
+       "t": "texto"
+      },
+      {
+       "k": "bolsa",
+       "r": "Bolsa por mês",
+       "t": "valor"
+      },
+      {
+       "k": "supervisor",
+       "r": "Quem supervisiona",
+       "t": "texto"
+      }
+     ],
+     "cobra_prazo": true,
+     "codigo": "estagiario",
+     "desde": "Começou em",
+     "nome": "Estagiário",
+     "ordem": 60,
+     "prazo": "Fim do termo"
+    },
+    {
+     "ativo": true,
+     "campos": [
+      {
+       "cobra": true,
+       "k": "projeto",
+       "r": "Projeto que paga",
+       "t": "projeto"
+      },
+      {
+       "cobra": true,
+       "k": "termo",
+       "r": "Termo ou contrato",
+       "t": "texto"
+      },
+      {
+       "k": "valor",
+       "r": "Valor por mês",
+       "t": "valor"
+      }
+     ],
+     "cobra_prazo": true,
+     "codigo": "bolsista",
+     "desde": "Começou em",
+     "nome": "Bolsista ou consultor",
+     "ordem": 70,
+     "prazo": "Fim do termo"
+    },
+    {
+     "ativo": true,
+     "campos": [
+      {
+       "k": "qual",
+       "obr": true,
+       "ph": "Voluntário",
+       "r": "Qual vínculo",
+       "t": "texto"
+      },
+      {
+       "k": "documento",
+       "r": "Documento",
+       "t": "texto"
+      }
+     ],
+     "cobra_prazo": false,
+     "codigo": "outro",
+     "desde": "Desde",
+     "nome": "Outro",
+     "ordem": 90,
+     "prazo": "Prazo"
+    }
+   ],
+   "tudo": false
+  }
+ },
+ "minha": {
+  "anteriores": [],
+  "ativo": true,
+  "chefia": false,
+  "chefias": [],
+  "conta_ativa": true,
+  "cpf": null,
+  "funcao": "Gestor da unidade",
+  "gratificacoes": [
+   {
+    "arquivo": false,
+    "ate": null,
+    "desde": "2026-04-01",
+    "doe": null,
+    "especie": "gratificacao",
+    "id": "10000000-0000-4000-8000-000000000025",
+    "motivo_fim": null,
+    "nome": "Função gratificada",
+    "portaria": "Portaria nº 20/2026",
+    "portaria_data": null,
+    "sigla": null,
+    "simbolo": "G-1",
+    "unidade_id": null,
+    "valor": 800.0
+   }
+  ],
+  "id": "00000000-0000-0000-0000-000000000003",
+  "nome": "Tiago Melo",
+  "saiu_em": null,
+  "setores": [
+   "eef4d4bf-4972-6e27-aecf-9f53a4bf7787"
+  ],
+  "unidade_id": null,
+  "usuario_id": "00000000-0000-0000-0000-000000000003",
+  "vinculo": {
+   "ate": null,
+   "campos": [
+    {
+     "k": "cargo",
+     "ph": "Chefe de divisão",
+     "r": "Cargo em comissão",
+     "t": "texto"
+    },
+    {
+     "cobra": true,
+     "k": "simbolo",
+     "r": "Símbolo",
+     "t": "texto"
+    },
+    {
+     "cobra": true,
+     "k": "ato",
+     "ph": "Decreto nº 12/2026",
+     "r": "Ato de nomeação",
+     "t": "texto"
+    },
+    {
+     "k": "ato_data",
+     "r": "Data do ato",
+     "t": "data"
+    },
+    {
+     "k": "doe",
+     "ph": "DOE nº 14.000",
+     "r": "Diário Oficial",
+     "t": "texto"
+    }
+   ],
+   "dados": {
+    "cargo": "Gestor de unidade",
+    "simbolo": "X-1"
+   },
+   "desde": "2026-01-05",
+   "id": "10000000-0000-4000-8000-000000000022",
+   "motivo_fim": null,
+   "nome": "Comissionado",
+   "posto": null,
+   "posto_id": null,
+   "previsto_ate": null,
+   "projeto": null,
+   "rotulo_desde": "Nomeado em",
+   "rotulo_prazo": null,
+   "tipo": "comissionado"
+  }
+ }
+}

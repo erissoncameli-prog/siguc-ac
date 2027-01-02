@@ -93,7 +93,7 @@ test('superbloco "Administrativo" cerca Frota, TI e Patrimônio; "Diretoria Téc
   expect(ordem).toEqual([
     'principal', 'socio', 'projetos',
     'super:Diretoria Técnica', 'gestao', 'biomonitor', 'derhqa',
-    'super:Administrativo', 'frota', 'ti', 'patrimonio',
+    'super:Administrativo', 'frota', 'ti', 'patrimonio', 'pessoal',
     'sistema',
   ]);
 });

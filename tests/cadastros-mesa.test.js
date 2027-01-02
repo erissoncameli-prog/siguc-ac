@@ -112,13 +112,13 @@ test('estrutura: setor sem chefia vem antes; registrar quem chefia num cargo vag
   await V.estrutura(page)
   await expect(linha(page, 's3')).toContainText('Sem chefia')
   expect((await grupos(page)).map(t => t.replace(/ O cargo.*/, ''))).toEqual(['Sem chefia 2', 'Com substituto agora 1', 'Com chefia 1', 'Desativados 1'])
-  await expect(page.locator('#est-frase')).toHaveText('4 setores · 2 sem chefia · 1 pessoa sem lotação · Ver o organograma')
+  await expect(page.locator('#est-frase')).toHaveText('4 setores · 2 sem chefia · 1 pessoa sem lotação · Ver o organograma · Quadro de pessoal')
   await acao(page, 'chefia').click()
   await page.selectOption('#che-usuario_id', 'p1')
   await page.fill('#che-data_inicio', '2026-12-01')
   await ok(page).click()
   await toast(page, 'Chefia registrada')
-  expect(await args(page, E + '.insert')).toEqual([{ cargo_id: 'cs3', usuario_id: 'p1', data_inicio: '2026-12-01', data_fim: null, portaria: null, observacoes: null }])
+  expect(await args(page, E + '.insert')).toEqual([{ cargo_id: 'cs3', usuario_id: 'p1', data_inicio: '2026-12-01', data_fim: null, observacoes: null }])
   expect(await args(page, E + '.update')).toEqual([])
 })
 
@@ -214,7 +214,16 @@ test('estrutura: credenciamento pede motivo para sair e leva de onde veio na ren
 test('estrutura: o organograma mudou para a tela própria', async ({ page }) => {
   await V.estrutura(page, { busca: '?ver=organograma' })   // endereço antigo cai na lista de setores
   await expect(page.locator('.imt-modo.on')).toContainText('Setores')
-  await expect(page.locator('#est-frase a')).toHaveAttribute('href', 'organograma.html')
+  await expect(page.locator('#est-frase a').first()).toHaveAttribute('href', 'organograma.html')
+})
+
+test('estrutura: chefia de quem não tem conta não conta como vaga; portaria e símbolo não aparecem mais aqui', async ({ page }) => {
+  await V.estrutura(page, { busca: '?item=s4', tab: { serv: [V.semConta('v1', 'Neide Alves', 's4', { funcao: 'Assistente', chefia: true })] } })
+  await expect(page.locator('#est-frase')).toContainText('4 setores · 1 sem chefia')
+  await expect(page.locator('#ests-ficha')).toContainText('Neide Alves aparece como chefia no organograma, mas não recebe avisos nem aprova nada.')
+  await expect(page.locator('#ests-ficha a[href="quadro-pessoal.html?item=v1"]')).toBeVisible()
+  await V.estrutura(page, { busca: '?item=s1' })
+  await expect(page.locator('#ests-ficha a[href="quadro-pessoal.html?item=p4"]')).toBeVisible(); await expect(page.locator('#ests-ficha')).not.toContainText(/Portaria nº|Símbolo/)
 })
 
 test('estrutura: caixa que só agrupa e colegiado não contam como sem chefia', async ({ page }) => {
