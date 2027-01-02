@@ -1,0 +1,52 @@
+name: Contratos no portal nacional (PNCP)
+
+# Pergunta ao Portal Nacional de Contratações Públicas quais contratos a SEMA
+# publicou e guarda em ct_portal (migration 488). Nada vira cadastro sozinho:
+# alguém confere na tela Contratos e traz. O portal leva de 2 a 40 segundos por
+# pergunta e falha às vezes: por isso roda aqui, com repetição, e não no banco.
+# O registro desta rotina é público: o script só escreve quantidades.
+
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: 'grava = consulta e guarda; seco = só mostra as quantidades'
+        type: choice
+        options: [grava, seco]
+        default: grava
+  schedule:
+    # Segunda-feira, 10:41 UTC = 05:41 no Acre: pronto no começo da semana.
+    - cron: '41 10 * * 1'
+  push:
+    # Mudou o script: roda sem gravar. Mostra que a consulta ainda funciona.
+    paths:
+      - 'scripts/contratos_portal.py'
+      - '.github/workflows/contratos-portal.yml'
+
+concurrency:
+  group: contratos-portal
+  cancel-in-progress: false
+
+jobs:
+  consulta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Dependências
+        run: pip install 'requests==2.32.5'
+      - name: Autoteste (sem rede)
+        run: python scripts/contratos_portal.py --autoteste
+      - name: Consulta sem gravar
+        if: github.event_name == 'push' || inputs.modo == 'seco'
+        run: python scripts/contratos_portal.py --seco
+      - name: Consulta e guarda
+        if: github.event_name != 'push' && inputs.modo != 'seco'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: python scripts/contratos_portal.py
