@@ -6729,7 +6729,7 @@ O roteiro que pergunta, um por vez, o que falta para usar cada módulo, e some q
   - **A trava recusa**: módulo ou tabela nova sem decisão não vai para a `main` (`.claude/hooks/antes-de-publicar.mjs`, antes do envio; `scripts/guardrails.sh`, item 10, no GitHub). Coluna nova não trava, mas aparece em
     `node scripts/roteiro-decisoes.js --lista`. Nunca pôr uma decisão só para passar: o motivo é lido na ronda.
   - Sem API paga: o agente roda dentro da sessão e gasta o limite do plano. Entrega em que tudo nasce do uso (histórico, arquivo, contador) não precisa dele: a própria sessão anota `nada`, com o motivo.
-- Guardas: `bash supabase/tests/roteiro/local/rodar.sh` (150), `tests/roteiro-decisoes.test.js` (20), `tests/roteiro.test.js` (37), `tests/roteiro-setores.test.js` (13) e `tests/roteiro-renova.test.js` (11).
+- Guardas: `bash supabase/tests/roteiro/local/rodar.sh` (150), `tests/roteiro-decisoes.test.js` (23), `tests/roteiro.test.js` (37), `tests/roteiro-setores.test.js` (13) e `tests/roteiro-renova.test.js` (11).
 
 ## Regra do sistema — encerrar sessão: só a deste app (26/12/2026)
 `signOut()` sem argumento derruba TODAS as sessões da pessoa, em todos os apps e no computador. Toda chamada declara o escopo:

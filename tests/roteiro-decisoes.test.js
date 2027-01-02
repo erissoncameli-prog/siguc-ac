@@ -90,6 +90,12 @@ test.describe('a ronda da semana', () => {
     const p = projeto(); p.salva(30, 'supabase/migrations/470_velha.sql'); p.salva(9, 'pages/velha.html'); p.salva(7, 'supabase/migrations/490_nova.sql'); p.salva(7, 'supabase/migrations/470_velha.sql'); p.salva(1, 'pages/nova.html')
     expect(semana(p.d, 8, 'main')).toMatchObject({ commits: 3, migrations: ['490_nova'], paginas: ['pages/nova.html'] }); fs.rmSync(p.d, { recursive: true })
   })
+  test('toda consulta pronta da ronda passa sem pedir permissão', async () => {
+    const { consultaSoLeitura } = await import('file://' + path.join(RAIZ, '.claude/hooks/consulta-banco.mjs')), agente = fs.readFileSync(path.join(RAIZ, '.claude/agents/primeiros-cadastros.md'), 'utf8')
+    const daRonda = [...agente.matchAll(/```sql\n([\s\S]*?)```/g)].map(m => m[1]), abertas = ler(RAIZ).d.decisoes.filter(x => ['proposta', 'pendente'].includes(x.saida))
+    expect(daRonda.length).toBeGreaterThan(0); for (const q of daRonda) expect(consultaSoLeitura(q), q).toBeTruthy()
+    for (const x of abertas) { expect(x.quando, x.de).toBeTruthy(); if (!/^Fato de fora: /.test(x.quando)) expect(consultaSoLeitura(x.quando), x.quando).toBeTruthy() }
+  })
   test('histórico curto: diz que não dá, em vez de tratar tudo como novo', () => {
     const p = projeto(); p.salva(30, 'supabase/migrations/470_velha.sql'); p.salva(1, 'supabase/migrations/490_nova.sql')
     const curta = p.d + '-curta'; expect(spawnSync('git', ['clone', '-q', '--depth', '1', 'file://' + p.d, curta]).status).toBe(0)

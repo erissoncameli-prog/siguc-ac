@@ -105,7 +105,7 @@ if (require.main === module) {
     const s = semana(raiz)
     if (!s) { console.log('Histórico curto demais para a ronda. Rode: git fetch --shallow-since="10 days ago" origin main (se não bastar, 30 days ago)'); process.exit(2) }
     const novas = s.migrations.filter(m => num(m) > tudo.d.desde)
-    console.log(`Desde ${s.dia} (${s.base.slice(0, 8)}): commits ${s.commits}, migrations novas ${s.migrations.length}, das quais ${novas.length} com decisão anotada aqui. Páginas novas: ${s.paginas.join(', ') || 'nenhuma'}.`)
+    console.log(`Desde ${s.dia} (${s.base.slice(0, 8)}): commits ${s.commits}, migrations novas ${s.migrations.length}, ${novas.length} delas com decisão (a lista começa depois da ${tudo.d.desde}). Páginas novas: ${s.paginas.join(', ') || 'nenhuma'}.`)
     for (const x of tudo.d.decisoes) if (novas.includes(x.de)) console.log(`  ${x.saida} · ${x.de}: ${x.itens.join(', ')}${x.passos ? ` → ${x.passos.join(', ')}` : ''}`)
     for (const k of ['colunas', 'mexe']) r[k] = r[k].filter(x => novas.includes(x.de))
   }
@@ -114,7 +114,7 @@ if (require.main === module) {
   if (r.faltam.length || r.erros.length) console.log('Chame o agente primeiros-cadastros (.claude/agents/primeiros-cadastros.md). Ele decide, ajusta o roteiro e escreve em docs/roteiro/decisoes.json.')
   if (r.abertas.length) console.log(`Em aberto: ${r.abertas.length} ${r.abertas.length === 1 ? 'decisão' : 'decisões'}${lista ? '' : ' (node scripts/roteiro-decisoes.js --lista)'}.`)
   if (lista) {
-    for (const p of r.abertas) console.log(`  ${p.saida === 'proposta' ? 'Falta programar' : 'Espera o dono'} · ${p.de}: ${p.itens.join(', ')} — ${p.motivo}`)
+    for (const p of r.abertas) console.log(`  ${p.saida === 'proposta' ? 'Falta programar' : 'Espera o dono'} · ${p.de}: ${p.itens.join(', ')} — ${p.motivo}\n    Já pode andar? ${p.quando || 'sem consulta pronta'}`)
     for (const c of r.colunas) console.log(`Colunas novas em ${c.de}: ${c.colunas.join(', ')}`)
     for (const m of r.mexe) console.log(`Mexe no roteiro, ${m.de}: ${m.mexe.join(', ')}`)
   }
