@@ -1,6 +1,6 @@
 # Quadro de pessoal — plano e decisões
 
-**Situação (02/01/2027): as três etapas no ar, com as migrations 482 e 483 aplicadas e conferidas. A 488 (lei publicada) está pronta no ramo, à espera do "sim" do dono.**
+**Situação (02/01/2027): as três etapas e a lei publicada no ar, com as migrations 482, 483 e 488 aplicadas e conferidas.**
 Maquete clicável no artifact "Quadro de pessoal, proposta".
 
 ## Pedido do dono
