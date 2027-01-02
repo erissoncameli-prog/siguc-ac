@@ -3,7 +3,7 @@
 > Gerado por `node scripts/inventario-visual.js` — não editar à mão. Plano em `docs/visual/plano.md`.
 > Placar da migração para o visual do DIMA: cada número da tabela deve cair para zero (ou perto) quando a tela for convertida.
 
-**Telas de mesa:** 59 · **já no design system (body.mesa):** 59 · **CSS dentro do HTML:** 0 linhas · **cores fixas:** 582 · **emojis:** 53 · **style inline:** 715 · **JS inline:** 16051 linhas
+**Telas de mesa:** 60 · **já no design system (body.mesa):** 60 · **CSS dentro do HTML:** 0 linhas · **cores fixas:** 583 · **emojis:** 53 · **style inline:** 715 · **JS inline:** 16052 linhas
 
 | Onda | Página | Mesa | CSS no HTML | Cores fixas | Emojis | style="" | JS inline | Tema de módulo |
 |:-:|---|:-:|--:|--:|--:|--:|--:|---|
@@ -55,6 +55,7 @@
 | — | `agua-campanha` | sim | 0 | 1 | 0 | 0 | 126 |  |
 | — | `asl` | sim | 0 | 1 | 0 | 0 | 1 |  |
 | — | `chamados` | sim | 0 | 1 | 0 | 0 | 1 |  |
+| — | `contratos` | sim | 0 | 1 | 0 | 0 | 1 |  |
 | — | `fundo-amazonia` | sim | 0 | 2 | 0 | 0 | 238 |  |
 | — | `meus-bens` | sim | 0 | 1 | 0 | 0 | 1 |  |
 | — | `organograma` | sim | 0 | 1 | 0 | 0 | 1 |  |

@@ -169,6 +169,16 @@
       "transborda": 0
     }
   },
+  "contratos": {
+    "computador": {
+      "abre": true,
+      "transborda": 0
+    },
+    "celular": {
+      "abre": true,
+      "transborda": 0
+    }
+  },
   "dashboard": {
     "computador": {
       "abre": true,

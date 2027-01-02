@@ -1,0 +1,17 @@
+/* Contratos (pages/contratos.html). Prefixos ctr- e ctp- (planilha). Só tokens da mesa. Lista, ficha e formulário: css/lista-detalhe.css. */
+.ctr-lk { display: inline-block; min-height: 24px; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--txt); text-align: left; overflow-wrap: anywhere; cursor: pointer; text-decoration: underline; text-decoration-color: var(--lin-forte); text-underline-offset: 3px; }
+.ctr-lk:hover { color: var(--pri-600); text-decoration-color: currentColor; }
+.ctr-itens { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; color: var(--txt); } .ctr-itens li { display: grid; gap: 6px; }
+.ctr-item-n { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; align-items: baseline; } .ctr-item-n b { overflow-wrap: anywhere; }
+.ctr-item-t { display: grid; gap: 2px; font-variant-numeric: tabular-nums; line-height: 1.45; }
+.ctr-barra { display: block; height: 10px; border-radius: 5px; background: var(--lin); overflow: hidden; } .ctr-barra i { display: block; height: 100%; background: var(--pri-600); } .ctr-barra.tempo i { background: var(--txt-3); } .ctr-barra.zero i { background: var(--erro); }
+.ctr-entregas li.fora b { color: var(--txt-2); text-decoration: line-through; } .ctr-entregas .imt-erro, .ctr-entregas .imt-alerta { display: block; }
+.ctr-docs { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.ctr-mais { margin-top: 12px; } .ctr-mais summary { display: flex; align-items: center; min-height: 32px; font: 600 13.5px var(--font-sans); color: var(--pri-600); cursor: pointer; } .ctr-mais > :not(summary) { margin-top: 8px; }
+.ctr-tirar { margin: 10px 0 0; font-size: 13px; } .imt-form .ctr-tirar { margin: 0 0 8px; } .ctr-acha { margin-bottom: 12px; } body.mesa .ctr-so { margin: 14px 16px; }
+.ctp-arq { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; } .ctp-arq .btn { min-height: 44px; cursor: pointer; }
+.ctp-esconde { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; } .ctp-arq label:has(+ .ctp-esconde:focus-visible) { outline: 2px solid var(--pri-600); outline-offset: 2px; }
+.ctp-resumo { margin: 0 0 10px; font-size: 14px; color: var(--txt); }
+.ctp-tab { max-height: 44vh; margin-top: 10px; overflow: auto; border: 1px solid var(--lin); border-radius: var(--r-in); } .ctp-tab thead th { position: sticky; top: 0; z-index: 1; background: var(--sup-2); } body.mesa .imt-janela .ctp-tab thead th { font-size: 12.5px; }
+.ctp-tab td { font-size: 13.5px; vertical-align: top; } .ctp-tab td small { display: block; font-size: 12.5px; color: var(--txt-2); } .ctp-tab td small.imt-alerta { color: var(--alerta); } .ctp-tab td select { min-width: 160px; } .ctp-tab tr.fora td b { color: var(--txt-2); font-weight: 500; }
+@media (max-width: 760px) { .ctr-lk { min-height: 34px; } .ctp-tab { max-height: none; } }

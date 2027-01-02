@@ -357,8 +357,8 @@ test('regras dos relatórios: a soma dos setores fecha, o setor leva o que está
 })
 
 test('a janela de 120 dias da tela é a mesma do aviso do contrato', () => {
-  const sql = fs.readFileSync(path.join(__dirname, '../supabase/migrations/483_pessoal_relatorios.sql'), 'utf8')
-  expect(sql).toContain(`c.fim BETWEEN h - 30 AND h + ${require('../js/pessoal-relatorio.js').PRL_JANELA}`)
+  const sql = fs.readFileSync(path.join(__dirname, '../supabase/migrations/484_contratos.sql'), 'utf8')   // o aviso do contrato sai por ct_rotina
+  expect(sql).toContain(`_ct_marca(d, ARRAY[30, 60, ${require('../js/pessoal-relatorio.js').PRL_JANELA}])`)
 })
 
 test('relatório: o número de cada linha é o total depois do clique, e a trilha volta', async ({ page }) => {

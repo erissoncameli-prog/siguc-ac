@@ -71,7 +71,7 @@ test('grupo da página ativa nasce aberto; os demais, fechados', async ({ page }
   await expect(page.locator('a.nav-item.ativo > span:last-child')).toHaveText('Agenda de Viagens');
 });
 
-test('superbloco "Administrativo" cerca Frota, TI e Patrimônio; "Diretoria Técnica" cerca os 4 outros', async ({ page }) => {
+test('superbloco "Administrativo" cerca Frota, TI, Patrimônio, Contratos e Pessoas; "Diretoria Técnica" cerca os 4 outros', async ({ page }) => {
   await montarSidebar(page, 'dashboard');
 
   const rotulos = await page.evaluate(() => {
@@ -93,7 +93,7 @@ test('superbloco "Administrativo" cerca Frota, TI e Patrimônio; "Diretoria Téc
   expect(ordem).toEqual([
     'principal', 'socio', 'projetos',
     'super:Diretoria Técnica', 'gestao', 'biomonitor', 'derhqa',
-    'super:Administrativo', 'frota', 'ti', 'patrimonio', 'pessoal',
+    'super:Administrativo', 'frota', 'ti', 'patrimonio', 'contratos-sema', 'pessoal',
     'sistema',
   ]);
 });

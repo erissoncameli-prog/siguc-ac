@@ -85,7 +85,7 @@ function cadMudou(campos, d, dados) {
   for (const c of cadDe(campos, d)) {
     if (!(c.k in dados)) continue
     const antes = c.antes ? c.antes(d) : cadValor(c, d), ord = c.t === 'lista' ? JSON.stringify : chave
-    if (c.t === 'sim' ? !!antes !== dados[c.k] : (_cadVazio(antes) && _cadVazio(dados[c.k])) ? false : ord(_cadIgualar(c, antes)) !== ord(_cadIgualar(c, dados[c.k]))) r[c.k] = dados[c.k]
+    if (c.t === 'sim' ? !!antes !== !!dados[c.k] : (_cadVazio(antes) && _cadVazio(dados[c.k])) ? false : ord(_cadIgualar(c, antes)) !== ord(_cadIgualar(c, dados[c.k]))) r[c.k] = dados[c.k]
   }
   return r
 }

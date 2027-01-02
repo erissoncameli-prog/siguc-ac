@@ -1,0 +1,5077 @@
+{
+ "fiscal": {
+  "contas": [],
+  "dados": {
+   "contratos": [
+    {
+     "acaba": null,
+     "empresa": "Gás do Exemplo",
+     "encerrado_em": "2026-01-09",
+     "entrega_ate": null,
+     "fim": "2026-01-09",
+     "fiscais": [],
+     "gestores": [],
+     "id": "00000000-0000-4000-8000-000000000001",
+     "inicio": "2025-01-10",
+     "itens": 0,
+     "numero": "001/2025",
+     "objeto": "Gás de cozinha",
+     "papel": "resumo",
+     "pct": null,
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "consumo",
+     "ultima": null,
+     "um": null,
+     "zerados": 0
+    },
+    {
+     "acaba": null,
+     "empresa": "Impressoras Exemplo",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "fim": "2026-12-20",
+     "fiscais": [
+      "Ivo Infraestrutura"
+     ],
+     "gestores": [],
+     "id": "00000000-0000-4000-8000-000000000003",
+     "inicio": "2024-12-21",
+     "itens": 0,
+     "numero": "007/2024",
+     "objeto": "Locação de impressoras",
+     "papel": "resumo",
+     "pct": null,
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "mensal",
+     "ultima": null,
+     "um": null,
+     "zerados": 0
+    },
+    {
+     "acaba": null,
+     "empresa": "Internet Exemplo",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "fim": "2027-09-14",
+     "fiscais": [],
+     "gestores": [],
+     "id": "00000000-0000-4000-8000-000000000007",
+     "inicio": "2026-09-15",
+     "itens": 0,
+     "numero": "044/2026",
+     "objeto": "Internet das unidades",
+     "papel": "resumo",
+     "pct": null,
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "mensal",
+     "ultima": null,
+     "um": null,
+     "zerados": 0
+    },
+    {
+     "acaba": null,
+     "empresa": "Limpa Exemplo Serviços",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "fim": "2027-02-12",
+     "fiscais": [
+      "Ivo Infraestrutura"
+     ],
+     "gestores": [
+      "Gilda Sem Conta"
+     ],
+     "id": "00000000-0000-4000-8000-000000000002",
+     "inicio": "2025-02-13",
+     "itens": 0,
+     "numero": "002/2025",
+     "objeto": "Limpeza e conservação da sede",
+     "papel": "resumo",
+     "pct": null,
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": true,
+     "tipo": "mensal",
+     "ultima": null,
+     "um": null,
+     "zerados": 0
+    },
+    {
+     "acaba": null,
+     "empresa": "Papelaria Exemplo",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "faltas": [
+      "usado"
+     ],
+     "fim": "2027-08-31",
+     "fiscais": [
+      "Fábio Fiscal"
+     ],
+     "gestores": [
+      "Gilda Sem Conta"
+     ],
+     "id": "00000000-0000-4000-8000-000000000005",
+     "inicio": "2026-03-01",
+     "itens": 2,
+     "meu": true,
+     "numero": "021/2026",
+     "objeto": "Material de expediente",
+     "papel": "cuida",
+     "pct": 0.0,
+     "quem_paga": [
+      "sema"
+     ],
+     "sem_usado": 2,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "consumo",
+     "ultima": null,
+     "um": null,
+     "zerados": 0
+    },
+    {
+     "acaba": null,
+     "empresa": "Veículos Exemplo S.A.",
+     "encerrado_em": null,
+     "entrega_ate": "2026-12-28",
+     "faltas": [],
+     "fim": "2027-10-08",
+     "fiscais": [
+      "Fábio Fiscal"
+     ],
+     "gestores": [
+      "Gilda Sem Conta"
+     ],
+     "id": "00000000-0000-4000-8000-000000000006",
+     "inicio": "2026-10-09",
+     "itens": 1,
+     "meu": true,
+     "numero": "031/2026",
+     "objeto": "Caminhonete 4x4, cabine dupla",
+     "papel": "cuida",
+     "pct": 0.0,
+     "quem_paga": [
+      "asl-fase-2"
+     ],
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "unica",
+     "ultima": null,
+     "um": {
+      "quantidade": 1.0,
+      "saldo": 1.0,
+      "unidade": "unidades"
+     },
+     "zerados": 0
+    },
+    {
+     "acaba": {
+      "em": "2028-04-25",
+      "item": "Passagens aéreas"
+     },
+     "empresa": "Viagens Exemplo",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "fim": "2027-05-31",
+     "fiscais": [
+      "Ivo Infraestrutura"
+     ],
+     "gestores": [
+      "Gilda Sem Conta"
+     ],
+     "id": "00000000-0000-4000-8000-000000000008",
+     "inicio": "2026-06-01",
+     "itens": 1,
+     "numero": "050/2026",
+     "objeto": "Passagens aéreas",
+     "papel": "resumo",
+     "pct": 31.0,
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "consumo",
+     "ultima": null,
+     "um": {
+      "por_valor": true
+     },
+     "zerados": 0
+    },
+    {
+     "acaba": {
+      "em": "2027-02-18",
+      "item": "Galão de 20 litros"
+     },
+     "empresa": "Águas do Exemplo Ltda.",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "faltas": [],
+     "fim": "2027-06-30",
+     "fiscais": [
+      "Fábio Fiscal"
+     ],
+     "gestores": [
+      "Gilda Sem Conta"
+     ],
+     "id": "00000000-0000-4000-8000-000000000004",
+     "inicio": "2026-07-01",
+     "itens": 1,
+     "meu": true,
+     "numero": "010/2026",
+     "objeto": "Água mineral em galões de 20 litros",
+     "papel": "cuida",
+     "pct": 80.0,
+     "quem_paga": [
+      "sema"
+     ],
+     "sem_usado": 0,
+     "setor": "DEUC",
+     "terceirizado": false,
+     "tipo": "consumo",
+     "ultima": "2026-12-22",
+     "um": {
+      "quantidade": 1200.0,
+      "saldo": 240.0,
+      "unidade": "galões"
+     },
+     "zerados": 0
+    }
+   ],
+   "cuidadores": null,
+   "eu": {
+    "chefe": false,
+    "gere": false,
+    "id": "00000000-0000-0000-0000-000000000011",
+    "super": false
+   },
+   "hoje": "2027-01-02",
+   "projetos": [
+    {
+     "ativo": true,
+     "id": "fundo-amazonia",
+     "nome": "Fundo Amazônia"
+    },
+    {
+     "ativo": true,
+     "id": "asl-fase-2",
+     "nome": "ASL Fase 2"
+    },
+    {
+     "ativo": true,
+     "id": "rem",
+     "nome": "REM"
+    },
+    {
+     "ativo": true,
+     "id": "progestao",
+     "nome": "Progestão"
+    },
+    {
+     "ativo": true,
+     "id": "fundo-clima",
+     "nome": "Fundo Clima"
+    }
+   ],
+   "setores": null
+  },
+  "fichas": {
+   "00000000-0000-4000-8000-000000000001": {
+    "acaba": null,
+    "empresa": "Gás do Exemplo",
+    "encerrado_em": "2026-01-09",
+    "entrega_ate": null,
+    "fim": "2026-01-09",
+    "fiscais": [],
+    "gestores": [],
+    "id": "00000000-0000-4000-8000-000000000001",
+    "inicio": "2025-01-10",
+    "itens": 0,
+    "lista": [],
+    "numero": "001/2025",
+    "objeto": "Gás de cozinha",
+    "papel": "resumo",
+    "pct": null,
+    "pode": {
+     "corrigir": false,
+     "gerir": false,
+     "registrar": false
+    },
+    "sem_usado": 0,
+    "setor": null,
+    "terceirizado": false,
+    "tipo": "consumo",
+    "ultima": null,
+    "um": null,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000002": {
+    "acaba": null,
+    "empresa": "Limpa Exemplo Serviços",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "fim": "2027-02-12",
+    "fiscais": [
+     "Ivo Infraestrutura"
+    ],
+    "gestores": [
+     "Gilda Sem Conta"
+    ],
+    "id": "00000000-0000-4000-8000-000000000002",
+    "inicio": "2025-02-13",
+    "itens": 0,
+    "lista": [],
+    "numero": "002/2025",
+    "objeto": "Limpeza e conservação da sede",
+    "papel": "resumo",
+    "pct": null,
+    "pode": {
+     "corrigir": false,
+     "gerir": false,
+     "registrar": false
+    },
+    "sem_usado": 0,
+    "setor": null,
+    "terceirizado": true,
+    "tipo": "mensal",
+    "ultima": null,
+    "um": null,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000003": {
+    "acaba": null,
+    "empresa": "Impressoras Exemplo",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "fim": "2026-12-20",
+    "fiscais": [
+     "Ivo Infraestrutura"
+    ],
+    "gestores": [],
+    "id": "00000000-0000-4000-8000-000000000003",
+    "inicio": "2024-12-21",
+    "itens": 0,
+    "lista": [],
+    "numero": "007/2024",
+    "objeto": "Locação de impressoras",
+    "papel": "resumo",
+    "pct": null,
+    "pode": {
+     "corrigir": false,
+     "gerir": false,
+     "registrar": false
+    },
+    "sem_usado": 0,
+    "setor": null,
+    "terceirizado": false,
+    "tipo": "mensal",
+    "ultima": null,
+    "um": null,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000004": {
+    "acaba": {
+     "em": "2027-02-18",
+     "item": "Galão de 20 litros"
+    },
+    "arquivos": [
+     {
+      "caminho": "00000000-0000-4000-8000-000000000004/11111111-1111-1111-1111-111111111111.pdf",
+      "em": "2027-01-02T10:00:00+00:00",
+      "entrega": "68a9e49b-bc88-c020-83a0-62a78ab3bf30",
+      "id": "00000000-0000-4000-8000-000000000026",
+      "meu": true,
+      "nome": "nota-4630.pdf",
+      "por": "Fábio Fiscal",
+      "tipo": "nota"
+     },
+     {
+      "caminho": "00000000-0000-4000-8000-000000000004/22222222-2222-2222-2222-222222222222.pdf",
+      "em": "2027-01-02T10:00:00+00:00",
+      "entrega": null,
+      "id": "00000000-0000-4000-8000-000000000025",
+      "meu": false,
+      "nome": "contrato-010-2026.pdf",
+      "por": "Lia Contratos",
+      "tipo": "contrato"
+     }
+    ],
+    "cnpj": "11222333000144",
+    "empresa": "Águas do Exemplo Ltda.",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "entregas": [
+     {
+      "anulada": "Registrada duas vezes",
+      "data": "2026-12-23",
+      "em": "2027-01-02T10:00:00+00:00",
+      "fora": null,
+      "id": "7ed21b04-c0dc-de1c-638e-5c8480ad0026",
+      "itens": [
+       {
+        "item": "Galão de 20 litros",
+        "por_valor": false,
+        "quantidade": 10.0,
+        "unidade": "galões"
+       }
+      ],
+      "local": null,
+      "meu": true,
+      "nota": null,
+      "observacao": null,
+      "por": "Fábio Fiscal"
+     },
+     {
+      "anulada": null,
+      "data": "2026-12-22",
+      "em": "2027-01-02T10:00:00+00:00",
+      "fora": null,
+      "id": "68a9e49b-bc88-c020-83a0-62a78ab3bf30",
+      "itens": [
+       {
+        "item": "Galão de 20 litros",
+        "por_valor": false,
+        "quantidade": 40.0,
+        "unidade": "galões"
+       }
+      ],
+      "local": null,
+      "meu": true,
+      "nota": "4630",
+      "observacao": "Dois galões vieram trincados e foram trocados na hora.",
+      "por": "Fábio Fiscal"
+     },
+     {
+      "anulada": null,
+      "data": "2026-12-10",
+      "em": "2027-01-02T10:00:00+00:00",
+      "fora": null,
+      "id": "cd3dc8b6-cffb-41e4-163d-cbd857ca87da",
+      "itens": [
+       {
+        "item": "Galão de 20 litros",
+        "por_valor": false,
+        "quantidade": 40.0,
+        "unidade": "galões"
+       }
+      ],
+      "local": "Almoxarifado",
+      "meu": true,
+      "nota": "4512",
+      "observacao": null,
+      "por": "Fábio Fiscal"
+     }
+    ],
+    "equipe": null,
+    "faltas": [],
+    "fim": "2027-06-30",
+    "fiscais": [
+     "Fábio Fiscal"
+    ],
+    "fonte": "Tesouro Estadual",
+    "gestores": [
+     "Gilda Sem Conta"
+    ],
+    "historico": [
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "guardou o documento \"contrato-010-2026.pdf\""
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "guardou o documento \"nota-4630.pdf\""
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": "Registrada duas vezes",
+      "quem": "Fábio Fiscal",
+      "texto": "anulou a entrega de 23/12/2026"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "registrou a entrega de 23/12/2026: 10 galões de Galão de 20 litros"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "registrou a entrega de 22/12/2026, nota 4630: 40 galões de Galão de 20 litros"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "registrou a entrega de 10/12/2026, nota 4512: 40 galões de Galão de 20 litros"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Gilda Sem Conta como gestor(a), Portaria nº 5/2026"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Fábio Fiscal como fiscal, Portaria nº 5/2026"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o item Galão de 20 litros, 1.200 galões"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o contrato"
+     }
+    ],
+    "id": "00000000-0000-4000-8000-000000000004",
+    "inicio": "2026-07-01",
+    "itens": 1,
+    "lista": [
+     {
+      "acaba_em": "2027-02-18",
+      "descricao": "Galão de 20 litros",
+      "id": "00000000-0000-4000-8000-000000000009",
+      "por_valor": false,
+      "preco": 10.0,
+      "quantidade": 1200.0,
+      "saldo": 240.0,
+      "ultima": "2026-12-22",
+      "unidade": "galões",
+      "usado": 960.0,
+      "usado_antes": 880.0,
+      "versao": 1
+     }
+    ],
+    "meu": true,
+    "numero": "010/2026",
+    "objeto": "Água mineral em galões de 20 litros",
+    "observacao": null,
+    "origem": "Pregão nº 3/2026",
+    "papel": "cuida",
+    "pct": 80.0,
+    "pessoas": [
+     {
+      "ate": null,
+      "conta": false,
+      "desde": "2026-07-05",
+      "id": "00000000-0000-4000-8000-000000000018",
+      "nome": "Gilda Sem Conta",
+      "papel": "gestor",
+      "portaria": "Portaria nº 5/2026"
+     },
+     {
+      "ate": null,
+      "conta": true,
+      "desde": "2026-07-05",
+      "id": "00000000-0000-4000-8000-000000000017",
+      "nome": "Fábio Fiscal",
+      "papel": "fiscal",
+      "portaria": "Portaria nº 5/2026"
+     }
+    ],
+    "pode": {
+     "corrigir": false,
+     "gerir": false,
+     "registrar": true
+    },
+    "quem_paga": [
+     "sema"
+    ],
+    "sei": "0000.000010/2026-10",
+    "sem_usado": 0,
+    "setor": "DEUC",
+    "setor_id": "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9",
+    "tem_entrega": true,
+    "terceirizado": false,
+    "tipo": "consumo",
+    "ultima": "2026-12-22",
+    "um": {
+     "quantidade": 1200.0,
+     "saldo": 240.0,
+     "unidade": "galões"
+    },
+    "valor": 12000.0,
+    "valor_mensal": null,
+    "versao": 1,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000005": {
+    "acaba": null,
+    "arquivos": [],
+    "cnpj": null,
+    "empresa": "Papelaria Exemplo",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "entregas": [],
+    "equipe": null,
+    "faltas": [
+     "usado"
+    ],
+    "fim": "2027-08-31",
+    "fiscais": [
+     "Fábio Fiscal"
+    ],
+    "fonte": null,
+    "gestores": [
+     "Gilda Sem Conta"
+    ],
+    "historico": [
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Gilda Sem Conta como gestor(a)"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Fábio Fiscal como fiscal"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o item Caneta azul, 1.000 unidades"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o item Resma A4, 300 resmas"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o contrato"
+     }
+    ],
+    "id": "00000000-0000-4000-8000-000000000005",
+    "inicio": "2026-03-01",
+    "itens": 2,
+    "lista": [
+     {
+      "acaba_em": null,
+      "descricao": "Resma A4",
+      "id": "00000000-0000-4000-8000-000000000010",
+      "por_valor": false,
+      "preco": 25.0,
+      "quantidade": 300.0,
+      "saldo": 300.0,
+      "ultima": null,
+      "unidade": "resmas",
+      "usado": 0,
+      "usado_antes": null,
+      "versao": 1
+     },
+     {
+      "acaba_em": null,
+      "descricao": "Caneta azul",
+      "id": "00000000-0000-4000-8000-000000000011",
+      "por_valor": false,
+      "preco": 1.5,
+      "quantidade": 1000.0,
+      "saldo": 1000.0,
+      "ultima": null,
+      "unidade": "unidades",
+      "usado": 0,
+      "usado_antes": null,
+      "versao": 1
+     }
+    ],
+    "meu": true,
+    "numero": "021/2026",
+    "objeto": "Material de expediente",
+    "observacao": null,
+    "origem": null,
+    "papel": "cuida",
+    "pct": 0.0,
+    "pessoas": [
+     {
+      "ate": null,
+      "conta": false,
+      "desde": "2027-01-02",
+      "id": "00000000-0000-4000-8000-000000000020",
+      "nome": "Gilda Sem Conta",
+      "papel": "gestor",
+      "portaria": null
+     },
+     {
+      "ate": null,
+      "conta": true,
+      "desde": "2027-01-02",
+      "id": "00000000-0000-4000-8000-000000000019",
+      "nome": "Fábio Fiscal",
+      "papel": "fiscal",
+      "portaria": null
+     }
+    ],
+    "pode": {
+     "corrigir": false,
+     "gerir": false,
+     "registrar": true
+    },
+    "quem_paga": [
+     "sema"
+    ],
+    "sei": null,
+    "sem_usado": 2,
+    "setor": null,
+    "setor_id": null,
+    "tem_entrega": false,
+    "terceirizado": false,
+    "tipo": "consumo",
+    "ultima": null,
+    "um": null,
+    "valor": 9000.0,
+    "valor_mensal": null,
+    "versao": 1,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000006": {
+    "acaba": null,
+    "arquivos": [],
+    "cnpj": null,
+    "empresa": "Veículos Exemplo S.A.",
+    "encerrado_em": null,
+    "entrega_ate": "2026-12-28",
+    "entregas": [],
+    "equipe": null,
+    "faltas": [],
+    "fim": "2027-10-08",
+    "fiscais": [
+     "Fábio Fiscal"
+    ],
+    "fonte": null,
+    "gestores": [
+     "Gilda Sem Conta"
+    ],
+    "historico": [
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Gilda Sem Conta como gestor(a)"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Fábio Fiscal como fiscal"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o item Caminhonete 4x4, 1 unidades"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o contrato"
+     }
+    ],
+    "id": "00000000-0000-4000-8000-000000000006",
+    "inicio": "2026-10-09",
+    "itens": 1,
+    "lista": [
+     {
+      "acaba_em": null,
+      "descricao": "Caminhonete 4x4",
+      "id": "00000000-0000-4000-8000-000000000012",
+      "por_valor": false,
+      "preco": 240000.0,
+      "quantidade": 1.0,
+      "saldo": 1.0,
+      "ultima": null,
+      "unidade": "unidades",
+      "usado": 0.0,
+      "usado_antes": 0.0,
+      "versao": 1
+     }
+    ],
+    "meu": true,
+    "numero": "031/2026",
+    "objeto": "Caminhonete 4x4, cabine dupla",
+    "observacao": null,
+    "origem": null,
+    "papel": "cuida",
+    "pct": 0.0,
+    "pessoas": [
+     {
+      "ate": null,
+      "conta": false,
+      "desde": "2027-01-02",
+      "id": "00000000-0000-4000-8000-000000000022",
+      "nome": "Gilda Sem Conta",
+      "papel": "gestor",
+      "portaria": null
+     },
+     {
+      "ate": null,
+      "conta": true,
+      "desde": "2027-01-02",
+      "id": "00000000-0000-4000-8000-000000000021",
+      "nome": "Fábio Fiscal",
+      "papel": "fiscal",
+      "portaria": null
+     }
+    ],
+    "pode": {
+     "corrigir": false,
+     "gerir": false,
+     "registrar": true
+    },
+    "quem_paga": [
+     "asl-fase-2"
+    ],
+    "sei": null,
+    "sem_usado": 0,
+    "setor": null,
+    "setor_id": null,
+    "tem_entrega": false,
+    "terceirizado": false,
+    "tipo": "unica",
+    "ultima": null,
+    "um": {
+     "quantidade": 1.0,
+     "saldo": 1.0,
+     "unidade": "unidades"
+    },
+    "valor": 240000.0,
+    "valor_mensal": null,
+    "versao": 1,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000007": {
+    "acaba": null,
+    "empresa": "Internet Exemplo",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "fim": "2027-09-14",
+    "fiscais": [],
+    "gestores": [],
+    "id": "00000000-0000-4000-8000-000000000007",
+    "inicio": "2026-09-15",
+    "itens": 0,
+    "lista": [],
+    "numero": "044/2026",
+    "objeto": "Internet das unidades",
+    "papel": "resumo",
+    "pct": null,
+    "pode": {
+     "corrigir": false,
+     "gerir": false,
+     "registrar": false
+    },
+    "sem_usado": 0,
+    "setor": null,
+    "terceirizado": false,
+    "tipo": "mensal",
+    "ultima": null,
+    "um": null,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000008": {
+    "acaba": {
+     "em": "2028-04-25",
+     "item": "Passagens aéreas"
+    },
+    "empresa": "Viagens Exemplo",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "fim": "2027-05-31",
+    "fiscais": [
+     "Ivo Infraestrutura"
+    ],
+    "gestores": [
+     "Gilda Sem Conta"
+    ],
+    "id": "00000000-0000-4000-8000-000000000008",
+    "inicio": "2026-06-01",
+    "itens": 1,
+    "lista": [
+     {
+      "acaba_em": "2028-04-25",
+      "descricao": "Passagens aéreas",
+      "id": "00000000-0000-4000-8000-000000000013",
+      "pct": 31.0,
+      "por_valor": true,
+      "usado_antes": true
+     }
+    ],
+    "numero": "050/2026",
+    "objeto": "Passagens aéreas",
+    "papel": "resumo",
+    "pct": 31.0,
+    "pode": {
+     "corrigir": false,
+     "gerir": false,
+     "registrar": false
+    },
+    "sem_usado": 0,
+    "setor": null,
+    "terceirizado": false,
+    "tipo": "consumo",
+    "ultima": null,
+    "um": {
+     "por_valor": true
+    },
+    "zerados": 0
+   }
+  }
+ },
+ "gere": {
+  "contas": [
+   {
+    "id": "00000000-0000-0000-0000-000000000019",
+    "nome": "Agda da Água",
+    "setor": null
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000018",
+    "nome": "Bela do Biomonitor",
+    "setor": null
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000005",
+    "nome": "Beto Nunes",
+    "setor": "DEBIO"
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000006",
+    "nome": "Bia Castro",
+    "setor": "DEBIO"
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000002",
+    "nome": "Carlos Lima",
+    "setor": "DEUC"
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000031",
+    "nome": "Davi Diretor",
+    "setor": "DAF"
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000001",
+    "nome": "Diana Prado",
+    "setor": "DIMA"
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000014",
+    "nome": "Dora da DAF",
+    "setor": "DAF"
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000016",
+    "nome": "Fabio Fundo",
+    "setor": null
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000017",
+    "nome": "Fred da Frota",
+    "setor": null
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000011",
+    "nome": "Fábio Fiscal",
+    "setor": "DAF"
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000004",
+    "nome": "Gilda Rocha",
+    "setor": "DEUC"
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000030",
+    "nome": "Lia Contratos",
+    "setor": "DAF"
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000010",
+    "nome": "Lia Sem Setor",
+    "setor": null
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000008",
+    "nome": "Nilo Sem Acesso",
+    "setor": "DEUC"
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000015",
+    "nome": "Paula Patrimônio",
+    "setor": "DAF"
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000032",
+    "nome": "Paula Pessoal",
+    "setor": "DAF"
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000012",
+    "nome": "Sara Dias",
+    "setor": "DAF"
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000027",
+    "nome": "Sergio Secretário",
+    "setor": "SECRETARIA"
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000007",
+    "nome": "Sofia Reis",
+    "setor": null
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000003",
+    "nome": "Tiago Melo",
+    "setor": "DEUC"
+   }
+  ],
+  "dados": {
+   "contratos": [
+    {
+     "acaba": null,
+     "empresa": "Gás do Exemplo",
+     "encerrado_em": "2026-01-09",
+     "entrega_ate": null,
+     "faltas": [],
+     "fim": "2026-01-09",
+     "fiscais": [],
+     "gestores": [],
+     "id": "00000000-0000-4000-8000-000000000001",
+     "inicio": "2025-01-10",
+     "itens": 0,
+     "meu": false,
+     "numero": "001/2025",
+     "objeto": "Gás de cozinha",
+     "papel": "gere",
+     "pct": null,
+     "quem_paga": [
+      "sema"
+     ],
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "consumo",
+     "ultima": null,
+     "um": null,
+     "zerados": 0
+    },
+    {
+     "acaba": null,
+     "empresa": "Impressoras Exemplo",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "faltas": [
+      "gestor"
+     ],
+     "fim": "2026-12-20",
+     "fiscais": [
+      "Ivo Infraestrutura"
+     ],
+     "gestores": [],
+     "id": "00000000-0000-4000-8000-000000000003",
+     "inicio": "2024-12-21",
+     "itens": 0,
+     "meu": false,
+     "numero": "007/2024",
+     "objeto": "Locação de impressoras",
+     "papel": "gere",
+     "pct": null,
+     "quem_paga": [
+      "sema"
+     ],
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "mensal",
+     "ultima": null,
+     "um": null,
+     "zerados": 0
+    },
+    {
+     "acaba": null,
+     "empresa": "Internet Exemplo",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "faltas": [
+      "fiscal",
+      "gestor"
+     ],
+     "fim": "2027-09-14",
+     "fiscais": [],
+     "gestores": [],
+     "id": "00000000-0000-4000-8000-000000000007",
+     "inicio": "2026-09-15",
+     "itens": 0,
+     "meu": false,
+     "numero": "044/2026",
+     "objeto": "Internet das unidades",
+     "papel": "gere",
+     "pct": null,
+     "quem_paga": [
+      "sema"
+     ],
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "mensal",
+     "ultima": null,
+     "um": null,
+     "zerados": 0
+    },
+    {
+     "acaba": null,
+     "empresa": "Limpa Exemplo Serviços",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "faltas": [],
+     "fim": "2027-02-12",
+     "fiscais": [
+      "Ivo Infraestrutura"
+     ],
+     "gestores": [
+      "Gilda Sem Conta"
+     ],
+     "id": "00000000-0000-4000-8000-000000000002",
+     "inicio": "2025-02-13",
+     "itens": 0,
+     "meu": false,
+     "numero": "002/2025",
+     "objeto": "Limpeza e conservação da sede",
+     "papel": "gere",
+     "pct": null,
+     "quem_paga": [
+      "sema"
+     ],
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": true,
+     "tipo": "mensal",
+     "ultima": null,
+     "um": null,
+     "zerados": 0
+    },
+    {
+     "acaba": null,
+     "empresa": "Papelaria Exemplo",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "faltas": [
+      "usado"
+     ],
+     "fim": "2027-08-31",
+     "fiscais": [
+      "Fábio Fiscal"
+     ],
+     "gestores": [
+      "Gilda Sem Conta"
+     ],
+     "id": "00000000-0000-4000-8000-000000000005",
+     "inicio": "2026-03-01",
+     "itens": 2,
+     "meu": false,
+     "numero": "021/2026",
+     "objeto": "Material de expediente",
+     "papel": "gere",
+     "pct": 0.0,
+     "quem_paga": [
+      "sema"
+     ],
+     "sem_usado": 2,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "consumo",
+     "ultima": null,
+     "um": null,
+     "zerados": 0
+    },
+    {
+     "acaba": null,
+     "empresa": "Veículos Exemplo S.A.",
+     "encerrado_em": null,
+     "entrega_ate": "2026-12-28",
+     "faltas": [],
+     "fim": "2027-10-08",
+     "fiscais": [
+      "Fábio Fiscal"
+     ],
+     "gestores": [
+      "Gilda Sem Conta"
+     ],
+     "id": "00000000-0000-4000-8000-000000000006",
+     "inicio": "2026-10-09",
+     "itens": 1,
+     "meu": false,
+     "numero": "031/2026",
+     "objeto": "Caminhonete 4x4, cabine dupla",
+     "papel": "gere",
+     "pct": 0.0,
+     "quem_paga": [
+      "asl-fase-2"
+     ],
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "unica",
+     "ultima": null,
+     "um": {
+      "quantidade": 1.0,
+      "saldo": 1.0,
+      "unidade": "unidades"
+     },
+     "zerados": 0
+    },
+    {
+     "acaba": {
+      "em": "2028-04-25",
+      "item": "Passagens aéreas"
+     },
+     "empresa": "Viagens Exemplo",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "faltas": [],
+     "fim": "2027-05-31",
+     "fiscais": [
+      "Ivo Infraestrutura"
+     ],
+     "gestores": [
+      "Gilda Sem Conta"
+     ],
+     "id": "00000000-0000-4000-8000-000000000008",
+     "inicio": "2026-06-01",
+     "itens": 1,
+     "meu": false,
+     "numero": "050/2026",
+     "objeto": "Passagens aéreas",
+     "papel": "gere",
+     "pct": 31.0,
+     "quem_paga": [
+      "rem",
+      "sema"
+     ],
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "consumo",
+     "ultima": null,
+     "um": {
+      "por_valor": true
+     },
+     "zerados": 0
+    },
+    {
+     "acaba": {
+      "em": "2027-02-18",
+      "item": "Galão de 20 litros"
+     },
+     "empresa": "Águas do Exemplo Ltda.",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "faltas": [],
+     "fim": "2027-06-30",
+     "fiscais": [
+      "Fábio Fiscal"
+     ],
+     "gestores": [
+      "Gilda Sem Conta"
+     ],
+     "id": "00000000-0000-4000-8000-000000000004",
+     "inicio": "2026-07-01",
+     "itens": 1,
+     "meu": false,
+     "numero": "010/2026",
+     "objeto": "Água mineral em galões de 20 litros",
+     "papel": "gere",
+     "pct": 80.0,
+     "quem_paga": [
+      "sema"
+     ],
+     "sem_usado": 0,
+     "setor": "DEUC",
+     "terceirizado": false,
+     "tipo": "consumo",
+     "ultima": "2026-12-22",
+     "um": {
+      "quantidade": 1200.0,
+      "saldo": 240.0,
+      "unidade": "galões"
+     },
+     "zerados": 0
+    }
+   ],
+   "cuidadores": null,
+   "eu": {
+    "chefe": false,
+    "gere": true,
+    "id": "00000000-0000-0000-0000-000000000030",
+    "super": false
+   },
+   "hoje": "2027-01-02",
+   "projetos": [
+    {
+     "ativo": true,
+     "id": "fundo-amazonia",
+     "nome": "Fundo Amazônia"
+    },
+    {
+     "ativo": true,
+     "id": "asl-fase-2",
+     "nome": "ASL Fase 2"
+    },
+    {
+     "ativo": true,
+     "id": "rem",
+     "nome": "REM"
+    },
+    {
+     "ativo": true,
+     "id": "progestao",
+     "nome": "Progestão"
+    },
+    {
+     "ativo": true,
+     "id": "fundo-clima",
+     "nome": "Fundo Clima"
+    }
+   ],
+   "setores": [
+    {
+     "id": "09e9f690-830c-7763-abeb-517fcebecffd",
+     "nome": "Assessoria de Planejamento e Convênios",
+     "sigla": "ASPLAC"
+    },
+    {
+     "id": "892c43a7-7506-9af3-b6cb-0693a6eb1814",
+     "nome": "Departamento de Biodiversidade",
+     "sigla": "DEBIO"
+    },
+    {
+     "id": "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9",
+     "nome": "Departamento de UCs",
+     "sigla": "DEUC"
+    },
+    {
+     "id": "9bd0e027-d7e8-2b5a-7b84-bfc62033330e",
+     "nome": "Diretoria de Administração",
+     "sigla": "DAF"
+    },
+    {
+     "id": "30e232fe-4a64-4b16-1819-616f1ee7a80f",
+     "nome": "Diretoria de Meio Ambiente",
+     "sigla": "DIMA"
+    },
+    {
+     "id": "e23050eb-778b-100c-bded-b2c6a2105acf",
+     "nome": "Divisão de Gestão de Pessoas",
+     "sigla": "DIGEP"
+    },
+    {
+     "id": "eb050ff9-4238-4c56-a09c-2a913dddb2fd",
+     "nome": "Divisão de Licitações e Contratos",
+     "sigla": "DILIC"
+    },
+    {
+     "id": "255640fd-74cd-e356-27f3-208e6aba31fc",
+     "nome": "Divisão de Tecnologia da Informação",
+     "sigla": "DITEC"
+    },
+    {
+     "id": "eef4d4bf-4972-6e27-aecf-9f53a4bf7787",
+     "nome": "Divisão de UCs",
+     "sigla": "DUC"
+    },
+    {
+     "id": "9711480b-985b-4559-f772-a11685af1d03",
+     "nome": "Núcleo Lago do Amapá",
+     "sigla": "UC-009"
+    },
+    {
+     "id": "c82c1ece-ac73-cf0e-63a2-8f4bba05f301",
+     "nome": "Secretaria",
+     "sigla": "SECRETARIA"
+    }
+   ]
+  },
+  "fichas": {
+   "00000000-0000-4000-8000-000000000001": {
+    "acaba": null,
+    "arquivos": [],
+    "cnpj": null,
+    "empresa": "Gás do Exemplo",
+    "encerrado_em": "2026-01-09",
+    "entrega_ate": null,
+    "entregas": [],
+    "equipe": null,
+    "faltas": [],
+    "fim": "2026-01-09",
+    "fiscais": [],
+    "fonte": null,
+    "gestores": [],
+    "historico": [
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": "Acabou o prazo",
+      "quem": "Lia Contratos",
+      "texto": "encerrou o contrato em 09/01/2026"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o contrato"
+     }
+    ],
+    "id": "00000000-0000-4000-8000-000000000001",
+    "inicio": "2025-01-10",
+    "itens": 0,
+    "lista": [],
+    "meu": false,
+    "numero": "001/2025",
+    "objeto": "Gás de cozinha",
+    "observacao": null,
+    "origem": null,
+    "papel": "gere",
+    "pct": null,
+    "pessoas": [],
+    "pode": {
+     "corrigir": true,
+     "gerir": true,
+     "registrar": true
+    },
+    "quem_paga": [
+     "sema"
+    ],
+    "sei": null,
+    "sem_usado": 0,
+    "setor": null,
+    "setor_id": null,
+    "tem_entrega": false,
+    "terceirizado": false,
+    "tipo": "consumo",
+    "ultima": null,
+    "um": null,
+    "valor": 3000.0,
+    "valor_mensal": null,
+    "versao": 2,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000002": {
+    "acaba": null,
+    "arquivos": [],
+    "cnpj": null,
+    "empresa": "Limpa Exemplo Serviços",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "entregas": [],
+    "equipe": {
+     "abre": false,
+     "pessoas": 0
+    },
+    "faltas": [],
+    "fim": "2027-02-12",
+    "fiscais": [
+     "Ivo Infraestrutura"
+    ],
+    "fonte": null,
+    "gestores": [
+     "Gilda Sem Conta"
+    ],
+    "historico": [
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Gilda Sem Conta como gestor(a)"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Ivo Infraestrutura como fiscal"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o contrato"
+     }
+    ],
+    "id": "00000000-0000-4000-8000-000000000002",
+    "inicio": "2025-02-13",
+    "itens": 0,
+    "lista": [],
+    "meu": false,
+    "numero": "002/2025",
+    "objeto": "Limpeza e conservação da sede",
+    "observacao": null,
+    "origem": null,
+    "papel": "gere",
+    "pct": null,
+    "pessoas": [
+     {
+      "ate": null,
+      "conta": false,
+      "desde": "2027-01-02",
+      "id": "00000000-0000-4000-8000-000000000015",
+      "nome": "Gilda Sem Conta",
+      "papel": "gestor",
+      "portaria": null
+     },
+     {
+      "ate": null,
+      "conta": false,
+      "desde": "2027-01-02",
+      "id": "00000000-0000-4000-8000-000000000014",
+      "nome": "Ivo Infraestrutura",
+      "papel": "fiscal",
+      "portaria": null
+     }
+    ],
+    "pode": {
+     "corrigir": true,
+     "gerir": true,
+     "registrar": true
+    },
+    "quem_paga": [
+     "sema"
+    ],
+    "sei": null,
+    "sem_usado": 0,
+    "setor": null,
+    "setor_id": null,
+    "tem_entrega": false,
+    "terceirizado": true,
+    "tipo": "mensal",
+    "ultima": null,
+    "um": null,
+    "valor": 432000.0,
+    "valor_mensal": 18000.0,
+    "versao": 1,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000003": {
+    "acaba": null,
+    "arquivos": [],
+    "cnpj": null,
+    "empresa": "Impressoras Exemplo",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "entregas": [],
+    "equipe": null,
+    "faltas": [
+     "gestor"
+    ],
+    "fim": "2026-12-20",
+    "fiscais": [
+     "Ivo Infraestrutura"
+    ],
+    "fonte": null,
+    "gestores": [],
+    "historico": [
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Ivo Infraestrutura como fiscal"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o contrato"
+     }
+    ],
+    "id": "00000000-0000-4000-8000-000000000003",
+    "inicio": "2024-12-21",
+    "itens": 0,
+    "lista": [],
+    "meu": false,
+    "numero": "007/2024",
+    "objeto": "Locação de impressoras",
+    "observacao": null,
+    "origem": null,
+    "papel": "gere",
+    "pct": null,
+    "pessoas": [
+     {
+      "ate": null,
+      "conta": false,
+      "desde": "2027-01-02",
+      "id": "00000000-0000-4000-8000-000000000016",
+      "nome": "Ivo Infraestrutura",
+      "papel": "fiscal",
+      "portaria": null
+     }
+    ],
+    "pode": {
+     "corrigir": true,
+     "gerir": true,
+     "registrar": true
+    },
+    "quem_paga": [
+     "sema"
+    ],
+    "sei": null,
+    "sem_usado": 0,
+    "setor": null,
+    "setor_id": null,
+    "tem_entrega": false,
+    "terceirizado": false,
+    "tipo": "mensal",
+    "ultima": null,
+    "um": null,
+    "valor": 60000.0,
+    "valor_mensal": null,
+    "versao": 1,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000004": {
+    "acaba": {
+     "em": "2027-02-18",
+     "item": "Galão de 20 litros"
+    },
+    "arquivos": [
+     {
+      "caminho": "00000000-0000-4000-8000-000000000004/11111111-1111-1111-1111-111111111111.pdf",
+      "em": "2027-01-02T10:00:00+00:00",
+      "entrega": "68a9e49b-bc88-c020-83a0-62a78ab3bf30",
+      "id": "00000000-0000-4000-8000-000000000026",
+      "meu": false,
+      "nome": "nota-4630.pdf",
+      "por": "Fábio Fiscal",
+      "tipo": "nota"
+     },
+     {
+      "caminho": "00000000-0000-4000-8000-000000000004/22222222-2222-2222-2222-222222222222.pdf",
+      "em": "2027-01-02T10:00:00+00:00",
+      "entrega": null,
+      "id": "00000000-0000-4000-8000-000000000025",
+      "meu": true,
+      "nome": "contrato-010-2026.pdf",
+      "por": "Lia Contratos",
+      "tipo": "contrato"
+     }
+    ],
+    "cnpj": "11222333000144",
+    "empresa": "Águas do Exemplo Ltda.",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "entregas": [
+     {
+      "anulada": "Registrada duas vezes",
+      "data": "2026-12-23",
+      "em": "2027-01-02T10:00:00+00:00",
+      "fora": null,
+      "id": "7ed21b04-c0dc-de1c-638e-5c8480ad0026",
+      "itens": [
+       {
+        "item": "Galão de 20 litros",
+        "por_valor": false,
+        "quantidade": 10.0,
+        "unidade": "galões"
+       }
+      ],
+      "local": null,
+      "meu": false,
+      "nota": null,
+      "observacao": null,
+      "por": "Fábio Fiscal"
+     },
+     {
+      "anulada": null,
+      "data": "2026-12-22",
+      "em": "2027-01-02T10:00:00+00:00",
+      "fora": null,
+      "id": "68a9e49b-bc88-c020-83a0-62a78ab3bf30",
+      "itens": [
+       {
+        "item": "Galão de 20 litros",
+        "por_valor": false,
+        "quantidade": 40.0,
+        "unidade": "galões"
+       }
+      ],
+      "local": null,
+      "meu": false,
+      "nota": "4630",
+      "observacao": "Dois galões vieram trincados e foram trocados na hora.",
+      "por": "Fábio Fiscal"
+     },
+     {
+      "anulada": null,
+      "data": "2026-12-10",
+      "em": "2027-01-02T10:00:00+00:00",
+      "fora": null,
+      "id": "cd3dc8b6-cffb-41e4-163d-cbd857ca87da",
+      "itens": [
+       {
+        "item": "Galão de 20 litros",
+        "por_valor": false,
+        "quantidade": 40.0,
+        "unidade": "galões"
+       }
+      ],
+      "local": "Almoxarifado",
+      "meu": false,
+      "nota": "4512",
+      "observacao": null,
+      "por": "Fábio Fiscal"
+     }
+    ],
+    "equipe": null,
+    "faltas": [],
+    "fim": "2027-06-30",
+    "fiscais": [
+     "Fábio Fiscal"
+    ],
+    "fonte": "Tesouro Estadual",
+    "gestores": [
+     "Gilda Sem Conta"
+    ],
+    "historico": [
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "guardou o documento \"contrato-010-2026.pdf\""
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "guardou o documento \"nota-4630.pdf\""
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": "Registrada duas vezes",
+      "quem": "Fábio Fiscal",
+      "texto": "anulou a entrega de 23/12/2026"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "registrou a entrega de 23/12/2026: 10 galões de Galão de 20 litros"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "registrou a entrega de 22/12/2026, nota 4630: 40 galões de Galão de 20 litros"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "registrou a entrega de 10/12/2026, nota 4512: 40 galões de Galão de 20 litros"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Gilda Sem Conta como gestor(a), Portaria nº 5/2026"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Fábio Fiscal como fiscal, Portaria nº 5/2026"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o item Galão de 20 litros, 1.200 galões"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o contrato"
+     }
+    ],
+    "id": "00000000-0000-4000-8000-000000000004",
+    "inicio": "2026-07-01",
+    "itens": 1,
+    "lista": [
+     {
+      "acaba_em": "2027-02-18",
+      "descricao": "Galão de 20 litros",
+      "id": "00000000-0000-4000-8000-000000000009",
+      "por_valor": false,
+      "preco": 10.0,
+      "quantidade": 1200.0,
+      "saldo": 240.0,
+      "ultima": "2026-12-22",
+      "unidade": "galões",
+      "usado": 960.0,
+      "usado_antes": 880.0,
+      "versao": 1
+     }
+    ],
+    "meu": false,
+    "numero": "010/2026",
+    "objeto": "Água mineral em galões de 20 litros",
+    "observacao": null,
+    "origem": "Pregão nº 3/2026",
+    "papel": "gere",
+    "pct": 80.0,
+    "pessoas": [
+     {
+      "ate": null,
+      "conta": false,
+      "desde": "2026-07-05",
+      "id": "00000000-0000-4000-8000-000000000018",
+      "nome": "Gilda Sem Conta",
+      "papel": "gestor",
+      "portaria": "Portaria nº 5/2026"
+     },
+     {
+      "ate": null,
+      "conta": true,
+      "desde": "2026-07-05",
+      "id": "00000000-0000-4000-8000-000000000017",
+      "nome": "Fábio Fiscal",
+      "papel": "fiscal",
+      "portaria": "Portaria nº 5/2026"
+     }
+    ],
+    "pode": {
+     "corrigir": false,
+     "gerir": true,
+     "registrar": true
+    },
+    "quem_paga": [
+     "sema"
+    ],
+    "sei": "0000.000010/2026-10",
+    "sem_usado": 0,
+    "setor": "DEUC",
+    "setor_id": "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9",
+    "tem_entrega": true,
+    "terceirizado": false,
+    "tipo": "consumo",
+    "ultima": "2026-12-22",
+    "um": {
+     "quantidade": 1200.0,
+     "saldo": 240.0,
+     "unidade": "galões"
+    },
+    "valor": 12000.0,
+    "valor_mensal": null,
+    "versao": 1,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000005": {
+    "acaba": null,
+    "arquivos": [],
+    "cnpj": null,
+    "empresa": "Papelaria Exemplo",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "entregas": [],
+    "equipe": null,
+    "faltas": [
+     "usado"
+    ],
+    "fim": "2027-08-31",
+    "fiscais": [
+     "Fábio Fiscal"
+    ],
+    "fonte": null,
+    "gestores": [
+     "Gilda Sem Conta"
+    ],
+    "historico": [
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Gilda Sem Conta como gestor(a)"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Fábio Fiscal como fiscal"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o item Caneta azul, 1.000 unidades"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o item Resma A4, 300 resmas"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o contrato"
+     }
+    ],
+    "id": "00000000-0000-4000-8000-000000000005",
+    "inicio": "2026-03-01",
+    "itens": 2,
+    "lista": [
+     {
+      "acaba_em": null,
+      "descricao": "Resma A4",
+      "id": "00000000-0000-4000-8000-000000000010",
+      "por_valor": false,
+      "preco": 25.0,
+      "quantidade": 300.0,
+      "saldo": 300.0,
+      "ultima": null,
+      "unidade": "resmas",
+      "usado": 0,
+      "usado_antes": null,
+      "versao": 1
+     },
+     {
+      "acaba_em": null,
+      "descricao": "Caneta azul",
+      "id": "00000000-0000-4000-8000-000000000011",
+      "por_valor": false,
+      "preco": 1.5,
+      "quantidade": 1000.0,
+      "saldo": 1000.0,
+      "ultima": null,
+      "unidade": "unidades",
+      "usado": 0,
+      "usado_antes": null,
+      "versao": 1
+     }
+    ],
+    "meu": false,
+    "numero": "021/2026",
+    "objeto": "Material de expediente",
+    "observacao": null,
+    "origem": null,
+    "papel": "gere",
+    "pct": 0.0,
+    "pessoas": [
+     {
+      "ate": null,
+      "conta": false,
+      "desde": "2027-01-02",
+      "id": "00000000-0000-4000-8000-000000000020",
+      "nome": "Gilda Sem Conta",
+      "papel": "gestor",
+      "portaria": null
+     },
+     {
+      "ate": null,
+      "conta": true,
+      "desde": "2027-01-02",
+      "id": "00000000-0000-4000-8000-000000000019",
+      "nome": "Fábio Fiscal",
+      "papel": "fiscal",
+      "portaria": null
+     }
+    ],
+    "pode": {
+     "corrigir": true,
+     "gerir": true,
+     "registrar": true
+    },
+    "quem_paga": [
+     "sema"
+    ],
+    "sei": null,
+    "sem_usado": 2,
+    "setor": null,
+    "setor_id": null,
+    "tem_entrega": false,
+    "terceirizado": false,
+    "tipo": "consumo",
+    "ultima": null,
+    "um": null,
+    "valor": 9000.0,
+    "valor_mensal": null,
+    "versao": 1,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000006": {
+    "acaba": null,
+    "arquivos": [],
+    "cnpj": null,
+    "empresa": "Veículos Exemplo S.A.",
+    "encerrado_em": null,
+    "entrega_ate": "2026-12-28",
+    "entregas": [],
+    "equipe": null,
+    "faltas": [],
+    "fim": "2027-10-08",
+    "fiscais": [
+     "Fábio Fiscal"
+    ],
+    "fonte": null,
+    "gestores": [
+     "Gilda Sem Conta"
+    ],
+    "historico": [
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Gilda Sem Conta como gestor(a)"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Fábio Fiscal como fiscal"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o item Caminhonete 4x4, 1 unidades"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o contrato"
+     }
+    ],
+    "id": "00000000-0000-4000-8000-000000000006",
+    "inicio": "2026-10-09",
+    "itens": 1,
+    "lista": [
+     {
+      "acaba_em": null,
+      "descricao": "Caminhonete 4x4",
+      "id": "00000000-0000-4000-8000-000000000012",
+      "por_valor": false,
+      "preco": 240000.0,
+      "quantidade": 1.0,
+      "saldo": 1.0,
+      "ultima": null,
+      "unidade": "unidades",
+      "usado": 0.0,
+      "usado_antes": 0.0,
+      "versao": 1
+     }
+    ],
+    "meu": false,
+    "numero": "031/2026",
+    "objeto": "Caminhonete 4x4, cabine dupla",
+    "observacao": null,
+    "origem": null,
+    "papel": "gere",
+    "pct": 0.0,
+    "pessoas": [
+     {
+      "ate": null,
+      "conta": false,
+      "desde": "2027-01-02",
+      "id": "00000000-0000-4000-8000-000000000022",
+      "nome": "Gilda Sem Conta",
+      "papel": "gestor",
+      "portaria": null
+     },
+     {
+      "ate": null,
+      "conta": true,
+      "desde": "2027-01-02",
+      "id": "00000000-0000-4000-8000-000000000021",
+      "nome": "Fábio Fiscal",
+      "papel": "fiscal",
+      "portaria": null
+     }
+    ],
+    "pode": {
+     "corrigir": true,
+     "gerir": true,
+     "registrar": true
+    },
+    "quem_paga": [
+     "asl-fase-2"
+    ],
+    "sei": null,
+    "sem_usado": 0,
+    "setor": null,
+    "setor_id": null,
+    "tem_entrega": false,
+    "terceirizado": false,
+    "tipo": "unica",
+    "ultima": null,
+    "um": {
+     "quantidade": 1.0,
+     "saldo": 1.0,
+     "unidade": "unidades"
+    },
+    "valor": 240000.0,
+    "valor_mensal": null,
+    "versao": 1,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000007": {
+    "acaba": null,
+    "arquivos": [],
+    "cnpj": null,
+    "empresa": "Internet Exemplo",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "entregas": [],
+    "equipe": null,
+    "faltas": [
+     "fiscal",
+     "gestor"
+    ],
+    "fim": "2027-09-14",
+    "fiscais": [],
+    "fonte": null,
+    "gestores": [],
+    "historico": [
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o contrato"
+     }
+    ],
+    "id": "00000000-0000-4000-8000-000000000007",
+    "inicio": "2026-09-15",
+    "itens": 0,
+    "lista": [],
+    "meu": false,
+    "numero": "044/2026",
+    "objeto": "Internet das unidades",
+    "observacao": null,
+    "origem": null,
+    "papel": "gere",
+    "pct": null,
+    "pessoas": [],
+    "pode": {
+     "corrigir": true,
+     "gerir": true,
+     "registrar": true
+    },
+    "quem_paga": [
+     "sema"
+    ],
+    "sei": null,
+    "sem_usado": 0,
+    "setor": null,
+    "setor_id": null,
+    "tem_entrega": false,
+    "terceirizado": false,
+    "tipo": "mensal",
+    "ultima": null,
+    "um": null,
+    "valor": 38400.0,
+    "valor_mensal": null,
+    "versao": 1,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000008": {
+    "acaba": {
+     "em": "2028-04-25",
+     "item": "Passagens aéreas"
+    },
+    "arquivos": [],
+    "cnpj": null,
+    "empresa": "Viagens Exemplo",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "entregas": [],
+    "equipe": null,
+    "faltas": [],
+    "fim": "2027-05-31",
+    "fiscais": [
+     "Ivo Infraestrutura"
+    ],
+    "fonte": null,
+    "gestores": [
+     "Gilda Sem Conta"
+    ],
+    "historico": [
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Gilda Sem Conta como gestor(a)"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Ivo Infraestrutura como fiscal"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o item Passagens aéreas, R$ 200.000,00"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o contrato"
+     }
+    ],
+    "id": "00000000-0000-4000-8000-000000000008",
+    "inicio": "2026-06-01",
+    "itens": 1,
+    "lista": [
+     {
+      "acaba_em": "2028-04-25",
+      "descricao": "Passagens aéreas",
+      "id": "00000000-0000-4000-8000-000000000013",
+      "por_valor": true,
+      "preco": 1.0,
+      "quantidade": 200000.0,
+      "saldo": 138000.0,
+      "ultima": null,
+      "unidade": "R$",
+      "usado": 62000.0,
+      "usado_antes": 62000.0,
+      "versao": 1
+     }
+    ],
+    "meu": false,
+    "numero": "050/2026",
+    "objeto": "Passagens aéreas",
+    "observacao": null,
+    "origem": null,
+    "papel": "gere",
+    "pct": 31.0,
+    "pessoas": [
+     {
+      "ate": null,
+      "conta": false,
+      "desde": "2027-01-02",
+      "id": "00000000-0000-4000-8000-000000000024",
+      "nome": "Gilda Sem Conta",
+      "papel": "gestor",
+      "portaria": null
+     },
+     {
+      "ate": null,
+      "conta": false,
+      "desde": "2027-01-02",
+      "id": "00000000-0000-4000-8000-000000000023",
+      "nome": "Ivo Infraestrutura",
+      "papel": "fiscal",
+      "portaria": null
+     }
+    ],
+    "pode": {
+     "corrigir": true,
+     "gerir": true,
+     "registrar": true
+    },
+    "quem_paga": [
+     "rem",
+     "sema"
+    ],
+    "sei": null,
+    "sem_usado": 0,
+    "setor": null,
+    "setor_id": null,
+    "tem_entrega": false,
+    "terceirizado": false,
+    "tipo": "consumo",
+    "ultima": null,
+    "um": {
+     "por_valor": true
+    },
+    "valor": 200000.0,
+    "valor_mensal": null,
+    "versao": 1,
+    "zerados": 0
+   }
+  }
+ },
+ "resumo": {
+  "contas": [],
+  "dados": {
+   "contratos": [
+    {
+     "acaba": null,
+     "empresa": "Gás do Exemplo",
+     "encerrado_em": "2026-01-09",
+     "entrega_ate": null,
+     "fim": "2026-01-09",
+     "fiscais": [],
+     "gestores": [],
+     "id": "00000000-0000-4000-8000-000000000001",
+     "inicio": "2025-01-10",
+     "itens": 0,
+     "numero": "001/2025",
+     "objeto": "Gás de cozinha",
+     "papel": "resumo",
+     "pct": null,
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "consumo",
+     "ultima": null,
+     "um": null,
+     "zerados": 0
+    },
+    {
+     "acaba": null,
+     "empresa": "Impressoras Exemplo",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "fim": "2026-12-20",
+     "fiscais": [
+      "Ivo Infraestrutura"
+     ],
+     "gestores": [],
+     "id": "00000000-0000-4000-8000-000000000003",
+     "inicio": "2024-12-21",
+     "itens": 0,
+     "numero": "007/2024",
+     "objeto": "Locação de impressoras",
+     "papel": "resumo",
+     "pct": null,
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "mensal",
+     "ultima": null,
+     "um": null,
+     "zerados": 0
+    },
+    {
+     "acaba": null,
+     "empresa": "Internet Exemplo",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "fim": "2027-09-14",
+     "fiscais": [],
+     "gestores": [],
+     "id": "00000000-0000-4000-8000-000000000007",
+     "inicio": "2026-09-15",
+     "itens": 0,
+     "numero": "044/2026",
+     "objeto": "Internet das unidades",
+     "papel": "resumo",
+     "pct": null,
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "mensal",
+     "ultima": null,
+     "um": null,
+     "zerados": 0
+    },
+    {
+     "acaba": null,
+     "empresa": "Limpa Exemplo Serviços",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "fim": "2027-02-12",
+     "fiscais": [
+      "Ivo Infraestrutura"
+     ],
+     "gestores": [
+      "Gilda Sem Conta"
+     ],
+     "id": "00000000-0000-4000-8000-000000000002",
+     "inicio": "2025-02-13",
+     "itens": 0,
+     "numero": "002/2025",
+     "objeto": "Limpeza e conservação da sede",
+     "papel": "resumo",
+     "pct": null,
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": true,
+     "tipo": "mensal",
+     "ultima": null,
+     "um": null,
+     "zerados": 0
+    },
+    {
+     "acaba": null,
+     "empresa": "Papelaria Exemplo",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "fim": "2027-08-31",
+     "fiscais": [
+      "Fábio Fiscal"
+     ],
+     "gestores": [
+      "Gilda Sem Conta"
+     ],
+     "id": "00000000-0000-4000-8000-000000000005",
+     "inicio": "2026-03-01",
+     "itens": 2,
+     "numero": "021/2026",
+     "objeto": "Material de expediente",
+     "papel": "resumo",
+     "pct": 0.0,
+     "sem_usado": 2,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "consumo",
+     "ultima": null,
+     "um": null,
+     "zerados": 0
+    },
+    {
+     "acaba": null,
+     "empresa": "Veículos Exemplo S.A.",
+     "encerrado_em": null,
+     "entrega_ate": "2026-12-28",
+     "fim": "2027-10-08",
+     "fiscais": [
+      "Fábio Fiscal"
+     ],
+     "gestores": [
+      "Gilda Sem Conta"
+     ],
+     "id": "00000000-0000-4000-8000-000000000006",
+     "inicio": "2026-10-09",
+     "itens": 1,
+     "numero": "031/2026",
+     "objeto": "Caminhonete 4x4, cabine dupla",
+     "papel": "resumo",
+     "pct": 0.0,
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "unica",
+     "ultima": null,
+     "um": {
+      "quantidade": 1.0,
+      "saldo": 1.0,
+      "unidade": "unidades"
+     },
+     "zerados": 0
+    },
+    {
+     "acaba": {
+      "em": "2028-04-25",
+      "item": "Passagens aéreas"
+     },
+     "empresa": "Viagens Exemplo",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "fim": "2027-05-31",
+     "fiscais": [
+      "Ivo Infraestrutura"
+     ],
+     "gestores": [
+      "Gilda Sem Conta"
+     ],
+     "id": "00000000-0000-4000-8000-000000000008",
+     "inicio": "2026-06-01",
+     "itens": 1,
+     "numero": "050/2026",
+     "objeto": "Passagens aéreas",
+     "papel": "resumo",
+     "pct": 31.0,
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "consumo",
+     "ultima": null,
+     "um": {
+      "por_valor": true
+     },
+     "zerados": 0
+    },
+    {
+     "acaba": {
+      "em": "2027-02-18",
+      "item": "Galão de 20 litros"
+     },
+     "empresa": "Águas do Exemplo Ltda.",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "fim": "2027-06-30",
+     "fiscais": [
+      "Fábio Fiscal"
+     ],
+     "gestores": [
+      "Gilda Sem Conta"
+     ],
+     "id": "00000000-0000-4000-8000-000000000004",
+     "inicio": "2026-07-01",
+     "itens": 1,
+     "numero": "010/2026",
+     "objeto": "Água mineral em galões de 20 litros",
+     "papel": "resumo",
+     "pct": 80.0,
+     "sem_usado": 0,
+     "setor": "DEUC",
+     "terceirizado": false,
+     "tipo": "consumo",
+     "ultima": "2026-12-22",
+     "um": {
+      "quantidade": 1200.0,
+      "saldo": 240.0,
+      "unidade": "galões"
+     },
+     "zerados": 0
+    }
+   ],
+   "cuidadores": null,
+   "eu": {
+    "chefe": false,
+    "gere": false,
+    "id": "00000000-0000-0000-0000-000000000010",
+    "super": false
+   },
+   "hoje": "2027-01-02",
+   "projetos": [
+    {
+     "ativo": true,
+     "id": "fundo-amazonia",
+     "nome": "Fundo Amazônia"
+    },
+    {
+     "ativo": true,
+     "id": "asl-fase-2",
+     "nome": "ASL Fase 2"
+    },
+    {
+     "ativo": true,
+     "id": "rem",
+     "nome": "REM"
+    },
+    {
+     "ativo": true,
+     "id": "progestao",
+     "nome": "Progestão"
+    },
+    {
+     "ativo": true,
+     "id": "fundo-clima",
+     "nome": "Fundo Clima"
+    }
+   ],
+   "setores": null
+  },
+  "fichas": {
+   "00000000-0000-4000-8000-000000000001": {
+    "acaba": null,
+    "empresa": "Gás do Exemplo",
+    "encerrado_em": "2026-01-09",
+    "entrega_ate": null,
+    "fim": "2026-01-09",
+    "fiscais": [],
+    "gestores": [],
+    "id": "00000000-0000-4000-8000-000000000001",
+    "inicio": "2025-01-10",
+    "itens": 0,
+    "lista": [],
+    "numero": "001/2025",
+    "objeto": "Gás de cozinha",
+    "papel": "resumo",
+    "pct": null,
+    "pode": {
+     "corrigir": false,
+     "gerir": false,
+     "registrar": false
+    },
+    "sem_usado": 0,
+    "setor": null,
+    "terceirizado": false,
+    "tipo": "consumo",
+    "ultima": null,
+    "um": null,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000002": {
+    "acaba": null,
+    "empresa": "Limpa Exemplo Serviços",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "fim": "2027-02-12",
+    "fiscais": [
+     "Ivo Infraestrutura"
+    ],
+    "gestores": [
+     "Gilda Sem Conta"
+    ],
+    "id": "00000000-0000-4000-8000-000000000002",
+    "inicio": "2025-02-13",
+    "itens": 0,
+    "lista": [],
+    "numero": "002/2025",
+    "objeto": "Limpeza e conservação da sede",
+    "papel": "resumo",
+    "pct": null,
+    "pode": {
+     "corrigir": false,
+     "gerir": false,
+     "registrar": false
+    },
+    "sem_usado": 0,
+    "setor": null,
+    "terceirizado": true,
+    "tipo": "mensal",
+    "ultima": null,
+    "um": null,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000003": {
+    "acaba": null,
+    "empresa": "Impressoras Exemplo",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "fim": "2026-12-20",
+    "fiscais": [
+     "Ivo Infraestrutura"
+    ],
+    "gestores": [],
+    "id": "00000000-0000-4000-8000-000000000003",
+    "inicio": "2024-12-21",
+    "itens": 0,
+    "lista": [],
+    "numero": "007/2024",
+    "objeto": "Locação de impressoras",
+    "papel": "resumo",
+    "pct": null,
+    "pode": {
+     "corrigir": false,
+     "gerir": false,
+     "registrar": false
+    },
+    "sem_usado": 0,
+    "setor": null,
+    "terceirizado": false,
+    "tipo": "mensal",
+    "ultima": null,
+    "um": null,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000004": {
+    "acaba": {
+     "em": "2027-02-18",
+     "item": "Galão de 20 litros"
+    },
+    "empresa": "Águas do Exemplo Ltda.",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "fim": "2027-06-30",
+    "fiscais": [
+     "Fábio Fiscal"
+    ],
+    "gestores": [
+     "Gilda Sem Conta"
+    ],
+    "id": "00000000-0000-4000-8000-000000000004",
+    "inicio": "2026-07-01",
+    "itens": 1,
+    "lista": [
+     {
+      "acaba_em": "2027-02-18",
+      "descricao": "Galão de 20 litros",
+      "id": "00000000-0000-4000-8000-000000000009",
+      "pct": 80.0,
+      "por_valor": false,
+      "quantidade": 1200.0,
+      "saldo": 240.0,
+      "unidade": "galões",
+      "usado": 960.0,
+      "usado_antes": true
+     }
+    ],
+    "numero": "010/2026",
+    "objeto": "Água mineral em galões de 20 litros",
+    "papel": "resumo",
+    "pct": 80.0,
+    "pode": {
+     "corrigir": false,
+     "gerir": false,
+     "registrar": false
+    },
+    "sem_usado": 0,
+    "setor": "DEUC",
+    "terceirizado": false,
+    "tipo": "consumo",
+    "ultima": "2026-12-22",
+    "um": {
+     "quantidade": 1200.0,
+     "saldo": 240.0,
+     "unidade": "galões"
+    },
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000005": {
+    "acaba": null,
+    "empresa": "Papelaria Exemplo",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "fim": "2027-08-31",
+    "fiscais": [
+     "Fábio Fiscal"
+    ],
+    "gestores": [
+     "Gilda Sem Conta"
+    ],
+    "id": "00000000-0000-4000-8000-000000000005",
+    "inicio": "2026-03-01",
+    "itens": 2,
+    "lista": [
+     {
+      "acaba_em": null,
+      "descricao": "Resma A4",
+      "id": "00000000-0000-4000-8000-000000000010",
+      "pct": 0.0,
+      "por_valor": false,
+      "quantidade": 300.0,
+      "saldo": 300.0,
+      "unidade": "resmas",
+      "usado": 0,
+      "usado_antes": false
+     },
+     {
+      "acaba_em": null,
+      "descricao": "Caneta azul",
+      "id": "00000000-0000-4000-8000-000000000011",
+      "pct": 0.0,
+      "por_valor": false,
+      "quantidade": 1000.0,
+      "saldo": 1000.0,
+      "unidade": "unidades",
+      "usado": 0,
+      "usado_antes": false
+     }
+    ],
+    "numero": "021/2026",
+    "objeto": "Material de expediente",
+    "papel": "resumo",
+    "pct": 0.0,
+    "pode": {
+     "corrigir": false,
+     "gerir": false,
+     "registrar": false
+    },
+    "sem_usado": 2,
+    "setor": null,
+    "terceirizado": false,
+    "tipo": "consumo",
+    "ultima": null,
+    "um": null,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000006": {
+    "acaba": null,
+    "empresa": "Veículos Exemplo S.A.",
+    "encerrado_em": null,
+    "entrega_ate": "2026-12-28",
+    "fim": "2027-10-08",
+    "fiscais": [
+     "Fábio Fiscal"
+    ],
+    "gestores": [
+     "Gilda Sem Conta"
+    ],
+    "id": "00000000-0000-4000-8000-000000000006",
+    "inicio": "2026-10-09",
+    "itens": 1,
+    "lista": [
+     {
+      "acaba_em": null,
+      "descricao": "Caminhonete 4x4",
+      "id": "00000000-0000-4000-8000-000000000012",
+      "pct": 0.0,
+      "por_valor": false,
+      "quantidade": 1.0,
+      "saldo": 1.0,
+      "unidade": "unidades",
+      "usado": 0.0,
+      "usado_antes": true
+     }
+    ],
+    "numero": "031/2026",
+    "objeto": "Caminhonete 4x4, cabine dupla",
+    "papel": "resumo",
+    "pct": 0.0,
+    "pode": {
+     "corrigir": false,
+     "gerir": false,
+     "registrar": false
+    },
+    "sem_usado": 0,
+    "setor": null,
+    "terceirizado": false,
+    "tipo": "unica",
+    "ultima": null,
+    "um": {
+     "quantidade": 1.0,
+     "saldo": 1.0,
+     "unidade": "unidades"
+    },
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000007": {
+    "acaba": null,
+    "empresa": "Internet Exemplo",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "fim": "2027-09-14",
+    "fiscais": [],
+    "gestores": [],
+    "id": "00000000-0000-4000-8000-000000000007",
+    "inicio": "2026-09-15",
+    "itens": 0,
+    "lista": [],
+    "numero": "044/2026",
+    "objeto": "Internet das unidades",
+    "papel": "resumo",
+    "pct": null,
+    "pode": {
+     "corrigir": false,
+     "gerir": false,
+     "registrar": false
+    },
+    "sem_usado": 0,
+    "setor": null,
+    "terceirizado": false,
+    "tipo": "mensal",
+    "ultima": null,
+    "um": null,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000008": {
+    "acaba": {
+     "em": "2028-04-25",
+     "item": "Passagens aéreas"
+    },
+    "empresa": "Viagens Exemplo",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "fim": "2027-05-31",
+    "fiscais": [
+     "Ivo Infraestrutura"
+    ],
+    "gestores": [
+     "Gilda Sem Conta"
+    ],
+    "id": "00000000-0000-4000-8000-000000000008",
+    "inicio": "2026-06-01",
+    "itens": 1,
+    "lista": [
+     {
+      "acaba_em": "2028-04-25",
+      "descricao": "Passagens aéreas",
+      "id": "00000000-0000-4000-8000-000000000013",
+      "pct": 31.0,
+      "por_valor": true,
+      "usado_antes": true
+     }
+    ],
+    "numero": "050/2026",
+    "objeto": "Passagens aéreas",
+    "papel": "resumo",
+    "pct": 31.0,
+    "pode": {
+     "corrigir": false,
+     "gerir": false,
+     "registrar": false
+    },
+    "sem_usado": 0,
+    "setor": null,
+    "terceirizado": false,
+    "tipo": "consumo",
+    "ultima": null,
+    "um": {
+     "por_valor": true
+    },
+    "zerados": 0
+   }
+  }
+ },
+ "setor": {
+  "contas": [],
+  "dados": {
+   "contratos": [
+    {
+     "acaba": null,
+     "empresa": "Gás do Exemplo",
+     "encerrado_em": "2026-01-09",
+     "entrega_ate": null,
+     "fim": "2026-01-09",
+     "fiscais": [],
+     "gestores": [],
+     "id": "00000000-0000-4000-8000-000000000001",
+     "inicio": "2025-01-10",
+     "itens": 0,
+     "numero": "001/2025",
+     "objeto": "Gás de cozinha",
+     "papel": "resumo",
+     "pct": null,
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "consumo",
+     "ultima": null,
+     "um": null,
+     "zerados": 0
+    },
+    {
+     "acaba": null,
+     "empresa": "Impressoras Exemplo",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "fim": "2026-12-20",
+     "fiscais": [
+      "Ivo Infraestrutura"
+     ],
+     "gestores": [],
+     "id": "00000000-0000-4000-8000-000000000003",
+     "inicio": "2024-12-21",
+     "itens": 0,
+     "numero": "007/2024",
+     "objeto": "Locação de impressoras",
+     "papel": "resumo",
+     "pct": null,
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "mensal",
+     "ultima": null,
+     "um": null,
+     "zerados": 0
+    },
+    {
+     "acaba": null,
+     "empresa": "Internet Exemplo",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "fim": "2027-09-14",
+     "fiscais": [],
+     "gestores": [],
+     "id": "00000000-0000-4000-8000-000000000007",
+     "inicio": "2026-09-15",
+     "itens": 0,
+     "numero": "044/2026",
+     "objeto": "Internet das unidades",
+     "papel": "resumo",
+     "pct": null,
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "mensal",
+     "ultima": null,
+     "um": null,
+     "zerados": 0
+    },
+    {
+     "acaba": null,
+     "empresa": "Limpa Exemplo Serviços",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "fim": "2027-02-12",
+     "fiscais": [
+      "Ivo Infraestrutura"
+     ],
+     "gestores": [
+      "Gilda Sem Conta"
+     ],
+     "id": "00000000-0000-4000-8000-000000000002",
+     "inicio": "2025-02-13",
+     "itens": 0,
+     "numero": "002/2025",
+     "objeto": "Limpeza e conservação da sede",
+     "papel": "resumo",
+     "pct": null,
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": true,
+     "tipo": "mensal",
+     "ultima": null,
+     "um": null,
+     "zerados": 0
+    },
+    {
+     "acaba": null,
+     "empresa": "Papelaria Exemplo",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "fim": "2027-08-31",
+     "fiscais": [
+      "Fábio Fiscal"
+     ],
+     "gestores": [
+      "Gilda Sem Conta"
+     ],
+     "id": "00000000-0000-4000-8000-000000000005",
+     "inicio": "2026-03-01",
+     "itens": 2,
+     "numero": "021/2026",
+     "objeto": "Material de expediente",
+     "papel": "resumo",
+     "pct": 0.0,
+     "sem_usado": 2,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "consumo",
+     "ultima": null,
+     "um": null,
+     "zerados": 0
+    },
+    {
+     "acaba": null,
+     "empresa": "Veículos Exemplo S.A.",
+     "encerrado_em": null,
+     "entrega_ate": "2026-12-28",
+     "fim": "2027-10-08",
+     "fiscais": [
+      "Fábio Fiscal"
+     ],
+     "gestores": [
+      "Gilda Sem Conta"
+     ],
+     "id": "00000000-0000-4000-8000-000000000006",
+     "inicio": "2026-10-09",
+     "itens": 1,
+     "numero": "031/2026",
+     "objeto": "Caminhonete 4x4, cabine dupla",
+     "papel": "resumo",
+     "pct": 0.0,
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "unica",
+     "ultima": null,
+     "um": {
+      "quantidade": 1.0,
+      "saldo": 1.0,
+      "unidade": "unidades"
+     },
+     "zerados": 0
+    },
+    {
+     "acaba": {
+      "em": "2028-04-25",
+      "item": "Passagens aéreas"
+     },
+     "empresa": "Viagens Exemplo",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "fim": "2027-05-31",
+     "fiscais": [
+      "Ivo Infraestrutura"
+     ],
+     "gestores": [
+      "Gilda Sem Conta"
+     ],
+     "id": "00000000-0000-4000-8000-000000000008",
+     "inicio": "2026-06-01",
+     "itens": 1,
+     "numero": "050/2026",
+     "objeto": "Passagens aéreas",
+     "papel": "resumo",
+     "pct": 31.0,
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "consumo",
+     "ultima": null,
+     "um": {
+      "por_valor": true
+     },
+     "zerados": 0
+    },
+    {
+     "acaba": {
+      "em": "2027-02-18",
+      "item": "Galão de 20 litros"
+     },
+     "empresa": "Águas do Exemplo Ltda.",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "faltas": [],
+     "fim": "2027-06-30",
+     "fiscais": [
+      "Fábio Fiscal"
+     ],
+     "gestores": [
+      "Gilda Sem Conta"
+     ],
+     "id": "00000000-0000-4000-8000-000000000004",
+     "inicio": "2026-07-01",
+     "itens": 1,
+     "meu": false,
+     "numero": "010/2026",
+     "objeto": "Água mineral em galões de 20 litros",
+     "papel": "ler",
+     "pct": 80.0,
+     "quem_paga": [
+      "sema"
+     ],
+     "sem_usado": 0,
+     "setor": "DEUC",
+     "terceirizado": false,
+     "tipo": "consumo",
+     "ultima": "2026-12-22",
+     "um": {
+      "quantidade": 1200.0,
+      "saldo": 240.0,
+      "unidade": "galões"
+     },
+     "zerados": 0
+    }
+   ],
+   "cuidadores": null,
+   "eu": {
+    "chefe": false,
+    "gere": false,
+    "id": "00000000-0000-0000-0000-000000000003",
+    "super": false
+   },
+   "hoje": "2027-01-02",
+   "projetos": [
+    {
+     "ativo": true,
+     "id": "fundo-amazonia",
+     "nome": "Fundo Amazônia"
+    },
+    {
+     "ativo": true,
+     "id": "asl-fase-2",
+     "nome": "ASL Fase 2"
+    },
+    {
+     "ativo": true,
+     "id": "rem",
+     "nome": "REM"
+    },
+    {
+     "ativo": true,
+     "id": "progestao",
+     "nome": "Progestão"
+    },
+    {
+     "ativo": true,
+     "id": "fundo-clima",
+     "nome": "Fundo Clima"
+    }
+   ],
+   "setores": null
+  },
+  "fichas": {
+   "00000000-0000-4000-8000-000000000001": {
+    "acaba": null,
+    "empresa": "Gás do Exemplo",
+    "encerrado_em": "2026-01-09",
+    "entrega_ate": null,
+    "fim": "2026-01-09",
+    "fiscais": [],
+    "gestores": [],
+    "id": "00000000-0000-4000-8000-000000000001",
+    "inicio": "2025-01-10",
+    "itens": 0,
+    "lista": [],
+    "numero": "001/2025",
+    "objeto": "Gás de cozinha",
+    "papel": "resumo",
+    "pct": null,
+    "pode": {
+     "corrigir": false,
+     "gerir": false,
+     "registrar": false
+    },
+    "sem_usado": 0,
+    "setor": null,
+    "terceirizado": false,
+    "tipo": "consumo",
+    "ultima": null,
+    "um": null,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000002": {
+    "acaba": null,
+    "empresa": "Limpa Exemplo Serviços",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "fim": "2027-02-12",
+    "fiscais": [
+     "Ivo Infraestrutura"
+    ],
+    "gestores": [
+     "Gilda Sem Conta"
+    ],
+    "id": "00000000-0000-4000-8000-000000000002",
+    "inicio": "2025-02-13",
+    "itens": 0,
+    "lista": [],
+    "numero": "002/2025",
+    "objeto": "Limpeza e conservação da sede",
+    "papel": "resumo",
+    "pct": null,
+    "pode": {
+     "corrigir": false,
+     "gerir": false,
+     "registrar": false
+    },
+    "sem_usado": 0,
+    "setor": null,
+    "terceirizado": true,
+    "tipo": "mensal",
+    "ultima": null,
+    "um": null,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000003": {
+    "acaba": null,
+    "empresa": "Impressoras Exemplo",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "fim": "2026-12-20",
+    "fiscais": [
+     "Ivo Infraestrutura"
+    ],
+    "gestores": [],
+    "id": "00000000-0000-4000-8000-000000000003",
+    "inicio": "2024-12-21",
+    "itens": 0,
+    "lista": [],
+    "numero": "007/2024",
+    "objeto": "Locação de impressoras",
+    "papel": "resumo",
+    "pct": null,
+    "pode": {
+     "corrigir": false,
+     "gerir": false,
+     "registrar": false
+    },
+    "sem_usado": 0,
+    "setor": null,
+    "terceirizado": false,
+    "tipo": "mensal",
+    "ultima": null,
+    "um": null,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000004": {
+    "acaba": {
+     "em": "2027-02-18",
+     "item": "Galão de 20 litros"
+    },
+    "arquivos": [
+     {
+      "caminho": "00000000-0000-4000-8000-000000000004/11111111-1111-1111-1111-111111111111.pdf",
+      "em": "2027-01-02T10:00:00+00:00",
+      "entrega": "68a9e49b-bc88-c020-83a0-62a78ab3bf30",
+      "id": "00000000-0000-4000-8000-000000000026",
+      "meu": false,
+      "nome": "nota-4630.pdf",
+      "por": "Fábio Fiscal",
+      "tipo": "nota"
+     },
+     {
+      "caminho": "00000000-0000-4000-8000-000000000004/22222222-2222-2222-2222-222222222222.pdf",
+      "em": "2027-01-02T10:00:00+00:00",
+      "entrega": null,
+      "id": "00000000-0000-4000-8000-000000000025",
+      "meu": false,
+      "nome": "contrato-010-2026.pdf",
+      "por": "Lia Contratos",
+      "tipo": "contrato"
+     }
+    ],
+    "cnpj": "11222333000144",
+    "empresa": "Águas do Exemplo Ltda.",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "entregas": [
+     {
+      "anulada": "Registrada duas vezes",
+      "data": "2026-12-23",
+      "em": "2027-01-02T10:00:00+00:00",
+      "fora": null,
+      "id": "7ed21b04-c0dc-de1c-638e-5c8480ad0026",
+      "itens": [
+       {
+        "item": "Galão de 20 litros",
+        "por_valor": false,
+        "quantidade": 10.0,
+        "unidade": "galões"
+       }
+      ],
+      "local": null,
+      "meu": false,
+      "nota": null,
+      "observacao": null,
+      "por": "Fábio Fiscal"
+     },
+     {
+      "anulada": null,
+      "data": "2026-12-22",
+      "em": "2027-01-02T10:00:00+00:00",
+      "fora": null,
+      "id": "68a9e49b-bc88-c020-83a0-62a78ab3bf30",
+      "itens": [
+       {
+        "item": "Galão de 20 litros",
+        "por_valor": false,
+        "quantidade": 40.0,
+        "unidade": "galões"
+       }
+      ],
+      "local": null,
+      "meu": false,
+      "nota": "4630",
+      "observacao": "Dois galões vieram trincados e foram trocados na hora.",
+      "por": "Fábio Fiscal"
+     },
+     {
+      "anulada": null,
+      "data": "2026-12-10",
+      "em": "2027-01-02T10:00:00+00:00",
+      "fora": null,
+      "id": "cd3dc8b6-cffb-41e4-163d-cbd857ca87da",
+      "itens": [
+       {
+        "item": "Galão de 20 litros",
+        "por_valor": false,
+        "quantidade": 40.0,
+        "unidade": "galões"
+       }
+      ],
+      "local": "Almoxarifado",
+      "meu": false,
+      "nota": "4512",
+      "observacao": null,
+      "por": "Fábio Fiscal"
+     }
+    ],
+    "equipe": null,
+    "faltas": [],
+    "fim": "2027-06-30",
+    "fiscais": [
+     "Fábio Fiscal"
+    ],
+    "fonte": "Tesouro Estadual",
+    "gestores": [
+     "Gilda Sem Conta"
+    ],
+    "historico": [
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "guardou o documento \"contrato-010-2026.pdf\""
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "guardou o documento \"nota-4630.pdf\""
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": "Registrada duas vezes",
+      "quem": "Fábio Fiscal",
+      "texto": "anulou a entrega de 23/12/2026"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "registrou a entrega de 23/12/2026: 10 galões de Galão de 20 litros"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "registrou a entrega de 22/12/2026, nota 4630: 40 galões de Galão de 20 litros"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "registrou a entrega de 10/12/2026, nota 4512: 40 galões de Galão de 20 litros"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Gilda Sem Conta como gestor(a), Portaria nº 5/2026"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Fábio Fiscal como fiscal, Portaria nº 5/2026"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o item Galão de 20 litros, 1.200 galões"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o contrato"
+     }
+    ],
+    "id": "00000000-0000-4000-8000-000000000004",
+    "inicio": "2026-07-01",
+    "itens": 1,
+    "lista": [
+     {
+      "acaba_em": "2027-02-18",
+      "descricao": "Galão de 20 litros",
+      "id": "00000000-0000-4000-8000-000000000009",
+      "por_valor": false,
+      "preco": 10.0,
+      "quantidade": 1200.0,
+      "saldo": 240.0,
+      "ultima": "2026-12-22",
+      "unidade": "galões",
+      "usado": 960.0,
+      "usado_antes": 880.0,
+      "versao": 1
+     }
+    ],
+    "meu": false,
+    "numero": "010/2026",
+    "objeto": "Água mineral em galões de 20 litros",
+    "observacao": null,
+    "origem": "Pregão nº 3/2026",
+    "papel": "ler",
+    "pct": 80.0,
+    "pessoas": [
+     {
+      "ate": null,
+      "conta": false,
+      "desde": "2026-07-05",
+      "id": "00000000-0000-4000-8000-000000000018",
+      "nome": "Gilda Sem Conta",
+      "papel": "gestor",
+      "portaria": "Portaria nº 5/2026"
+     },
+     {
+      "ate": null,
+      "conta": true,
+      "desde": "2026-07-05",
+      "id": "00000000-0000-4000-8000-000000000017",
+      "nome": "Fábio Fiscal",
+      "papel": "fiscal",
+      "portaria": "Portaria nº 5/2026"
+     }
+    ],
+    "pode": {
+     "corrigir": false,
+     "gerir": false,
+     "registrar": false
+    },
+    "quem_paga": [
+     "sema"
+    ],
+    "sei": "0000.000010/2026-10",
+    "sem_usado": 0,
+    "setor": "DEUC",
+    "setor_id": "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9",
+    "tem_entrega": true,
+    "terceirizado": false,
+    "tipo": "consumo",
+    "ultima": "2026-12-22",
+    "um": {
+     "quantidade": 1200.0,
+     "saldo": 240.0,
+     "unidade": "galões"
+    },
+    "valor": 12000.0,
+    "valor_mensal": null,
+    "versao": 1,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000005": {
+    "acaba": null,
+    "empresa": "Papelaria Exemplo",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "fim": "2027-08-31",
+    "fiscais": [
+     "Fábio Fiscal"
+    ],
+    "gestores": [
+     "Gilda Sem Conta"
+    ],
+    "id": "00000000-0000-4000-8000-000000000005",
+    "inicio": "2026-03-01",
+    "itens": 2,
+    "lista": [
+     {
+      "acaba_em": null,
+      "descricao": "Resma A4",
+      "id": "00000000-0000-4000-8000-000000000010",
+      "pct": 0.0,
+      "por_valor": false,
+      "quantidade": 300.0,
+      "saldo": 300.0,
+      "unidade": "resmas",
+      "usado": 0,
+      "usado_antes": false
+     },
+     {
+      "acaba_em": null,
+      "descricao": "Caneta azul",
+      "id": "00000000-0000-4000-8000-000000000011",
+      "pct": 0.0,
+      "por_valor": false,
+      "quantidade": 1000.0,
+      "saldo": 1000.0,
+      "unidade": "unidades",
+      "usado": 0,
+      "usado_antes": false
+     }
+    ],
+    "numero": "021/2026",
+    "objeto": "Material de expediente",
+    "papel": "resumo",
+    "pct": 0.0,
+    "pode": {
+     "corrigir": false,
+     "gerir": false,
+     "registrar": false
+    },
+    "sem_usado": 2,
+    "setor": null,
+    "terceirizado": false,
+    "tipo": "consumo",
+    "ultima": null,
+    "um": null,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000006": {
+    "acaba": null,
+    "empresa": "Veículos Exemplo S.A.",
+    "encerrado_em": null,
+    "entrega_ate": "2026-12-28",
+    "fim": "2027-10-08",
+    "fiscais": [
+     "Fábio Fiscal"
+    ],
+    "gestores": [
+     "Gilda Sem Conta"
+    ],
+    "id": "00000000-0000-4000-8000-000000000006",
+    "inicio": "2026-10-09",
+    "itens": 1,
+    "lista": [
+     {
+      "acaba_em": null,
+      "descricao": "Caminhonete 4x4",
+      "id": "00000000-0000-4000-8000-000000000012",
+      "pct": 0.0,
+      "por_valor": false,
+      "quantidade": 1.0,
+      "saldo": 1.0,
+      "unidade": "unidades",
+      "usado": 0.0,
+      "usado_antes": true
+     }
+    ],
+    "numero": "031/2026",
+    "objeto": "Caminhonete 4x4, cabine dupla",
+    "papel": "resumo",
+    "pct": 0.0,
+    "pode": {
+     "corrigir": false,
+     "gerir": false,
+     "registrar": false
+    },
+    "sem_usado": 0,
+    "setor": null,
+    "terceirizado": false,
+    "tipo": "unica",
+    "ultima": null,
+    "um": {
+     "quantidade": 1.0,
+     "saldo": 1.0,
+     "unidade": "unidades"
+    },
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000007": {
+    "acaba": null,
+    "empresa": "Internet Exemplo",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "fim": "2027-09-14",
+    "fiscais": [],
+    "gestores": [],
+    "id": "00000000-0000-4000-8000-000000000007",
+    "inicio": "2026-09-15",
+    "itens": 0,
+    "lista": [],
+    "numero": "044/2026",
+    "objeto": "Internet das unidades",
+    "papel": "resumo",
+    "pct": null,
+    "pode": {
+     "corrigir": false,
+     "gerir": false,
+     "registrar": false
+    },
+    "sem_usado": 0,
+    "setor": null,
+    "terceirizado": false,
+    "tipo": "mensal",
+    "ultima": null,
+    "um": null,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000008": {
+    "acaba": {
+     "em": "2028-04-25",
+     "item": "Passagens aéreas"
+    },
+    "empresa": "Viagens Exemplo",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "fim": "2027-05-31",
+    "fiscais": [
+     "Ivo Infraestrutura"
+    ],
+    "gestores": [
+     "Gilda Sem Conta"
+    ],
+    "id": "00000000-0000-4000-8000-000000000008",
+    "inicio": "2026-06-01",
+    "itens": 1,
+    "lista": [
+     {
+      "acaba_em": "2028-04-25",
+      "descricao": "Passagens aéreas",
+      "id": "00000000-0000-4000-8000-000000000013",
+      "pct": 31.0,
+      "por_valor": true,
+      "usado_antes": true
+     }
+    ],
+    "numero": "050/2026",
+    "objeto": "Passagens aéreas",
+    "papel": "resumo",
+    "pct": 31.0,
+    "pode": {
+     "corrigir": false,
+     "gerir": false,
+     "registrar": false
+    },
+    "sem_usado": 0,
+    "setor": null,
+    "terceirizado": false,
+    "tipo": "consumo",
+    "ultima": null,
+    "um": {
+     "por_valor": true
+    },
+    "zerados": 0
+   }
+  }
+ },
+ "super": {
+  "contas": [
+   {
+    "id": "00000000-0000-0000-0000-000000000019",
+    "nome": "Agda da Água",
+    "setor": null
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000018",
+    "nome": "Bela do Biomonitor",
+    "setor": null
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000005",
+    "nome": "Beto Nunes",
+    "setor": "DEBIO"
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000006",
+    "nome": "Bia Castro",
+    "setor": "DEBIO"
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000002",
+    "nome": "Carlos Lima",
+    "setor": "DEUC"
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000031",
+    "nome": "Davi Diretor",
+    "setor": "DAF"
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000001",
+    "nome": "Diana Prado",
+    "setor": "DIMA"
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000014",
+    "nome": "Dora da DAF",
+    "setor": "DAF"
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000016",
+    "nome": "Fabio Fundo",
+    "setor": null
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000017",
+    "nome": "Fred da Frota",
+    "setor": null
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000011",
+    "nome": "Fábio Fiscal",
+    "setor": "DAF"
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000004",
+    "nome": "Gilda Rocha",
+    "setor": "DEUC"
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000030",
+    "nome": "Lia Contratos",
+    "setor": "DAF"
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000010",
+    "nome": "Lia Sem Setor",
+    "setor": null
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000008",
+    "nome": "Nilo Sem Acesso",
+    "setor": "DEUC"
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000015",
+    "nome": "Paula Patrimônio",
+    "setor": "DAF"
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000032",
+    "nome": "Paula Pessoal",
+    "setor": "DAF"
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000012",
+    "nome": "Sara Dias",
+    "setor": "DAF"
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000027",
+    "nome": "Sergio Secretário",
+    "setor": "SECRETARIA"
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000007",
+    "nome": "Sofia Reis",
+    "setor": null
+   },
+   {
+    "id": "00000000-0000-0000-0000-000000000003",
+    "nome": "Tiago Melo",
+    "setor": "DEUC"
+   }
+  ],
+  "dados": {
+   "contratos": [
+    {
+     "acaba": null,
+     "empresa": "Gás do Exemplo",
+     "encerrado_em": "2026-01-09",
+     "entrega_ate": null,
+     "faltas": [],
+     "fim": "2026-01-09",
+     "fiscais": [],
+     "gestores": [],
+     "id": "00000000-0000-4000-8000-000000000001",
+     "inicio": "2025-01-10",
+     "itens": 0,
+     "meu": false,
+     "numero": "001/2025",
+     "objeto": "Gás de cozinha",
+     "papel": "gere",
+     "pct": null,
+     "quem_paga": [
+      "sema"
+     ],
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "consumo",
+     "ultima": null,
+     "um": null,
+     "zerados": 0
+    },
+    {
+     "acaba": null,
+     "empresa": "Impressoras Exemplo",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "faltas": [
+      "gestor"
+     ],
+     "fim": "2026-12-20",
+     "fiscais": [
+      "Ivo Infraestrutura"
+     ],
+     "gestores": [],
+     "id": "00000000-0000-4000-8000-000000000003",
+     "inicio": "2024-12-21",
+     "itens": 0,
+     "meu": false,
+     "numero": "007/2024",
+     "objeto": "Locação de impressoras",
+     "papel": "gere",
+     "pct": null,
+     "quem_paga": [
+      "sema"
+     ],
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "mensal",
+     "ultima": null,
+     "um": null,
+     "zerados": 0
+    },
+    {
+     "acaba": null,
+     "empresa": "Internet Exemplo",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "faltas": [
+      "fiscal",
+      "gestor"
+     ],
+     "fim": "2027-09-14",
+     "fiscais": [],
+     "gestores": [],
+     "id": "00000000-0000-4000-8000-000000000007",
+     "inicio": "2026-09-15",
+     "itens": 0,
+     "meu": false,
+     "numero": "044/2026",
+     "objeto": "Internet das unidades",
+     "papel": "gere",
+     "pct": null,
+     "quem_paga": [
+      "sema"
+     ],
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "mensal",
+     "ultima": null,
+     "um": null,
+     "zerados": 0
+    },
+    {
+     "acaba": null,
+     "empresa": "Limpa Exemplo Serviços",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "faltas": [],
+     "fim": "2027-02-12",
+     "fiscais": [
+      "Ivo Infraestrutura"
+     ],
+     "gestores": [
+      "Gilda Sem Conta"
+     ],
+     "id": "00000000-0000-4000-8000-000000000002",
+     "inicio": "2025-02-13",
+     "itens": 0,
+     "meu": false,
+     "numero": "002/2025",
+     "objeto": "Limpeza e conservação da sede",
+     "papel": "gere",
+     "pct": null,
+     "quem_paga": [
+      "sema"
+     ],
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": true,
+     "tipo": "mensal",
+     "ultima": null,
+     "um": null,
+     "zerados": 0
+    },
+    {
+     "acaba": null,
+     "empresa": "Papelaria Exemplo",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "faltas": [
+      "usado"
+     ],
+     "fim": "2027-08-31",
+     "fiscais": [
+      "Fábio Fiscal"
+     ],
+     "gestores": [
+      "Gilda Sem Conta"
+     ],
+     "id": "00000000-0000-4000-8000-000000000005",
+     "inicio": "2026-03-01",
+     "itens": 2,
+     "meu": false,
+     "numero": "021/2026",
+     "objeto": "Material de expediente",
+     "papel": "gere",
+     "pct": 0.0,
+     "quem_paga": [
+      "sema"
+     ],
+     "sem_usado": 2,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "consumo",
+     "ultima": null,
+     "um": null,
+     "zerados": 0
+    },
+    {
+     "acaba": null,
+     "empresa": "Veículos Exemplo S.A.",
+     "encerrado_em": null,
+     "entrega_ate": "2026-12-28",
+     "faltas": [],
+     "fim": "2027-10-08",
+     "fiscais": [
+      "Fábio Fiscal"
+     ],
+     "gestores": [
+      "Gilda Sem Conta"
+     ],
+     "id": "00000000-0000-4000-8000-000000000006",
+     "inicio": "2026-10-09",
+     "itens": 1,
+     "meu": false,
+     "numero": "031/2026",
+     "objeto": "Caminhonete 4x4, cabine dupla",
+     "papel": "gere",
+     "pct": 0.0,
+     "quem_paga": [
+      "asl-fase-2"
+     ],
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "unica",
+     "ultima": null,
+     "um": {
+      "quantidade": 1.0,
+      "saldo": 1.0,
+      "unidade": "unidades"
+     },
+     "zerados": 0
+    },
+    {
+     "acaba": {
+      "em": "2028-04-25",
+      "item": "Passagens aéreas"
+     },
+     "empresa": "Viagens Exemplo",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "faltas": [],
+     "fim": "2027-05-31",
+     "fiscais": [
+      "Ivo Infraestrutura"
+     ],
+     "gestores": [
+      "Gilda Sem Conta"
+     ],
+     "id": "00000000-0000-4000-8000-000000000008",
+     "inicio": "2026-06-01",
+     "itens": 1,
+     "meu": false,
+     "numero": "050/2026",
+     "objeto": "Passagens aéreas",
+     "papel": "gere",
+     "pct": 31.0,
+     "quem_paga": [
+      "rem",
+      "sema"
+     ],
+     "sem_usado": 0,
+     "setor": null,
+     "terceirizado": false,
+     "tipo": "consumo",
+     "ultima": null,
+     "um": {
+      "por_valor": true
+     },
+     "zerados": 0
+    },
+    {
+     "acaba": {
+      "em": "2027-02-18",
+      "item": "Galão de 20 litros"
+     },
+     "empresa": "Águas do Exemplo Ltda.",
+     "encerrado_em": null,
+     "entrega_ate": null,
+     "faltas": [],
+     "fim": "2027-06-30",
+     "fiscais": [
+      "Fábio Fiscal"
+     ],
+     "gestores": [
+      "Gilda Sem Conta"
+     ],
+     "id": "00000000-0000-4000-8000-000000000004",
+     "inicio": "2026-07-01",
+     "itens": 1,
+     "meu": false,
+     "numero": "010/2026",
+     "objeto": "Água mineral em galões de 20 litros",
+     "papel": "gere",
+     "pct": 80.0,
+     "quem_paga": [
+      "sema"
+     ],
+     "sem_usado": 0,
+     "setor": "DEUC",
+     "terceirizado": false,
+     "tipo": "consumo",
+     "ultima": "2026-12-22",
+     "um": {
+      "quantidade": 1200.0,
+      "saldo": 240.0,
+      "unidade": "galões"
+     },
+     "zerados": 0
+    }
+   ],
+   "cuidadores": [
+    {
+     "id": "00000000-0000-0000-0000-000000000030",
+     "nome": "Lia Contratos",
+     "vale": true
+    }
+   ],
+   "eu": {
+    "chefe": true,
+    "gere": true,
+    "id": "00000000-0000-0000-0000-000000000007",
+    "super": true
+   },
+   "hoje": "2027-01-02",
+   "projetos": [
+    {
+     "ativo": true,
+     "id": "fundo-amazonia",
+     "nome": "Fundo Amazônia"
+    },
+    {
+     "ativo": true,
+     "id": "asl-fase-2",
+     "nome": "ASL Fase 2"
+    },
+    {
+     "ativo": true,
+     "id": "rem",
+     "nome": "REM"
+    },
+    {
+     "ativo": true,
+     "id": "progestao",
+     "nome": "Progestão"
+    },
+    {
+     "ativo": true,
+     "id": "fundo-clima",
+     "nome": "Fundo Clima"
+    }
+   ],
+   "setores": [
+    {
+     "id": "09e9f690-830c-7763-abeb-517fcebecffd",
+     "nome": "Assessoria de Planejamento e Convênios",
+     "sigla": "ASPLAC"
+    },
+    {
+     "id": "892c43a7-7506-9af3-b6cb-0693a6eb1814",
+     "nome": "Departamento de Biodiversidade",
+     "sigla": "DEBIO"
+    },
+    {
+     "id": "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9",
+     "nome": "Departamento de UCs",
+     "sigla": "DEUC"
+    },
+    {
+     "id": "9bd0e027-d7e8-2b5a-7b84-bfc62033330e",
+     "nome": "Diretoria de Administração",
+     "sigla": "DAF"
+    },
+    {
+     "id": "30e232fe-4a64-4b16-1819-616f1ee7a80f",
+     "nome": "Diretoria de Meio Ambiente",
+     "sigla": "DIMA"
+    },
+    {
+     "id": "e23050eb-778b-100c-bded-b2c6a2105acf",
+     "nome": "Divisão de Gestão de Pessoas",
+     "sigla": "DIGEP"
+    },
+    {
+     "id": "eb050ff9-4238-4c56-a09c-2a913dddb2fd",
+     "nome": "Divisão de Licitações e Contratos",
+     "sigla": "DILIC"
+    },
+    {
+     "id": "255640fd-74cd-e356-27f3-208e6aba31fc",
+     "nome": "Divisão de Tecnologia da Informação",
+     "sigla": "DITEC"
+    },
+    {
+     "id": "eef4d4bf-4972-6e27-aecf-9f53a4bf7787",
+     "nome": "Divisão de UCs",
+     "sigla": "DUC"
+    },
+    {
+     "id": "9711480b-985b-4559-f772-a11685af1d03",
+     "nome": "Núcleo Lago do Amapá",
+     "sigla": "UC-009"
+    },
+    {
+     "id": "c82c1ece-ac73-cf0e-63a2-8f4bba05f301",
+     "nome": "Secretaria",
+     "sigla": "SECRETARIA"
+    }
+   ]
+  },
+  "fichas": {
+   "00000000-0000-4000-8000-000000000001": {
+    "acaba": null,
+    "arquivos": [],
+    "cnpj": null,
+    "empresa": "Gás do Exemplo",
+    "encerrado_em": "2026-01-09",
+    "entrega_ate": null,
+    "entregas": [],
+    "equipe": null,
+    "faltas": [],
+    "fim": "2026-01-09",
+    "fiscais": [],
+    "fonte": null,
+    "gestores": [],
+    "historico": [
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": "Acabou o prazo",
+      "quem": "Lia Contratos",
+      "texto": "encerrou o contrato em 09/01/2026"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o contrato"
+     }
+    ],
+    "id": "00000000-0000-4000-8000-000000000001",
+    "inicio": "2025-01-10",
+    "itens": 0,
+    "lista": [],
+    "meu": false,
+    "numero": "001/2025",
+    "objeto": "Gás de cozinha",
+    "observacao": null,
+    "origem": null,
+    "papel": "gere",
+    "pct": null,
+    "pessoas": [],
+    "pode": {
+     "corrigir": true,
+     "gerir": true,
+     "registrar": true
+    },
+    "quem_paga": [
+     "sema"
+    ],
+    "sei": null,
+    "sem_usado": 0,
+    "setor": null,
+    "setor_id": null,
+    "tem_entrega": false,
+    "terceirizado": false,
+    "tipo": "consumo",
+    "ultima": null,
+    "um": null,
+    "valor": 3000.0,
+    "valor_mensal": null,
+    "versao": 2,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000002": {
+    "acaba": null,
+    "arquivos": [],
+    "cnpj": null,
+    "empresa": "Limpa Exemplo Serviços",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "entregas": [],
+    "equipe": {
+     "abre": true,
+     "pessoas": 0
+    },
+    "faltas": [],
+    "fim": "2027-02-12",
+    "fiscais": [
+     "Ivo Infraestrutura"
+    ],
+    "fonte": null,
+    "gestores": [
+     "Gilda Sem Conta"
+    ],
+    "historico": [
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Gilda Sem Conta como gestor(a)"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Ivo Infraestrutura como fiscal"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o contrato"
+     }
+    ],
+    "id": "00000000-0000-4000-8000-000000000002",
+    "inicio": "2025-02-13",
+    "itens": 0,
+    "lista": [],
+    "meu": false,
+    "numero": "002/2025",
+    "objeto": "Limpeza e conservação da sede",
+    "observacao": null,
+    "origem": null,
+    "papel": "gere",
+    "pct": null,
+    "pessoas": [
+     {
+      "ate": null,
+      "conta": false,
+      "desde": "2027-01-02",
+      "id": "00000000-0000-4000-8000-000000000015",
+      "nome": "Gilda Sem Conta",
+      "papel": "gestor",
+      "portaria": null
+     },
+     {
+      "ate": null,
+      "conta": false,
+      "desde": "2027-01-02",
+      "id": "00000000-0000-4000-8000-000000000014",
+      "nome": "Ivo Infraestrutura",
+      "papel": "fiscal",
+      "portaria": null
+     }
+    ],
+    "pode": {
+     "corrigir": true,
+     "gerir": true,
+     "registrar": true
+    },
+    "quem_paga": [
+     "sema"
+    ],
+    "sei": null,
+    "sem_usado": 0,
+    "setor": null,
+    "setor_id": null,
+    "tem_entrega": false,
+    "terceirizado": true,
+    "tipo": "mensal",
+    "ultima": null,
+    "um": null,
+    "valor": 432000.0,
+    "valor_mensal": 18000.0,
+    "versao": 1,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000003": {
+    "acaba": null,
+    "arquivos": [],
+    "cnpj": null,
+    "empresa": "Impressoras Exemplo",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "entregas": [],
+    "equipe": null,
+    "faltas": [
+     "gestor"
+    ],
+    "fim": "2026-12-20",
+    "fiscais": [
+     "Ivo Infraestrutura"
+    ],
+    "fonte": null,
+    "gestores": [],
+    "historico": [
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Ivo Infraestrutura como fiscal"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o contrato"
+     }
+    ],
+    "id": "00000000-0000-4000-8000-000000000003",
+    "inicio": "2024-12-21",
+    "itens": 0,
+    "lista": [],
+    "meu": false,
+    "numero": "007/2024",
+    "objeto": "Locação de impressoras",
+    "observacao": null,
+    "origem": null,
+    "papel": "gere",
+    "pct": null,
+    "pessoas": [
+     {
+      "ate": null,
+      "conta": false,
+      "desde": "2027-01-02",
+      "id": "00000000-0000-4000-8000-000000000016",
+      "nome": "Ivo Infraestrutura",
+      "papel": "fiscal",
+      "portaria": null
+     }
+    ],
+    "pode": {
+     "corrigir": true,
+     "gerir": true,
+     "registrar": true
+    },
+    "quem_paga": [
+     "sema"
+    ],
+    "sei": null,
+    "sem_usado": 0,
+    "setor": null,
+    "setor_id": null,
+    "tem_entrega": false,
+    "terceirizado": false,
+    "tipo": "mensal",
+    "ultima": null,
+    "um": null,
+    "valor": 60000.0,
+    "valor_mensal": null,
+    "versao": 1,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000004": {
+    "acaba": {
+     "em": "2027-02-18",
+     "item": "Galão de 20 litros"
+    },
+    "arquivos": [
+     {
+      "caminho": "00000000-0000-4000-8000-000000000004/11111111-1111-1111-1111-111111111111.pdf",
+      "em": "2027-01-02T10:00:00+00:00",
+      "entrega": "68a9e49b-bc88-c020-83a0-62a78ab3bf30",
+      "id": "00000000-0000-4000-8000-000000000026",
+      "meu": false,
+      "nome": "nota-4630.pdf",
+      "por": "Fábio Fiscal",
+      "tipo": "nota"
+     },
+     {
+      "caminho": "00000000-0000-4000-8000-000000000004/22222222-2222-2222-2222-222222222222.pdf",
+      "em": "2027-01-02T10:00:00+00:00",
+      "entrega": null,
+      "id": "00000000-0000-4000-8000-000000000025",
+      "meu": false,
+      "nome": "contrato-010-2026.pdf",
+      "por": "Lia Contratos",
+      "tipo": "contrato"
+     }
+    ],
+    "cnpj": "11222333000144",
+    "empresa": "Águas do Exemplo Ltda.",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "entregas": [
+     {
+      "anulada": "Registrada duas vezes",
+      "data": "2026-12-23",
+      "em": "2027-01-02T10:00:00+00:00",
+      "fora": null,
+      "id": "7ed21b04-c0dc-de1c-638e-5c8480ad0026",
+      "itens": [
+       {
+        "item": "Galão de 20 litros",
+        "por_valor": false,
+        "quantidade": 10.0,
+        "unidade": "galões"
+       }
+      ],
+      "local": null,
+      "meu": false,
+      "nota": null,
+      "observacao": null,
+      "por": "Fábio Fiscal"
+     },
+     {
+      "anulada": null,
+      "data": "2026-12-22",
+      "em": "2027-01-02T10:00:00+00:00",
+      "fora": null,
+      "id": "68a9e49b-bc88-c020-83a0-62a78ab3bf30",
+      "itens": [
+       {
+        "item": "Galão de 20 litros",
+        "por_valor": false,
+        "quantidade": 40.0,
+        "unidade": "galões"
+       }
+      ],
+      "local": null,
+      "meu": false,
+      "nota": "4630",
+      "observacao": "Dois galões vieram trincados e foram trocados na hora.",
+      "por": "Fábio Fiscal"
+     },
+     {
+      "anulada": null,
+      "data": "2026-12-10",
+      "em": "2027-01-02T10:00:00+00:00",
+      "fora": null,
+      "id": "cd3dc8b6-cffb-41e4-163d-cbd857ca87da",
+      "itens": [
+       {
+        "item": "Galão de 20 litros",
+        "por_valor": false,
+        "quantidade": 40.0,
+        "unidade": "galões"
+       }
+      ],
+      "local": "Almoxarifado",
+      "meu": false,
+      "nota": "4512",
+      "observacao": null,
+      "por": "Fábio Fiscal"
+     }
+    ],
+    "equipe": null,
+    "faltas": [],
+    "fim": "2027-06-30",
+    "fiscais": [
+     "Fábio Fiscal"
+    ],
+    "fonte": "Tesouro Estadual",
+    "gestores": [
+     "Gilda Sem Conta"
+    ],
+    "historico": [
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "guardou o documento \"contrato-010-2026.pdf\""
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "guardou o documento \"nota-4630.pdf\""
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": "Registrada duas vezes",
+      "quem": "Fábio Fiscal",
+      "texto": "anulou a entrega de 23/12/2026"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "registrou a entrega de 23/12/2026: 10 galões de Galão de 20 litros"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "registrou a entrega de 22/12/2026, nota 4630: 40 galões de Galão de 20 litros"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Fábio Fiscal",
+      "texto": "registrou a entrega de 10/12/2026, nota 4512: 40 galões de Galão de 20 litros"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Gilda Sem Conta como gestor(a), Portaria nº 5/2026"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Fábio Fiscal como fiscal, Portaria nº 5/2026"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o item Galão de 20 litros, 1.200 galões"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o contrato"
+     }
+    ],
+    "id": "00000000-0000-4000-8000-000000000004",
+    "inicio": "2026-07-01",
+    "itens": 1,
+    "lista": [
+     {
+      "acaba_em": "2027-02-18",
+      "descricao": "Galão de 20 litros",
+      "id": "00000000-0000-4000-8000-000000000009",
+      "por_valor": false,
+      "preco": 10.0,
+      "quantidade": 1200.0,
+      "saldo": 240.0,
+      "ultima": "2026-12-22",
+      "unidade": "galões",
+      "usado": 960.0,
+      "usado_antes": 880.0,
+      "versao": 1
+     }
+    ],
+    "meu": false,
+    "numero": "010/2026",
+    "objeto": "Água mineral em galões de 20 litros",
+    "observacao": null,
+    "origem": "Pregão nº 3/2026",
+    "papel": "gere",
+    "pct": 80.0,
+    "pessoas": [
+     {
+      "ate": null,
+      "conta": false,
+      "desde": "2026-07-05",
+      "id": "00000000-0000-4000-8000-000000000018",
+      "nome": "Gilda Sem Conta",
+      "papel": "gestor",
+      "portaria": "Portaria nº 5/2026"
+     },
+     {
+      "ate": null,
+      "conta": true,
+      "desde": "2026-07-05",
+      "id": "00000000-0000-4000-8000-000000000017",
+      "nome": "Fábio Fiscal",
+      "papel": "fiscal",
+      "portaria": "Portaria nº 5/2026"
+     }
+    ],
+    "pode": {
+     "corrigir": true,
+     "gerir": true,
+     "registrar": true
+    },
+    "quem_paga": [
+     "sema"
+    ],
+    "sei": "0000.000010/2026-10",
+    "sem_usado": 0,
+    "setor": "DEUC",
+    "setor_id": "98ca4c99-31d6-a5f8-d3ef-e8289b143bb9",
+    "tem_entrega": true,
+    "terceirizado": false,
+    "tipo": "consumo",
+    "ultima": "2026-12-22",
+    "um": {
+     "quantidade": 1200.0,
+     "saldo": 240.0,
+     "unidade": "galões"
+    },
+    "valor": 12000.0,
+    "valor_mensal": null,
+    "versao": 1,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000005": {
+    "acaba": null,
+    "arquivos": [],
+    "cnpj": null,
+    "empresa": "Papelaria Exemplo",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "entregas": [],
+    "equipe": null,
+    "faltas": [
+     "usado"
+    ],
+    "fim": "2027-08-31",
+    "fiscais": [
+     "Fábio Fiscal"
+    ],
+    "fonte": null,
+    "gestores": [
+     "Gilda Sem Conta"
+    ],
+    "historico": [
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Gilda Sem Conta como gestor(a)"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Fábio Fiscal como fiscal"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o item Caneta azul, 1.000 unidades"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o item Resma A4, 300 resmas"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o contrato"
+     }
+    ],
+    "id": "00000000-0000-4000-8000-000000000005",
+    "inicio": "2026-03-01",
+    "itens": 2,
+    "lista": [
+     {
+      "acaba_em": null,
+      "descricao": "Resma A4",
+      "id": "00000000-0000-4000-8000-000000000010",
+      "por_valor": false,
+      "preco": 25.0,
+      "quantidade": 300.0,
+      "saldo": 300.0,
+      "ultima": null,
+      "unidade": "resmas",
+      "usado": 0,
+      "usado_antes": null,
+      "versao": 1
+     },
+     {
+      "acaba_em": null,
+      "descricao": "Caneta azul",
+      "id": "00000000-0000-4000-8000-000000000011",
+      "por_valor": false,
+      "preco": 1.5,
+      "quantidade": 1000.0,
+      "saldo": 1000.0,
+      "ultima": null,
+      "unidade": "unidades",
+      "usado": 0,
+      "usado_antes": null,
+      "versao": 1
+     }
+    ],
+    "meu": false,
+    "numero": "021/2026",
+    "objeto": "Material de expediente",
+    "observacao": null,
+    "origem": null,
+    "papel": "gere",
+    "pct": 0.0,
+    "pessoas": [
+     {
+      "ate": null,
+      "conta": false,
+      "desde": "2027-01-02",
+      "id": "00000000-0000-4000-8000-000000000020",
+      "nome": "Gilda Sem Conta",
+      "papel": "gestor",
+      "portaria": null
+     },
+     {
+      "ate": null,
+      "conta": true,
+      "desde": "2027-01-02",
+      "id": "00000000-0000-4000-8000-000000000019",
+      "nome": "Fábio Fiscal",
+      "papel": "fiscal",
+      "portaria": null
+     }
+    ],
+    "pode": {
+     "corrigir": true,
+     "gerir": true,
+     "registrar": true
+    },
+    "quem_paga": [
+     "sema"
+    ],
+    "sei": null,
+    "sem_usado": 2,
+    "setor": null,
+    "setor_id": null,
+    "tem_entrega": false,
+    "terceirizado": false,
+    "tipo": "consumo",
+    "ultima": null,
+    "um": null,
+    "valor": 9000.0,
+    "valor_mensal": null,
+    "versao": 1,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000006": {
+    "acaba": null,
+    "arquivos": [],
+    "cnpj": null,
+    "empresa": "Veículos Exemplo S.A.",
+    "encerrado_em": null,
+    "entrega_ate": "2026-12-28",
+    "entregas": [],
+    "equipe": null,
+    "faltas": [],
+    "fim": "2027-10-08",
+    "fiscais": [
+     "Fábio Fiscal"
+    ],
+    "fonte": null,
+    "gestores": [
+     "Gilda Sem Conta"
+    ],
+    "historico": [
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Gilda Sem Conta como gestor(a)"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Fábio Fiscal como fiscal"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o item Caminhonete 4x4, 1 unidades"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o contrato"
+     }
+    ],
+    "id": "00000000-0000-4000-8000-000000000006",
+    "inicio": "2026-10-09",
+    "itens": 1,
+    "lista": [
+     {
+      "acaba_em": null,
+      "descricao": "Caminhonete 4x4",
+      "id": "00000000-0000-4000-8000-000000000012",
+      "por_valor": false,
+      "preco": 240000.0,
+      "quantidade": 1.0,
+      "saldo": 1.0,
+      "ultima": null,
+      "unidade": "unidades",
+      "usado": 0.0,
+      "usado_antes": 0.0,
+      "versao": 1
+     }
+    ],
+    "meu": false,
+    "numero": "031/2026",
+    "objeto": "Caminhonete 4x4, cabine dupla",
+    "observacao": null,
+    "origem": null,
+    "papel": "gere",
+    "pct": 0.0,
+    "pessoas": [
+     {
+      "ate": null,
+      "conta": false,
+      "desde": "2027-01-02",
+      "id": "00000000-0000-4000-8000-000000000022",
+      "nome": "Gilda Sem Conta",
+      "papel": "gestor",
+      "portaria": null
+     },
+     {
+      "ate": null,
+      "conta": true,
+      "desde": "2027-01-02",
+      "id": "00000000-0000-4000-8000-000000000021",
+      "nome": "Fábio Fiscal",
+      "papel": "fiscal",
+      "portaria": null
+     }
+    ],
+    "pode": {
+     "corrigir": true,
+     "gerir": true,
+     "registrar": true
+    },
+    "quem_paga": [
+     "asl-fase-2"
+    ],
+    "sei": null,
+    "sem_usado": 0,
+    "setor": null,
+    "setor_id": null,
+    "tem_entrega": false,
+    "terceirizado": false,
+    "tipo": "unica",
+    "ultima": null,
+    "um": {
+     "quantidade": 1.0,
+     "saldo": 1.0,
+     "unidade": "unidades"
+    },
+    "valor": 240000.0,
+    "valor_mensal": null,
+    "versao": 1,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000007": {
+    "acaba": null,
+    "arquivos": [],
+    "cnpj": null,
+    "empresa": "Internet Exemplo",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "entregas": [],
+    "equipe": null,
+    "faltas": [
+     "fiscal",
+     "gestor"
+    ],
+    "fim": "2027-09-14",
+    "fiscais": [],
+    "fonte": null,
+    "gestores": [],
+    "historico": [
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o contrato"
+     }
+    ],
+    "id": "00000000-0000-4000-8000-000000000007",
+    "inicio": "2026-09-15",
+    "itens": 0,
+    "lista": [],
+    "meu": false,
+    "numero": "044/2026",
+    "objeto": "Internet das unidades",
+    "observacao": null,
+    "origem": null,
+    "papel": "gere",
+    "pct": null,
+    "pessoas": [],
+    "pode": {
+     "corrigir": true,
+     "gerir": true,
+     "registrar": true
+    },
+    "quem_paga": [
+     "sema"
+    ],
+    "sei": null,
+    "sem_usado": 0,
+    "setor": null,
+    "setor_id": null,
+    "tem_entrega": false,
+    "terceirizado": false,
+    "tipo": "mensal",
+    "ultima": null,
+    "um": null,
+    "valor": 38400.0,
+    "valor_mensal": null,
+    "versao": 1,
+    "zerados": 0
+   },
+   "00000000-0000-4000-8000-000000000008": {
+    "acaba": {
+     "em": "2028-04-25",
+     "item": "Passagens aéreas"
+    },
+    "arquivos": [],
+    "cnpj": null,
+    "empresa": "Viagens Exemplo",
+    "encerrado_em": null,
+    "entrega_ate": null,
+    "entregas": [],
+    "equipe": null,
+    "faltas": [],
+    "fim": "2027-05-31",
+    "fiscais": [
+     "Ivo Infraestrutura"
+    ],
+    "fonte": null,
+    "gestores": [
+     "Gilda Sem Conta"
+    ],
+    "historico": [
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Gilda Sem Conta como gestor(a)"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "indicou Ivo Infraestrutura como fiscal"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o item Passagens aéreas, R$ 200.000,00"
+     },
+     {
+      "em": "2027-01-02T10:00:00+00:00",
+      "motivo": null,
+      "quem": "Lia Contratos",
+      "texto": "cadastrou o contrato"
+     }
+    ],
+    "id": "00000000-0000-4000-8000-000000000008",
+    "inicio": "2026-06-01",
+    "itens": 1,
+    "lista": [
+     {
+      "acaba_em": "2028-04-25",
+      "descricao": "Passagens aéreas",
+      "id": "00000000-0000-4000-8000-000000000013",
+      "por_valor": true,
+      "preco": 1.0,
+      "quantidade": 200000.0,
+      "saldo": 138000.0,
+      "ultima": null,
+      "unidade": "R$",
+      "usado": 62000.0,
+      "usado_antes": 62000.0,
+      "versao": 1
+     }
+    ],
+    "meu": false,
+    "numero": "050/2026",
+    "objeto": "Passagens aéreas",
+    "observacao": null,
+    "origem": null,
+    "papel": "gere",
+    "pct": 31.0,
+    "pessoas": [
+     {
+      "ate": null,
+      "conta": false,
+      "desde": "2027-01-02",
+      "id": "00000000-0000-4000-8000-000000000024",
+      "nome": "Gilda Sem Conta",
+      "papel": "gestor",
+      "portaria": null
+     },
+     {
+      "ate": null,
+      "conta": false,
+      "desde": "2027-01-02",
+      "id": "00000000-0000-4000-8000-000000000023",
+      "nome": "Ivo Infraestrutura",
+      "papel": "fiscal",
+      "portaria": null
+     }
+    ],
+    "pode": {
+     "corrigir": true,
+     "gerir": true,
+     "registrar": true
+    },
+    "quem_paga": [
+     "rem",
+     "sema"
+    ],
+    "sei": null,
+    "sem_usado": 0,
+    "setor": null,
+    "setor_id": null,
+    "tem_entrega": false,
+    "terceirizado": false,
+    "tipo": "consumo",
+    "ultima": null,
+    "um": {
+     "por_valor": true
+    },
+    "valor": 200000.0,
+    "valor_mensal": null,
+    "versao": 1,
+    "zerados": 0
+   }
+  }
+ }
+}

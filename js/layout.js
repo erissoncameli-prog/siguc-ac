@@ -269,6 +269,7 @@ function gerarLayout(tituloPagina, paginaAtiva) {
     patrimonio:   { svg: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>', cor: '#f59e0b', bg: 'rgba(245,158,11,0.22)' },
     'meus-bens':  { svg: '<circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h3"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><path d="M13 16h8"/>', cor: '#f59e0b', bg: 'rgba(245,158,11,0.18)' },
     organograma:  { svg: '<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M5 16v-4h14v4"/>', cor: '#fb923c', bg: 'rgba(251,146,60,0.22)' },
+    'contratos':                { svg: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/>', cor: '#f59e0b', bg: 'rgba(245,158,11,0.22)' },
     'quadro-pessoal': { svg: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M17 11l2 2 4-4"/>', cor: '#a78bfa', bg: 'rgba(167,139,250,0.20)' },
     pulso:        { svg: '<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M7 10h2.5l1.5-3 2 6 1.5-3H17"/>', cor: '#f472b6', bg: 'rgba(244,114,182,0.22)' },
     ocorrencias:  { svg: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>', cor: '#fb7185', bg: 'rgba(251,113,133,0.22)' },
@@ -552,6 +553,11 @@ function gerarLayout(tituloPagina, paginaAtiva) {
         { id: 'patrimonio', href: '../pages/patrimonio.html', label: 'Controle de bens' },
         { id: 'meus-bens',  href: '../pages/meus-bens.html',  label: 'Meus bens' },
       ]
+    },
+    {
+      // Contratos (migration 484). Aberto à equipe de mesa: a lista, a vigência e o saldo; o resto é decidido no banco (_ct_papel).
+      id: 'contratos-sema', label: 'Contratos', super: 'Administrativo',
+      itens: [{ id: 'contratos', href: '../pages/contratos.html', label: 'Todos os contratos', modulo: 'contratos' }]
     },
     {
       // Quadro de pessoal (migration 482). O nível vem do CARGO (pessoal_nivel, em minhas_permissoes): Super Admin, secretário, diretores e quem cuida.

@@ -6642,6 +6642,25 @@ O painel e a ficha dos projetos da Secretaria. Decisões do dono e etapas (contr
 - Tela: `js/projetos.js` (contas e frases puras) e `js/projetos-tela.js`. Bucket privado `projetos`, `<código>/<uuid>.ext`. LGPD: TRAT-034.
 - Guardas: `bash supabase/tests/projetos/local/rodar.sh` (114), `tests/projetos.test.js` (28). `rodar.sh --exemplo` refaz `tests/fixtures/projetos.json`.
 
+## Regra do sistema — Contratos (migration 484, 02/01/2027)
+`pages/contratos.html` (Administrativo › Contratos): todo contrato da Secretaria, com vigência, saldo, entregas, gestor e fiscal. Decisões do dono e etapas em `docs/projetos/plano.md`.
+- **REPOSITÓRIO PÚBLICO: número, empresa, valor e nome reais só no banco.** Os testes usam dados inventados. CPF de contratado não se registra.
+- Nenhuma tabela `ct_*` tem policy nem GRANT: tudo por função, erro `contratos: texto`. **Quem vê o quê = `_ct_papel`** (gere | cuida | ler | resumo), a única conta disso. `resumo` é toda a equipe: lista, vigência, saldo e nome de
+  gestor e fiscal; item controlado em reais vai só em porcentagem. Valor, preço, entrega, documento e histórico não saem do banco para ela.
+- **Quem gere**: Super Admin e até duas pessoas escolhidas por ele (`ct_cuidador`). A chefia da DAF e a da Secretaria leem tudo.
+- **Uma lista só.** Contrato de terceirização é o MESMO registro do Quadro de pessoal (`terc_contratos`, mesmo `id`): dois gatilhos levam a mudança de um lado ao outro, e `pg_trigger_depth` evita a volta. Coluna nova que seja do contrato entra nos
+  dois. Postos, salário e custo continuam só lá. O aviso de vencimento sai só por aqui (a 484 tirou do `_pes_renova`).
+- **Três tipos**: `consumo` (saldo), `mensal` (não deixar vencer) e `unica` (prazo de entrega). Usado, saldo, ritmo e quando acaba = `_ct_itens`, só no banco; a tela só faz a frase.
+- **`usado_antes` nulo quer dizer "ninguém informou"**: o saldo é "no máximo" e não há previsão. Nunca tratar como zero.
+- Entrega acima do saldo é recusada; o acréscimo entra antes, no item, com motivo. O id da entrega nasce no navegador (repetir não duplica). Entrega não se apaga: anula-se, com motivo.
+- Valor, vigência e quem paga, depois de informados, só mudam com motivo; com entrega registrada, valor, quantidade e quem paga, só a chefia da DAF, a da Secretaria e o Super Admin.
+- Quem paga (`quem_paga`) usa os códigos de `projetos_institucionais` e `sema`. A ficha do projeto leva a `contratos.html?projeto=`.
+- Avisos por `ct_rotina` (diária): vigência a 120, 60 e 30 dias e vencido por quatro semanas; saldo que acaba mais de 30 dias antes do contrato; entrega única atrasada. Subtipos `ct_*`, com `contrato_id`.
+- Planilha (`js/contratos-planilha.js`, prefixo `ctp`, baixada no clique) usa o leitor de `js/pessoal-planilha.js`; `ct_importar` grava todos ou nenhum, e o que já existe só recebe o que está vazio.
+- Tela: `js/contratos.js` (frases puras, prefixo `ctr`) e `js/contratos-tela.js`. Bucket privado `contratos`, `<id>/<uuid>.ext`. LGPD: TRAT-036.
+- O contrato de combustível da Frota (`frota_contratos_combustivel`) ainda é à parte: entra na etapa 4.
+- Guardas: `bash supabase/tests/contratos/local/rodar.sh` (126), `tests/contratos.test.js` (38). `rodar.sh --exemplo` refaz `tests/fixtures/contratos.json`.
+
 ## Regra do sistema — Quadro de pessoal (migrations 482 e 483, 02/01/2027)
 `pages/quadro-pessoal.html` (Administrativo › Gestão de Pessoas): todos que trabalham na Secretaria, com ou sem conta, e o vínculo de cada um. Plano e as 8 decisões do dono em `docs/pessoal/plano.md`.
 - **REPOSITÓRIO PÚBLICO: nome, CPF, salário, empresa, contrato e portaria reais só no banco.** Os testes usam dados inventados.
@@ -6668,7 +6687,7 @@ O painel e a ficha dos projetos da Secretaria. Decisões do dono e etapas (contr
 - **Relatórios** (483, aba da tela): `pessoal_relatorio()` manda uma linha por pessoa, **sem nome**, e a tela faz as contas (`js/pessoal-relatorio.js`, prefixo `prl`; arquivo em `-relatorio-arquivo.js`). Cada pessoa conta num setor só, e cada linha
   da tabela é o total depois do clique. Valor mensal e vagas, só para quem vê todos.
   - **O PDF nunca leva nome; a planilha leva a relação, sem CPF nem salário**, e só sai por `pessoal_exportar`, que registra quem baixou (`pessoal_exportacoes`).
-- **O que vence avisa no sino** por `_pes_renova`, dentro da rotina que já existe (`_renova_itens`): contrato a 120, 60 e 30 dias e quando termina; prazo de vínculo a 60 e 30. Vai para quem cuida do pessoal; sem ninguém, para o Super Admin.
+- **O que vence avisa no sino** por `_pes_renova`, dentro da rotina que já existe (`_renova_itens`): prazo de vínculo a 60 e 30 dias. O do contrato sai por `ct_rotina` (484, ver Contratos), também para quem cuida do pessoal. Vai para quem cuida do pessoal; sem ninguém, para o Super Admin.
   **Aviso nunca leva nome de pessoa** (gestor lê os dos outros), e a chave leva a data: contrato renovado avisa de novo na data nova. A janela de 120 dias da tela (`PRL_JANELA`) é a mesma (o teste compara).
 - Telas: `js/pessoal.js` (regras e a parte fechada da ficha, também no organograma e em Meus dados), `-tela.js`, `-cargos.js` (`pcg`), `-contratos.js` (`pec`), `-planilha.js` (`srv`) e `-relatorio.js` (`prl`). Sino: `sistema` / `pessoal_*`. LGPD: TRAT-035.
 - Guardas: `bash supabase/tests/pessoal/local/rodar.sh` (220) e `tests/pessoal.test.js` (61). `rodar.sh --exemplo` refaz `tests/fixtures/pessoal.json`.

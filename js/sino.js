@@ -63,6 +63,7 @@
         if (/^patrimonio_(termo|cancelado|devolucao|resposta|prazo)$/.test(sub)) return p + 'meus-bens.html' + (n.termo_id ? '?termo=' + encodeURIComponent(n.termo_id) : '');
         if (sub === 'patrimonio_inventario') return p + (n.inventario_id ? 'patrimonio-inventario.html?inv=' + encodeURIComponent(n.inventario_id) : 'meus-bens.html');
         if (sub.indexOf('prj_') === 0) return p + 'projetos.html' + (n.projeto_codigo ? '?item=' + encodeURIComponent(n.projeto_codigo) : '');
+        if (sub.indexOf('ct_') === 0) return p + 'contratos.html' + (n.contrato_id ? '?item=' + encodeURIComponent(n.contrato_id) : '');
         if (sub.indexOf('patrimonio_') === 0) return p + 'patrimonio.html' + (n.bem_id ? '?item=' + encodeURIComponent(n.bem_id) : '');
         if (sub === 'pesquisa_autores') return p + 'pesquisas.html?autores=1';
         if (sub.indexOf('pesquisa_') === 0) return p + 'pesquisas.html' + (n.pesquisa_id ? '?pesquisa=' + encodeURIComponent(n.pesquisa_id) : '');
