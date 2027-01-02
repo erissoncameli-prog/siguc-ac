@@ -63,7 +63,7 @@ test.describe('mês a mês', () => {
     await ficha(page).locator('.imt-btn-ouro').click()
     await expect(page.locator('#cxm-valor')).toHaveValue('18.000'); await expect(page.locator('#cxm-observacao')).toBeHidden()
     await salvar(page); await expect(toast(page)).toContainText('Falta preencher: O serviço foi feito?')
-    await page.selectOption('#cxm-situacao', 'ressalva'); await salvar(page); await expect(toast(page)).toContainText('Diga o que faltou')
+    await page.selectOption('#cxm-situacao', 'ressalva'); await salvar(page); await expect(toast(page)).toContainText('Falta preencher: O que faltou')
     await page.fill('#cxm-observacao', 'Dois dias sem servente'); await page.fill('#cxm-valor', '17.500,50'); await page.fill('#cxm-nota', '250'); await salvar(page)
     expect((await pedidos(page, 'ct_mes'))[0]).toEqual({ p_contrato: LIMPEZA, p_mes: '2026-12-01', p: { situacao: 'ressalva', valor: 17500.5, nota: '250', observacao: 'Dois dias sem servente' } })
   })

@@ -25,7 +25,7 @@ function cexMesForm(d, mes, feito, meses) {
     ...(meses ? [{ k: 'mes', r: 'Mês', t: 'escolha', obr: true, ops: meses.map(m => [m, ctrMes(m)]) }] : []),
     { k: 'situacao', r: 'O serviço foi feito?', t: 'escolha', obr: true, novo: feito ? feito.situacao : undefined, ops: [['ok', 'Sim, por completo'], ['ressalva', 'Sim, mas com alguma falta'], ['nao', 'Não foi feito']] },
     ctrCampoNum('valor', 'Valor a pagar (R$)', { novo: feito ? (feito.valor == null ? '' : ctrNum(feito.valor, 2)) : d.valor_mensal == null ? '' : ctrNum(d.valor_mensal, 2), dica: 'Já com o desconto do que não foi feito.' }),
-    { k: 'nota', r: 'Nota fiscal', ph: 'Número', novo: feito && feito.nota }, { k: 'observacao', r: 'O que faltou', t: 'area', linhas: 2, se: comProblema, novo: feito && feito.observacao, confere: (v, x) => x.situacao !== 'ok' && (v || '').length < 5 ? 'Diga o que faltou.' : '' },
+    { k: 'nota', r: 'Nota fiscal', ph: 'Número', novo: feito && feito.nota }, { k: 'observacao', r: 'O que faltou', t: 'area', linhas: 2, obr: true, se: comProblema, novo: feito && feito.observacao, confere: (v, x) => x.situacao !== 'ok' && (v || '').length < 5 ? 'Diga o que faltou.' : '' },
     ...(feito ? [{ k: 'motivo', r: 'Por que está corrigindo', obr: true, largo: true, confere: v => v.length < 5 ? 'Explique em poucas palavras.' : '' }] : [])],
     gravar: async v => { if (arq.erro()) return { error: arq.erro() }; const r = await ctrRpc('ct_mes', { p_contrato: d.id, p_mes: feito ? feito.mes : meses ? v.mes : mes, p: { situacao: v.situacao, valor: v.valor, nota: v.nota, observacao: v.observacao, ...(feito ? { motivo: v.motivo } : {}) } }); return r.error ? r : arq.enviar(d, r.data, 'nota') }, fim: () => ctrReler(d.id) })
 }
