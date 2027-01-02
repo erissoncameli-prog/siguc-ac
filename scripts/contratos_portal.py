@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Contratos da SEMA no Portal Nacional de Contratações Públicas (PNCP) → tabela ct_portal (migration 488).
+"""Contratos da SEMA no Portal Nacional de Contratações Públicas (PNCP) → tabela ct_portal (migration 489).
 
 Roda toda segunda-feira (.github/workflows/contratos-portal.yml). Só lê o portal e guarda o que achou; quem põe no cadastro é a pessoa,
 na tela Contratos, depois de conferir.

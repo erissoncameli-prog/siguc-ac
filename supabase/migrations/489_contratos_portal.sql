@@ -1,4 +1,4 @@
--- 488 — Contratos: os que estão no Portal Nacional de Contratações Públicas (PNCP). Plano em docs/projetos/plano.md.
+-- 489 — Contratos: os que estão no Portal Nacional de Contratações Públicas (PNCP). Plano em docs/projetos/plano.md.
 -- Quem consulta o portal é scripts/contratos_portal.py, toda segunda-feira. Aqui fica o que ele achou; nada vira cadastro sozinho: a pessoa confere na tela e traz.
 -- O PORTAL NÃO TEM termo aditivo, gestor, fiscal, entrega nem pagamento. Contrato prorrogado aparece lá com a data velha: por isso os vencidos ficam à parte, e a tela diz por quê.
 -- `itens` só vem quando os itens que a empresa ganhou na compra somam o valor do contrato (a conta é do script). Nada de CPF: a linha de pessoa física vem sem documento.
@@ -116,16 +116,16 @@ BEGIN
 END $$;
 
 -- ── O número no botão e o endereço do portal na ficha ───────
-CREATE OR REPLACE FUNCTION pg_temp.troca488(p_funcao text, p_de text, p_para text) RETURNS void LANGUAGE plpgsql AS $$
+CREATE OR REPLACE FUNCTION pg_temp.troca489(p_funcao text, p_de text, p_para text) RETURNS void LANGUAGE plpgsql AS $$
 DECLARE d text := pg_get_functiondef(to_regprocedure(p_funcao)); BEGIN
-  IF d IS NULL THEN RAISE EXCEPTION '488: não achei a função %', p_funcao; END IF;
+  IF d IS NULL THEN RAISE EXCEPTION '489: não achei a função %', p_funcao; END IF;
   IF position(p_para IN d) > 0 THEN RETURN; END IF;
-  IF (length(d) - length(replace(d, p_de, ''))) / length(p_de) <> 1 THEN RAISE EXCEPTION '488: esperava achar o trecho uma vez em %', p_funcao; END IF;
+  IF (length(d) - length(replace(d, p_de, ''))) / length(p_de) <> 1 THEN RAISE EXCEPTION '489: esperava achar o trecho uma vez em %', p_funcao; END IF;
   EXECUTE replace(d, p_de, p_para);
 END $$;
 DO $$ BEGIN
-  PERFORM pg_temp.troca488('ct_dados()', '''regras'', _ct_regras(),', '''portal'', CASE WHEN e.gere THEN (SELECT count(*) FROM _ct_portal_esperam()) END, ''regras'', _ct_regras(),');
-  PERFORM pg_temp.troca488('ct_detalhe(uuid)', 'jsonb_build_object(''cnpj'', c.cnpj,', 'jsonb_build_object(''portal'', (SELECT x.controle FROM ct_portal x WHERE _ct_portal_contrato(x) = c.id ORDER BY (x.contrato_id = c.id) DESC NULLS LAST LIMIT 1), ''cnpj'', c.cnpj,');
+  PERFORM pg_temp.troca489('ct_dados()', '''regras'', _ct_regras(),', '''portal'', CASE WHEN e.gere THEN (SELECT count(*) FROM _ct_portal_esperam()) END, ''regras'', _ct_regras(),');
+  PERFORM pg_temp.troca489('ct_detalhe(uuid)', 'jsonb_build_object(''cnpj'', c.cnpj,', 'jsonb_build_object(''portal'', (SELECT x.controle FROM ct_portal x WHERE _ct_portal_contrato(x) = c.id ORDER BY (x.contrato_id = c.id) DESC NULLS LAST LIMIT 1), ''cnpj'', c.cnpj,');
 END $$;
 
 -- ── Quem executa o quê ──────────────────────────────────────
@@ -137,5 +137,5 @@ DO $$ DECLARE f regprocedure; BEGIN
 END $$;
 
 -- ── LGPD ────────────────────────────────────────────────────
-UPDATE lgpd_tratamentos SET tabelas = array_append(tabelas, 'ct_portal'), observacoes = observacoes || ' Do portal nacional de contratações (migration 488) só se guarda o que é público, e sem CPF.'
+UPDATE lgpd_tratamentos SET tabelas = array_append(tabelas, 'ct_portal'), observacoes = observacoes || ' Do portal nacional de contratações (migration 489) só se guarda o que é público, e sem CPF.'
  WHERE codigo = 'TRAT-036' AND NOT 'ct_portal' = ANY (tabelas);

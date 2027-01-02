@@ -1,4 +1,4 @@
-// Contratos: os que a Secretaria publicou no Portal Nacional de Contratações Públicas (migration 488, ct_portal_lista e ct_portal_trazer). Prefixo cpo. Baixado no clique de "Portal nacional".
+// Contratos: os que a Secretaria publicou no Portal Nacional de Contratações Públicas (migration 489, ct_portal_lista e ct_portal_trazer). Prefixo cpo. Baixado no clique de "Portal nacional".
 // Quem pergunta ao portal é a rotina de toda segunda-feira (scripts/contratos_portal.py); aqui a pessoa confere o que ela achou e traz. Nada entra no cadastro sozinho.
 // O portal não mostra termo aditivo: contrato que "venceu" lá pode ter sido prorrogado, e só entra com a data que a pessoa informar.
 

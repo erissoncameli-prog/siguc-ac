@@ -1,4 +1,4 @@
--- Contratos no portal nacional de contratações (488): o que o script guarda, a lista, trazer, deixar de fora e o aviso. Dados inventados.
+-- Contratos no portal nacional de contratações (489): o que o script guarda, a lista, trazer, deixar de fora e o aviso. Dados inventados.
 \set ON_ERROR_STOP 1
 CREATE FUNCTION pn(ctl text, num text, emp text, doc text, obj text, ini date, fi date, mais jsonb DEFAULT '{}') RETURNS jsonb LANGUAGE sql AS $$
   SELECT jsonb_build_object('controle', ctl, 'numero', num, 'empresa', emp, 'cnpj', doc, 'objeto', obj, 'servico', true, 'valor', 1000, 'inicio', ini, 'fim', fi, 'mudou_la', 'v1', 'itens', '[]'::jsonb) || mais $$;

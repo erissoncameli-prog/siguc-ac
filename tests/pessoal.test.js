@@ -30,7 +30,7 @@ test('regras da planilha: títulos, vínculo, data, posto e quem fica de fora', 
   const r = await page.evaluate(() => ({
     nomes: ['MARIA DA SILVA E SOUZA', "joão d'ávila", 'TÉCNICO DE TI'].map(srvNome),
     titulos: [['Nº', 'Nome do Servidor', 'Matrícula', 'Cargo/Função', 'Lotação', 'Cargo de chefia'], ['Nome', 'Cargo efetivo', 'Função', 'Setor', 'Regime', 'Nome da empresa', 'Nº do contrato', 'Posto', 'Data de admissão'], ['Nome', 'CPF']].map(srvTitulos),
-    vinculos: ['EFETIVO(A)', 'Cargo em comissão', 'terceirizada', 'Cedido de outro órgão', 'Estágio', 'Voluntário', 'PJ', ''].map(srvVinculo),
+    vinculos: ['EFETIVO(A)', 'Cargo em comissão', 'terceirizada', 'Cedido de outro órgão', 'Estágio', 'Voluntário', 'PJ', '', 'Empregada pública (CLT)', 'Empregado da empresa'].map(srvVinculo),
     datas: ['02/03/2026', '2026-03-02', '31/02/2026', 'ontem', new Date(Date.UTC(2026, 2, 2))].map(srvData),
     setor: ['dep', "DEP - Departamento d'Água", 'DEBIO', 'Setor Antigo', 'Compras'].map(t => srvSetor(t, [{ id: 'a', sigla: 'DEP', nome: "Departamento d'Água", tipo: 'departamento', ativo: true, anteriores: ['DEBIO'] }, { id: 'b', sigla: 'OLD', nome: 'Setor Antigo', tipo: 'setor', ativo: false }])),
     csv: srvCsv('Nome;Setor\r\n"Silva; Ana";DEP\r\n"Diz ""oi""";"linha\r\nquebrada"\r\n;;\r\n'),
@@ -38,7 +38,7 @@ test('regras da planilha: títulos, vínculo, data, posto e quem fica de fora', 
   }))
   expect(r.nomes).toEqual(['Maria da Silva e Souza', "João D'Ávila", 'Técnico de TI'])
   expect(r.titulos).toEqual([{ nome: 1, matricula: 2, cargo: 3, funcao: 3, setor: 4, chefia: 5 }, { nome: 0, cargo: 1, funcao: 2, setor: 3, vinculo: 4, empresa: 5, contrato: 6, posto: 7, desde: 8 }, null])
-  expect(r.vinculos).toEqual(['efetivo', 'comissionado', 'terceirizado', 'cedido', 'estagiario', 'outro', null, null])
+  expect(r.vinculos).toEqual(['efetivo', 'comissionado', 'terceirizado', 'cedido', 'estagiario', 'outro', null, null, 'empregado', null])
   expect(r.datas).toEqual(['2026-03-02', '2026-03-02', '', '', '2026-03-02'])
   expect(r.setor).toEqual(['a', 'a', 'a', null, null])
   expect(r.csv).toEqual([['Nome', 'Setor'], ['Silva; Ana', 'DEP'], ['Diz "oi"', 'linha\r\nquebrada']])
@@ -165,7 +165,7 @@ test('gratificação: existe sem chefia, com valor, e termina com data', async (
 })
 
 test('auxílio da lei: escolhe a faixa, e o nome e o valor ficam por conta da tabela', async ({ page }) => {
-  await abrir(page, 'Rosa Pio'); await expect(ficha(page)).toContainText('R$ 848,97 pela tabela da lei, a conferir')
+  await abrir(page, 'Rosa Pio'); await expect(ficha(page)).toContainText(/R\$\s848,97 pela tabela da lei(?!, a conferir)/)
   await acao(page, 'grat-editar').click(); await expect(page.locator('#ato-qual')).toHaveValue('ASE-3'); await expect(page.locator('#ato-valor')).toBeHidden()
   const ops = (await page.locator('#ato-qual option').allInnerTexts()).map(t => t.replace(/\u00a0/g, ' ')); expect(ops).toContain('ASE-8 · R$ 4.812,80 · concede: Governo do Estado'); expect(ops).toContain('ASE-7 · R$ 3.329,58 · concede: Governo do Estado'); expect(ops).toContain('FCPE-11 · R$ 2.500,00'); expect(ops.pop()).toBe('Outra')
   await page.selectOption('#ato-qual', 'ASE-4'); await salvar(page); await expect.poll(async () => (await args(page, 'pessoal_funcao')).length).toBe(1)
@@ -184,8 +184,9 @@ test('efetivo em cargo em comissão: continua efetivo, escolhe o símbolo da lei
 })
 
 test('tabela da lei: avisa o que falta conferir, grava só o que mudou e pede a lei para marcar como conferido', async ({ page }) => {
-  await abrir(page); const abre = () => page.locator('[data-srv="tabela"]:visible').first().click(), j = page.locator('.imt-janela'), ok = j.locator('[data-ok]')
-  await abre(); await expect(j.locator('.alert')).toContainText('33 valores ainda não foram conferidos com a lei, e 2 estão em branco'); await expect(j.locator('.pcg-tab')).toContainText('90% da remuneração da governadora'); await expect(j.getByText('confirme se continuam')).toHaveCount(1)
+  const abre = () => page.locator('[data-srv="tabela"]:visible').first().click(), j = page.locator('.imt-janela'), ok = j.locator('[data-ok]')
+  await abrir(page); await abre(); await expect(j.locator('.alert')).toHaveCount(0); await expect(j.locator('.pcg-tab')).toContainText('Lei Complementar nº 528/2027'); await expect(j.getByText('Valores até 05/01/2027')).toHaveCount(1)   // tudo conferido: nada a avisar
+  await abrir(page, null, { simbolos: s => ({ conferido: false }) }); await abre(); await expect(j.locator('.alert')).toHaveText('31 valores ainda não foram conferidos com a lei. 2 símbolos estão sem valor na lei: veja a nota do grupo.'); await expect(j.locator('.pcg-tab')).toContainText('90% da remuneração da governadora')
   await ok.click(); await expect(page.getByText('Nada foi mudado.').last()).toBeVisible(); await page.fill('[data-pcg="NES-1"]', 'mil'); await ok.click(); await expect(page.getByText('Confira o valor do NES-1.').last()).toBeVisible(); await page.fill('[data-pcg="NES-1"]', '21.000,00')
   await page.fill('[data-pcg="ASE-1"]', ''); await ok.click(); await expect(page.getByText('O valor do ASE-1 ficou em branco.').last()).toBeVisible(); await page.fill('[data-pcg="ASE-1"]', '433,15')
   await j.locator('summary').click(); await page.fill('#pcg-n-codigo', 'fg-1'); await ok.click(); await expect(page.getByText('Diga o nome do novo símbolo.').last()).toBeVisible(); await page.selectOption('#pcg-n-especie', 'efetivo'); await page.fill('#pcg-n-grupo', 'Função gratificada'); await page.fill('#pcg-n-valor', '300')
@@ -194,6 +195,24 @@ test('tabela da lei: avisa o que falta conferir, grava só o que mudou e pede a 
   await abre(); await page.check('#pcg-ok'); await ok.click(); await expect(page.getByText('Diga em qual lei ou decreto você conferiu.').last()).toBeVisible(); await page.fill('#pcg-fonte', 'Lei Complementar nº 0/2026'); await ok.click(); await expect(j).toHaveCount(0)
   const p = (await args(page, 'pessoal_simbolos'))[1].p; expect(p.conferido).toBe(true); expect(p.linhas.length).toBe(33)
   await P.abrir(page, { visao: 'diretora' }); await expect(page.locator('[data-srv="tabela"]')).toHaveCount(0)
+})
+
+test('função de confiança sem valor na lei: a tabela e a escolha dizem isso, e a ficha não inventa número', async ({ page }) => {
+  const nota = 'A lei mantém a função, mas não diz mais o valor.', simbolos = s => /^FCPE/.test(s.codigo) ? { valor: null, conferido: false, nota } : {}
+  await abrir(page, 'Rosa Pio', { simbolos }); await acao(page, 'grat-editar').click(); const ops = (await page.locator('#ato-qual option').allInnerTexts()); expect(ops).toContain('FCPE-11 · sem valor na lei'); expect(ops.filter(o => /^ASE/.test(o) && /R\$/.test(o)).length).toBe(9)
+  await abrir(page, null, { simbolos }); await page.locator('[data-srv="tabela"]:visible').first().click(); const j = page.locator('.imt-janela')
+  await expect(j.locator('.alert')).toHaveText('11 símbolos estão sem valor na lei: veja a nota do grupo.'); await expect(j.getByText(nota)).toHaveCount(1); await expect(j.locator('tr', { hasText: 'FCPE-11' })).toContainText('Sem valor na lei'); await expect(j.locator('tr', { hasText: 'NES-1' })).toContainText('Conferido')
+  await page.check('#pcg-ok'); await page.fill('#pcg-fonte', 'Lei nova'); await j.locator('[data-ok]').click(); await expect.poll(async () => (await args(page, 'pessoal_simbolos')).length).toBe(1)
+  expect((await args(page, 'pessoal_simbolos'))[0].p.linhas.some(l => /^FCPE|^NES/.test(l.codigo))).toBe(false)   // o que está sem valor não é dado como conferido
+})
+
+test('empregado público: pede o emprego, continua com o vínculo ao ocupar cargo em comissão e recebe o auxílio', async ({ page }) => {
+  await abrir(page, 'Marta Rios'); await acao(page, 'novo-vinculo').click(); await page.selectOption('#vin-tipo', 'empregado'); await expect(page.locator('#vin-empregado__cargo')).toBeVisible(); await expect(page.locator('#vin-efetivo__cargo')).toBeHidden()
+  await page.fill('#vin-empregado__cargo', 'Técnica em gestão ambiental'); await page.fill('#vin-desde', '2026-12-01'); await salvar(page); await expect.poll(async () => (await args(page, 'pessoal_vinculo')).length).toBe(1)
+  expect((await args(page, 'pessoal_vinculo'))[0].p).toMatchObject({ tipo: 'empregado', dados: { cargo: 'Técnica em gestão ambiental' } })
+  const t = P.tab(), f = t.v[0].fichas[pes('Tiago Melo')]; f.vinculo = { ...f.vinculo, tipo: 'empregado', nome: 'Empregado público' }
+  await abrir(page, 'Tiago Melo', { tab: { v: t.v } }); await expect(ficha(page).locator('.pes-parte.fechado')).toContainText('Empregado público'); await expect(acao(page, 'gratificacao')).toBeVisible()
+  await acao(page, 'comissao').click(); await expect(ficha(page)).toContainText('que não é o regime dele. Confirme com a DIGEP.')
 })
 
 test('saiu: pede data e motivo, avisa da conta ativa e diz ao Super Admin o que fazer', async ({ page }) => {

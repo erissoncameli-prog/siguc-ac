@@ -1,4 +1,4 @@
-// Contratos — tela da mesa (migrations 484 a 488). Prefixo ctr. Lista e ficha em js/lista-detalhe.js, formulários em js/cadastro.js, frases em js/contratos.js; mês, problema, pagamento e termo em js/contratos-execucao.js;
+// Contratos — tela da mesa (migrations 484 a 489). Prefixo ctr. Lista e ficha em js/lista-detalhe.js, formulários em js/cadastro.js, frases em js/contratos.js; mês, problema, pagamento e termo em js/contratos-execucao.js;
 // planilha em js/contratos-planilha.js, portal nacional em js/contratos-portal.js, SICAF em js/contratos-sicaf.js e relatório em js/contratos-relatorio.js (baixados no clique).
 // Contrato de terceirização é o mesmo do Quadro de pessoal, e o de combustível é o mesmo da Frota: o que se muda aqui vale lá. Postos, salário e custo, e cada abastecimento, só lá.
 

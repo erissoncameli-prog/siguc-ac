@@ -3717,7 +3717,7 @@ visualizador < tecnico < gestor < super_admin
 pesquisador_externo < analista_uc < gestor_uc < chefe_deuc < diretor_dima < secretario
 
 Pessoas chave:
-- Secretário: Leonardo das Neves Carvalho
+- Secretário: Quelyson Souza de Lima (Decreto nº 24-P, de 02/01/2027)
 - Diretor DIMA: Erisson Cameli Santiago
 
 ### Organograma em vigor (Portaria SEMA nº 287/2026, DOE nº 14.425 de 29/12/2026; migrations 460 a 464)
@@ -6643,7 +6643,7 @@ O painel e a ficha dos projetos da Secretaria. Decisões do dono e etapas (contr
 - Tela: `js/projetos.js` (contas e frases puras) e `js/projetos-tela.js`. Bucket privado `projetos`, `<código>/<uuid>.ext`. LGPD: TRAT-034.
 - Guardas: `bash supabase/tests/projetos/local/rodar.sh` (114), `tests/projetos.test.js` (28). `rodar.sh --exemplo` refaz `tests/fixtures/projetos.json`.
 
-## Regra do sistema — Contratos (migrations 484, 485, 487 e 488, 02/01/2027)
+## Regra do sistema — Contratos (migrations 484, 485, 487 e 489, 02/01/2027)
 `pages/contratos.html` (Administrativo › Contratos): todo contrato da Secretaria, com vigência, saldo, entregas, gestor e fiscal. Decisões do dono e etapas em `docs/projetos/plano.md`.
 - **REPOSITÓRIO PÚBLICO: número, empresa, valor e nome reais só no banco.** Os testes usam dados inventados. CPF de contratado não se registra.
 - Nenhuma tabela `ct_*` tem policy nem GRANT: tudo por função, erro `contratos: texto`. **Quem vê o quê = `_ct_papel`** (gere | cuida | ler | resumo), a única conta disso. `resumo` é toda a equipe: lista, vigência, saldo e nome de
@@ -6677,7 +6677,7 @@ O painel e a ficha dos projetos da Secretaria. Decisões do dono e etapas (contr
   - **Contratos do projeto** = `_ct_do_projeto`, na ficha do projeto. O pago de um projeto, quando mais de um paga o contrato, sai do empenho (`_ct_pago_por`); pagamento que não diz de quem é deixa a conta "incompleta", e isso é dito.
   - **Relatório** (`js/contratos-relatorio.js`, prefixo `crl`, baixado no clique): PDF e Excel, de todos ou de quem paga, e a ficha de um contrato. Tudo sai de `ct_exportar`, que só leva o que a pessoa vê por inteiro e registra quem
     baixou (`ct_exportacoes`). Total incompleto leva `*` ou `**`, com a explicação embaixo; o teste confere que a lista de pagamentos fecha com o pago do banco.
-- **Portal nacional de contratações (488)**: `scripts/contratos_portal.py` (toda segunda-feira, `contratos-portal.yml`) pergunta ao PNCP o que a Secretaria publicou (CNPJ do Estado, unidade 23) e guarda em `ct_portal`. Nada vira cadastro
+- **Portal nacional de contratações (489)**: `scripts/contratos_portal.py` (toda segunda-feira, `contratos-portal.yml`) pergunta ao PNCP o que a Secretaria publicou (CNPJ do Estado, unidade 23) e guarda em `ct_portal`. Nada vira cadastro
   sozinho: a pessoa confere em "Portal nacional" (`js/contratos-portal.js`, prefixo `cpo`) e `ct_portal_trazer` passa pela mesma `ct_importar` da planilha.
   - **O portal não tem termo aditivo**: o vencido pela data de lá só entra com a data nova, dita por quem traz. Mudou lá depois de trazido, o cadastro daqui não muda.
   - O que já está aqui = `_ct_portal_contrato` (trazido, ou mesmo número com o mesmo CNPJ ou a mesma empresa); quantos esperam = `_ct_portal_esperam`. Únicas contas disso.
@@ -6685,7 +6685,7 @@ O painel e a ficha dos projetos da Secretaria. Decisões do dono e etapas (contr
   - O registro do GitHub é público: o script só escreve quantidades. CPF não é guardado. Enviar o script de um ramo roda a consulta sem gravar.
 - Guardas: `bash supabase/tests/contratos/local/rodar.sh` (327), `tests/contratos.test.js` (38), `tests/contratos-execucao.test.js` (39), `tests/contratos-ligacoes.test.js` (28), `tests/contratos-portal.test.js` (19) e `python scripts/contratos_portal.py --autoteste`. `rodar.sh --exemplo` refaz `tests/fixtures/contratos.json`; `--exemplo-ligacoes`, `contratos-ligacoes.json`.
 
-## Regra do sistema — Quadro de pessoal (migrations 482 e 483, 02/01/2027)
+## Regra do sistema — Quadro de pessoal (migrations 482, 483 e 488, 02/01/2027)
 `pages/quadro-pessoal.html` (Administrativo › Gestão de Pessoas): todos que trabalham na Secretaria, com ou sem conta, e o vínculo de cada um. Plano e as 8 decisões do dono em `docs/pessoal/plano.md`.
 - **REPOSITÓRIO PÚBLICO: nome, CPF, salário, empresa, contrato e portaria reais só no banco.** Os testes usam dados inventados.
 - Nenhuma tabela (`servidores`, `servidor_*`, `terc_*`, `pessoal_*`) tem policy ou GRANT: tudo por função, erro `pessoal: texto`.
@@ -6699,9 +6699,9 @@ O painel e a ficha dos projetos da Secretaria. Decisões do dono e etapas (contr
 - **Chefia sem portaria salva e é cobrada no alto da lista.** Quem chefia se registra na Estrutura Organizacional; a portaria, o símbolo e a gratificação, aqui (`servidor_funcoes`). `cargos.simbolo` e `cargo_ocupacoes.portaria` ficam
   sempre vazios (CHECK): são tabelas lidas por qualquer conta.
 - **Salário e custo são do posto do contrato, com data**: reajuste é linha nova; correção usa a mesma data, pede motivo e guarda o valor errado. Salário de efetivo e de comissionado não se registra (decisão do dono).
-- **Símbolos de cargo em comissão e faixas do auxílio dos efetivos = `servidor_simbolos`**, com valor e data; nenhum valor no código. Lei nova ou reajuste é linha com data nova, pela tela ("Cargos da lei"). Os valores da reforma que vale
-  a partir de 06/01/2027 vieram do projeto aprovado (PLC nº 33/2026) e nascem `conferido = false`: a ficha diz "a conferir" até alguém conferir com a lei publicada. Fontes e o que falta confirmar em `docs/pessoal/plano.md`.
-- **Efetivo ou cedido em cargo em comissão continua com o vínculo dele**: o cargo é `servidor_funcoes` com `especie = 'comissao'`, e a ficha nunca mostra o salário do cargo. Faixa do auxílio: uma por vez, nome e valor da tabela.
+- **Símbolos de cargo em comissão e faixas do auxílio dos efetivos = `servidor_simbolos`**, com valor e data; nenhum valor no código. Lei nova ou reajuste é linha com data nova, pela tela ("Cargos da lei"). Os que valem
+  a partir de 06/01/2027 foram conferidos com a Lei Complementar nº 528/2027. **Sem valor na lei é `valor` nulo com a nota, nunca o valor antigo**: é o caso das funções de confiança (FCPE), cujo anexo a lei trocou. Fontes em `docs/pessoal/plano.md`.
+- **Efetivo, empregado público (CLT, do antigo IGESAC) ou cedido em cargo em comissão continua com o vínculo dele**: o cargo é `servidor_funcoes` com `especie = 'comissao'`, e a ficha nunca mostra o salário do cargo. Faixa do auxílio: uma por vez, nome e valor da tabela.
 - **Planilha lê duas tabelas, juntas ou separadas: contratos e pessoas.** Os contratos entram antes (`pessoal_importar_contratos`, todos ou nenhum), para cada pessoa achar o posto. "015/2024" e "15/2024" são o mesmo contrato (`_terc_numero`
   no banco, `srvNumero` na tela). Na dúvida sobre setor ou posto, pergunta; nunca adivinha. CPF em mais de um nome não entra em ninguém. **Coluna "Indicação" não é lida nem guardada.**
 - **CPF só em `servidor_cpf`, sem gatilho de trilha** (ela guardaria o número). Nenhuma função devolve o CPF inteiro, nem para o Super Admin.
@@ -6714,7 +6714,7 @@ O painel e a ficha dos projetos da Secretaria. Decisões do dono e etapas (contr
 - **O que vence avisa no sino** por `_pes_renova`, dentro da rotina que já existe (`_renova_itens`): prazo de vínculo a 60 e 30 dias. O do contrato sai por `ct_rotina` (484, ver Contratos), também para quem cuida do pessoal. Vai para quem cuida do pessoal; sem ninguém, para o Super Admin.
   **Aviso nunca leva nome de pessoa** (gestor lê os dos outros), e a chave leva a data: contrato renovado avisa de novo na data nova. A janela de 120 dias da tela (`PRL_JANELA`) é a mesma (o teste compara).
 - Telas: `js/pessoal.js` (regras e a parte fechada da ficha, também no organograma e em Meus dados), `-tela.js`, `-cargos.js` (`pcg`), `-contratos.js` (`pec`), `-planilha.js` (`srv`) e `-relatorio.js` (`prl`). Sino: `sistema` / `pessoal_*`. LGPD: TRAT-035.
-- Guardas: `bash supabase/tests/pessoal/local/rodar.sh` (220) e `tests/pessoal.test.js` (61). `rodar.sh --exemplo` refaz `tests/fixtures/pessoal.json`.
+- Guardas: `bash supabase/tests/pessoal/local/rodar.sh` (230) e `tests/pessoal.test.js` (63). `rodar.sh --exemplo` refaz `tests/fixtures/pessoal.json`.
 
 ## Regra do sistema — Primeiros cadastros (migrations 476, 479, 480, 485 e 486, 02/01/2027)
 O roteiro que pergunta, um por vez, o que falta para usar cada módulo, e some quando está feito. Plano, decisões do dono e os passos em `docs/roteiro/plano.md`.

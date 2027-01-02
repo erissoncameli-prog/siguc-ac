@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Testa o roteiro de primeiros cadastros (migrations 476, 479, 480, 485, 486, 487 e 488) num Postgres 16 local e descartável. Nada toca a produção.
+# Testa o roteiro de primeiros cadastros (migrations 476, 479, 480, 485, 486, 487 e 489) num Postgres 16 local e descartável. Nada toca a produção.
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"; RAIZ="$(cd "$DIR/../../../.." && pwd)"; T="$RAIZ/supabase/tests"; P="$T/patrimonio/local"; M="$RAIZ/supabase/migrations"; BIN="${PG_BIN:-/usr/lib/postgresql/16/bin}"
 TMP="$(mktemp -d)"; chmod 755 "$TMP"; chown postgres "$TMP"; PORTA="${PORTA:-54374}"
@@ -35,5 +35,5 @@ modulos() {
   PGOPTIONS="-c client_min_messages=warning" "${PSQL[@]}" -c "DROP TABLE frota_contratos_combustivel, frota_fontes_recurso" -f "$T/contratos/local/06_frota.sql"
   for m in 487_contratos_ligacoes 487_contratos_ligacoes; do PGOPTIONS="-c client_min_messages=warning" "${PSQL[@]}" -1 -f "$M/$m.sql"; done
   "${PSQL[@]}" -f "$DIR/60_combustivel.sql"
-  for m in 488_contratos_portal 488_contratos_portal; do PGOPTIONS="-c client_min_messages=warning" "${PSQL[@]}" -1 -f "$M/$m.sql"; done
+  for m in 489_contratos_portal 489_contratos_portal; do PGOPTIONS="-c client_min_messages=warning" "${PSQL[@]}" -1 -f "$M/$m.sql"; done
   "${PSQL[@]}" -f "$DIR/70_portal.sql"; } 2>&1 | sed 's/^psql:[^ ]* NOTICE:  //' | grep -E '^ok|FALHOU|ERROR|TUDO CERTO'

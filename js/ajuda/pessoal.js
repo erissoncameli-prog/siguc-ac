@@ -8,7 +8,7 @@
 
   SigucAjuda.registrar({
     palavras: {
-      'vinculo': { nome: 'Vínculo', texto: 'Como a pessoa está ligada à Secretaria: efetivo, comissionado, terceirizado, cedido, estagiário e outros. Cada um pede informações diferentes.' },
+      'vinculo': { nome: 'Vínculo', texto: 'Como a pessoa está ligada à Secretaria: efetivo, empregado público, comissionado, terceirizado, cedido, estagiário e outros. Cada um pede informações diferentes.' },
       'posto': { nome: 'Posto', texto: 'Cada vaga que o contrato da empresa prevê, como **Servente de limpeza, 44 h**. O salário e o custo são do posto e valem para todos que estão nele.' },
       'simbolo': { nome: 'Símbolo e faixa', texto: 'O código que a lei dá a cada cargo em comissão, como **CDAS-2**, e a cada faixa do auxílio dos efetivos, como **ASE-3**. O valor é o da tabela da lei.' },
       'custo-posto': { nome: 'Salário e custo', texto: 'O **salário** é o que a pessoa recebe da empresa. O **custo** é o que a SEMA paga pelo posto: salário, encargos, material, tributos e lucro.' },
@@ -44,7 +44,7 @@
             { titulo: 'É efetivo e foi nomeado?', texto: 'O vínculo continua **Efetivo**. Use **Registrar cargo em comissão**, com o símbolo e o ato de nomeação.' },
           ] },
           { slug: 'pessoal-tabela', titulo: 'Conferir os valores da lei', icone: 'list', versao: 1, soMostrar: true, modulo: 'pessoal', nivel: 'editar', requer: '[data-srv="tabela"]', passos: [
-            { titulo: 'Tenha a lei em mãos', texto: 'Os valores iniciais vieram do projeto aprovado pela Assembleia em 17/12/2026, que vale a partir de 06/01/2027. Use o texto publicado no Diário Oficial.' },
+            { titulo: 'Tenha a lei em mãos', texto: 'Os valores que valem a partir de 06/01/2027 já estão na tabela, conferidos com a Lei Complementar nº 528/2027. Em um reajuste, use o texto publicado no Diário Oficial.' },
             { titulo: 'Abra a tabela', alvo: '[data-srv="tabela"]', dentro: GENTE, texto: 'Está na aba **Pessoas**.' },
             { titulo: 'Corrija e complete', alvo: '.pcg-tab', dentro: TA, texto: 'Um valor por símbolo. Se faltar algum símbolo, acrescente embaixo.' },
             { titulo: 'Diga a lei e a data', alvo: '#pcg-fonte', dentro: TA, texto: 'Em um reajuste futuro, use a data nova: o valor de antes fica guardado.' },

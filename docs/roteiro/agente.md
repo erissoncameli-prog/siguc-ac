@@ -48,10 +48,9 @@ Pedido do dono em 02/01/2027: um agente que acompanhe toda função nova e faça
 O agente analisou os três módulos novos só com o arquivo de instruções. Chegou às mesmas decisões da sessão principal, achou o que ela não tinha visto e apontou defeitos nas instruções e na conferência, já corrigidos. O que ele propôs, feito na etapa 2 (migration 486):
 
 - **Perguntas novas**: quem vai cuidar dos contratos (Super Admin), quais contratos estão valendo hoje (quem cuida) e quem responde por cada projeto (quem gere; só os projetos sem tela própria).
-- **Ainda esperam**: quem vai cuidar do Quadro de pessoal (precisa haver conta com lotação na DIGEP) e se os valores dos cargos estão como na lei (precisa a lei sair no Diário Oficial).
+- **Ainda esperam**: quem vai cuidar do Quadro de pessoal (precisa haver conta com lotação na DIGEP). Os valores dos cargos não precisam mais de pergunta: a lei saiu, e a migration 488 já os traz conferidos.
 - **Perguntas antigas ajustadas**: `servidores` passa a ser de quem cuida do pessoal e diz que a planilha traz os contratos; `donos` conta só projeto que já comprou algo; `contrato` avisa que o combustível ainda se cadastra na Frota; `acesso-monitor` não pede
   acesso de quem está com o contrato vencido.
-- **Fora do roteiro, no Quadro de pessoal**: a janela de Cargos da lei conta como não conferidos dois símbolos sem valor, que ela não deixa conferir.
 - **O que o teste ensinou**: uma pergunta pode esperar a de outro grupo de pessoas. Quem não vê a primeira ficava esperando para sempre; `roteiro_passos` agora confere a outra pergunta também para essa pessoa.
 
 ## A prova da ronda (02/01/2027)

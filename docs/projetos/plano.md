@@ -62,7 +62,7 @@ A proposta com a maquete está no artifact "Projetos e contratos, proposta". Reg
     Por isso a data de fim do portal pode estar velha: 48 dos 72 parecem vencidos, e pode haver prorrogado entre eles.
   - Consulta: `/api/consulta/v1/contratos` com `cnpjOrgao` e `codigoUnidadeAdministrativa=23`. O site recusa a busca feita por programa; a interface de consulta aceita.
 
-## O que foi decidido ao construir a busca no portal nacional (migration 488)
+## O que foi decidido ao construir a busca no portal nacional (migration 489)
 
 Pedida pelo dono em 02/01/2027, depois do teste acima.
 
@@ -83,7 +83,7 @@ Pedida pelo dono em 02/01/2027, depois do teste acima.
 2. **Contratos**: ficha, itens, vigência, gestor e fiscal, entregas, saldo, previsão de quando acaba, avisos, importação da planilha atual. **No ar em 02/01/2027 (migration 484).**
 3. **Recebimento, pagamento e aditivo**: conferência do mês, ocorrências, pagamento pelo relatório do SICAF, limite de acréscimo, passos da prorrogação, encerramento. **No ar em 02/01/2027 (migration 485).**
 4. **Ligações e relatórios**: bem que nasce do contrato, combustível da Frota, contratos por projeto, PDF e planilha. **No ar em 02/01/2027 (migration 487).**
-5. **Busca no portal nacional de contratações**: rotina semanal, conferência e aviso de contrato novo. **Pronta no ramo (migration 488), à espera do "sim".**
+5. **Busca no portal nacional de contratações**: rotina semanal, conferência e aviso de contrato novo. **Pronta no ramo (migration 489), à espera do "sim".**
 
 ## Só o dono pode
 

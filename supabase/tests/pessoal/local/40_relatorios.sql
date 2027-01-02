@@ -52,4 +52,3 @@ SELECT dia('2030-11-27'); SELECT ok((SELECT destinatario_id = p(7) FROM notifica
 SELECT ok(NOT has_function_privilege('anon', f, 'EXECUTE') AND NOT has_function_privilege('authenticated', f, 'EXECUTE'), f || ' é interna') FROM unnest(ARRAY['_pes_renova(date)', '_pes_setor(pes_escopo,pes_pessoa)']) f;
 SELECT ok(NOT has_function_privilege('anon', f, 'EXECUTE') AND has_function_privilege('authenticated', f, 'EXECUTE'), f || ': com conta, sem visitante') FROM unnest(ARRAY['pessoal_relatorio()', 'pessoal_exportar(text,uuid,text)']) f;
 SELECT ok(NOT has_table_privilege('authenticated', 'pessoal_exportacoes', 'SELECT,INSERT,UPDATE,DELETE') AND (SELECT relrowsecurity FROM pg_class WHERE relname = 'pessoal_exportacoes'), 'o registro de quem baixou é fechado');
-DO $$ BEGIN RAISE NOTICE 'TUDO CERTO'; END $$;

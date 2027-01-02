@@ -1,4 +1,4 @@
--- Migration 488, de verdade: trazer do portal nacional de contratações é cadastrar contrato, e por isso termina a pergunta "Quais contratos estão valendo hoje?" sem mudar a conta. 30 cuida dos contratos. Dados INVENTADOS.
+-- Migration 489, de verdade: trazer do portal nacional de contratações é cadastrar contrato, e por isso termina a pergunta "Quais contratos estão valendo hoje?" sem mudar a conta. 30 cuida dos contratos. Dados INVENTADOS.
 SELECT eu(0); UPDATE ct_contratos SET ativo = false; DELETE FROM roteiro_feitos WHERE passo = 'contratos-vigentes';
 SELECT ok(_ct_portal_gravar(jsonb_build_array(
   jsonb_build_object('controle', '1-2-000001/2099', 'numero', '701/2099', 'empresa', 'Café Inventado', 'objeto', 'Café', 'valor', 100, 'inicio', _tarefa_hoje() - 30, 'fim', _tarefa_hoje() + 200),

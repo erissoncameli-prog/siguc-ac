@@ -1,10 +1,10 @@
 name: Contratos no portal nacional (PNCP)
 
 # Pergunta ao Portal Nacional de Contratações Públicas quais contratos a SEMA
-# publicou e guarda em ct_portal (migration 488). Nada vira cadastro sozinho:
+# publicou e guarda em ct_portal (migration 489). Nada vira cadastro sozinho:
 # alguém confere na tela Contratos e traz. O portal leva de 2 a 40 segundos por
 # pergunta, falha às vezes e recusa quem pergunta depressa: por isso roda aqui,
-# devagar e com repetição, e não no banco. Leva uns 10 minutos na primeira vez.
+# devagar e com repetição, e não no banco. Leva uns 15 minutos na primeira vez.
 # O registro desta rotina é público: o script só escreve quantidades.
 
 on:
@@ -19,13 +19,14 @@ on:
     # Segunda-feira, 10:41 UTC = 05:41 no Acre: pronto no começo da semana.
     - cron: '41 10 * * 1'
   push:
-    # Mudou o script: roda sem gravar. Mostra que a consulta ainda funciona.
+    # Mudou o script num ramo: roda sem gravar. Mostra que a consulta ainda funciona.
+    branches-ignore: [main]
     paths:
       - 'scripts/contratos_portal.py'
       - '.github/workflows/contratos-portal.yml'
 
 concurrency:
-  group: contratos-portal
+  group: contratos-portal-${{ github.event_name == 'push' && 'teste' || 'grava' }}
   cancel-in-progress: false
 
 jobs:

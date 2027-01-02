@@ -55,9 +55,9 @@ Primeiro trabalho do agente `primeiros-cadastros` (`docs/roteiro/agente.md`).
 | Contratos que estão valendo | quem cuida dos contratos | sim | há um em andamento que não seja de terceirização nem de combustível da frota: esses chegam pela planilha do pessoal e pela pergunta da Frota (487) (depois de quem cuida) |
 | Responsável por cada projeto | quem gere os projetos | | todo projeto em andamento e sem tela própria tem responsável |
 
-**Contratos que estão valendo, com o portal nacional (488)**: se há contrato esperando no portal nacional de contratações, o passo diz quantos e abre a lista para conferir e trazer (`contratos.html?roteiro=1&portal=1`).
+**Contratos que estão valendo, com o portal nacional (489)**: se há contrato esperando no portal nacional de contratações, o passo diz quantos e abre a lista para conferir e trazer (`contratos.html?roteiro=1&portal=1`).
 Sem nenhum, ou antes da primeira consulta, continua mandando à planilha ou ao cadastro à mão. A conta não mudou: trazer do portal é cadastrar contrato. Trouxe um que não seja de terceirização, o passo termina; os que ficarem continuam contados no botão
-Portal nacional, e os que forem publicados depois avisam no sino. O número vem de `ct_dados`, e a tela funciona com o banco sem a 488.
+Portal nacional, e os que forem publicados depois avisam no sino. O número vem de `ct_dados`, e a tela funciona com o banco sem a 489.
 
 ## Os 18 passos da etapa 2
 

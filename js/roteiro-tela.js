@@ -91,7 +91,7 @@ const ROT_FAZER = {
     pronta: el => !!el.querySelector('select').value, gravar: (l, v) => rotRpc('prj_salvar', { p_codigo: l.id, p: v }),
   },
   'contratos-vigentes': {
-    // x = quantos contratos valendo o portal nacional tem e ainda não estão aqui (ct_dados, migration 488). Zero, leitura que falhou ou banco sem a 488: ficam a planilha e o cadastro à mão.
+    // x = quantos contratos valendo o portal nacional tem e ainda não estão aqui (ct_dados, migration 489). Zero, leitura que falhou ou banco sem a 489: ficam a planilha e o cadastro à mão.
     carregar: async () => { const { data } = await rotRpc('ct_dados'); return (data && data.portal) || 0 },
     link: x => x ? ['contratos.html?roteiro=1&portal=1', 'Abrir a lista do portal'] : ['contratos.html?roteiro=1', 'Abrir Contratos'],
     corpo: x => x ? `<div class="rot-texto"><p>O Sigabio achou <b>${rotQtd(x, 'contrato', 'contratos')}</b> da Secretaria valendo no portal nacional de contratações. Confira o nome ${x === 1 ? 'dele' : 'de cada um'} e traga com um clique: o passo termina aí.</p>

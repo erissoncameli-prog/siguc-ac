@@ -6,8 +6,11 @@
 ## Estado atual — 02/01/2027
 
 - **Contratos, busca no portal nacional de contratações (02/01, pronta no ramo `claude/funny-edison-qq40j7`, à espera do "sim" do dono)**: pedida pelo dono. Rotina de segunda-feira no GitHub guarda o que a SEMA publicou; quem cuida
-  confere em "Portal nacional" e traz. Testada sem gravar: 82 contratos, 24 valendo. Regra no `CLAUDE.md`, decisões em `docs/projetos/plano.md`. **Migration 488 AINDA NÃO aplicada.** Nenhum app de campo muda de versão.
+  confere em "Portal nacional" e traz. Testada sem gravar: 82 contratos, 24 valendo, 9 com itens; leva uns 15 minutos, porque o portal recusa quem pergunta depressa. Regra no `CLAUDE.md`, decisões em `docs/projetos/plano.md`. **Migration 489 AINDA NÃO aplicada.** Nenhum app de campo muda de versão.
   **Para publicar**: site na `main`, depois a migration, depois rodar a rotina uma vez à mão (Actions › Contratos no portal nacional › grava) e conferir a contagem.
+- **Lei da reforma no Quadro de pessoal (no ar em 02/01, com o "sim" do dono)**: a Lei Complementar nº 528/2027 saiu no Diário Oficial nº 14.428. Os valores batem com os do sistema e ficam conferidos; as funções de confiança (FCPE) ficam sem
+  valor a partir de 06/01, porque a lei trocou o anexo delas; entra o vínculo "Empregado público". **Migration 488 JÁ aplicada** e conferida, depois do ensaio em transação desfeita. Detalhes em `docs/pessoal/plano.md`. Nenhum app de campo muda de versão.
+  **Só o dono pode**: registrar o secretário e o adjunto nomeados e rever a conta de quem saiu, em Estrutura Organizacional e em Usuários.
 - **Contratos, etapa 4 e última (no ar em 02/01, com o "sim" do dono)**: bem do Patrimônio que nasce da entrega, contrato de combustível igual ao da Frota, contratos na ficha do projeto, relatório em PDF e Excel. Regra no `CLAUDE.md`,
   decisões em `docs/projetos/plano.md`. **Migration 487 JÁ aplicada** e conferida: as 97 funções iguais às do arquivo pela impressão digital, 19 tabelas fechadas, nada aberto a visitante, e o caminho inteiro numa transação desfeita (22 contas
   abrem; 20 só veem o resumo, sem valor). Nenhum app de campo mudou de versão. **Na Frota**, prorrogar, aumentar e encerrar contrato passou a ser em Contratos.
