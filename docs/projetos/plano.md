@@ -1,6 +1,6 @@
 # Projetos e contratos — plano e decisões (02/01/2027)
 
-**Situação: as quatro etapas (projetos; contratos; recebimento, pagamento e aditivo; ligações e relatórios) no ar em 02/01/2027, com o "sim" do dono.**
+**Situação: as quatro etapas (projetos; contratos; recebimento, pagamento e aditivo; ligações e relatórios) e a busca no portal nacional no ar em 02/01/2027, com o "sim" do dono.**
 A proposta com a maquete está no artifact "Projetos e contratos, proposta". Regras permanentes no `CLAUDE.md`.
 
 ## Decisões do dono (02/01/2027)
@@ -83,7 +83,7 @@ Pedida pelo dono em 02/01/2027, depois do teste acima.
 2. **Contratos**: ficha, itens, vigência, gestor e fiscal, entregas, saldo, previsão de quando acaba, avisos, importação da planilha atual. **No ar em 02/01/2027 (migration 484).**
 3. **Recebimento, pagamento e aditivo**: conferência do mês, ocorrências, pagamento pelo relatório do SICAF, limite de acréscimo, passos da prorrogação, encerramento. **No ar em 02/01/2027 (migration 485).**
 4. **Ligações e relatórios**: bem que nasce do contrato, combustível da Frota, contratos por projeto, PDF e planilha. **No ar em 02/01/2027 (migration 487).**
-5. **Busca no portal nacional de contratações**: rotina semanal, conferência e aviso de contrato novo. **Pronta no ramo (migration 489), à espera do "sim".**
+5. **Busca no portal nacional de contratações**: rotina semanal, conferência e aviso de contrato novo. **No ar em 02/01/2027 (migration 489).**
 
 ## Só o dono pode
 
