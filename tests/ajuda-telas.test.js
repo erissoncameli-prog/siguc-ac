@@ -41,6 +41,7 @@ const RE = require('./fixtures/reunioes.js')
 const CH = require('./fixtures/chamados.js').DADOS
 const OR = require('./fixtures/organograma.js')
 const PT = require('./fixtures/patrimonio.js').DADOS
+const PJ = require('./fixtures/projetos.js').DADOS.gere
 const RO = require('./fixtures/roteiro.js')
 const DEPOIS = { data_saida_prevista: '2099-01-10T12:00:00Z', data_retorno_prevista: '2099-01-12T12:00:00Z' }
 const DA_TELA = {
@@ -71,6 +72,7 @@ const RPCS = {
   fa_dados: { pode_editar: true, produtos: [{ codigo: 'P1', ordem: 1, nome: 'Produto de teste', area: 'Área A', valor: 10000, fisico_pct: 25 }],
     itens: [{ codigo: '1.1', produto: 'P1', ordem: 1, rubrica: 'Serviços', descricao: 'Serviço de teste', quantidade: 1, unidade: 'un', valor: 10000, situacao: 'nao_iniciado', pago_anterior: 0 }],
     processos: [], empenhos: [], pagamentos: [], importacoes: [], prazos: [], textos: [], evidencias: [] },
+  prj_dados: PJ.dados, prj_detalhe: { __por: 'p_codigo', ...PJ.fichas }, prj_contas: PJ.contas,
   asl_dados: { pode_editar: true, nomes: {}, pendencias: [], anterior: null, planilha: { id: 'a', nome: 'teste.xlsx', enviada_em: '2026-01-01T12:00:00Z', demandas: [
     { c: '0001', nome: 'Demanda de teste', atividade: 'Teste', planejado: 1000, realizado: 100, linha: '1', inicio: '', fim: '', situacao: 'Em andamento', docs: [['TDR', 'N/A']], espera: '', itens: [] }] } },
   socio_catalogo: [SO.cat[0]], socio_meus_departamentos: SO.deps, socio_campanhas_resumo: SO.camps, socio_pessoas_do_departamento: SO.pessoas, socio_campanha_equipe: SO.equipe,
@@ -88,7 +90,7 @@ const TELAS = {
   'relatorios-biomonitor': '.rel-tabs', 'analise-cientifica-biomonitor': '#acf-aplicar', 'admin-biomonitor': '#bammonitores-grupos .imt-linha',
   'agua-campanha': '#cp-epoca', 'agua-mapa': '#amapa-legenda', 'agua-pontos': '#aptp-grupos .imt-linha', 'agua-laudos': '#lz-grupos .imt-linha', 'agua-conferencia': '#ag-grupos .imt-linha', 'agua-relatorios': '#rl-conteudo',
   'rh-bacias': '#rhb-conteudo', 'rh-estacoes': '#rhee-grupos .imt-linha', 'rh-boletim': '#rhb-lista', 'ar-qualidade': '#arq-lista',
-  'socio-questionarios': '#socq-grupos .imt-linha', 'fundo-amazonia': '#fam-btn-importar', 'asl': '#asl-enviar',
+  'socio-questionarios': '#socq-grupos .imt-linha', 'projetos': '.prj-linha', 'fundo-amazonia': '#fam-btn-importar', 'asl': '#asl-enviar',
   'patrimonio': '#patl-grupos .imt-linha', 'meus-bens': '.pam-termo', 'patrimonio-inventario': '#pcf-itens li',
   'usuarios': '#usr-grupos .imt-linha', 'historico-acessos': '#filter-chips', 'estrutura-organizacional': '#ests-grupos .imt-linha', 'configuracoes': '#pane-privacidade',
   'saude-sistema': '#saude-essenciais > *', 'meus-dados': '#lgpd-md-root',

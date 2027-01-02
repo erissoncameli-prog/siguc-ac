@@ -1,0 +1,25 @@
+/* Todos os projetos (pages/projetos.html). Prefixo prj-. Só tokens da mesa. Lista, ficha e formulário: css/lista-detalhe.css. */
+.prj-topo { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; margin-bottom: 12px; }
+.prj-topo .imt-rot { margin: 0; } .prj-topo select { width: auto; min-width: 200px; max-width: 100%; }
+.prj-geral, .prj-prazos { margin: 0; padding: 0; list-style: none; }
+.prj-geral { display: grid; gap: 10px; }
+.prj-linha { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.1fr); gap: 8px 28px; align-items: center; margin: 0; padding: 16px 18px; }
+.prj-linha h3 { margin: 0; font: 700 16px/1.35 var(--font-sans); } .prj-linha p { margin: 3px 0 0; font-size: 13px; }
+.prj-lk { display: inline-block; min-height: 24px; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--txt); text-align: left; overflow-wrap: anywhere; cursor: pointer; text-decoration: underline; text-decoration-color: var(--lin-forte); text-underline-offset: 3px; }
+.prj-lk:hover { color: var(--pri-600); text-decoration-color: currentColor; }
+.prj-anda { display: grid; gap: 6px; font-size: 13.5px; line-height: 1.4; color: var(--txt); } .prj-anda:empty { display: none; }
+.prj-barra { display: block; height: 10px; border-radius: 5px; background: var(--lin); overflow: hidden; } .prj-barra i { display: block; height: 100%; background: var(--pri-600); }
+.prj-prazo { display: grid; gap: 2px; font-size: 13.5px; line-height: 1.4; } .prj-prazo b { font-weight: 600; color: var(--txt); overflow-wrap: anywhere; }
+.prj-faixa { margin-bottom: 12px; padding: 16px 18px 8px; } .prj-faixa h3 { margin: 0 0 6px; font: 700 15px var(--font-sans); }
+.prj-prazos li { display: grid; grid-template-columns: 88px minmax(0, 1fr) auto; gap: 4px 16px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--lin); font-size: 13.5px; color: var(--txt); }
+.prj-prazos .imt-meta { display: block; } .prj-data { font-variant-numeric: tabular-nums; }
+.prj-fora { margin-top: 12px; } .prj-fora summary { display: flex; align-items: center; min-height: 32px; font: 600 13.5px var(--font-sans); color: var(--pri-600); cursor: pointer; } .prj-fora > :not(summary) { margin-top: 8px; }
+.prj-anos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.prj-itens { margin-top: 8px; } .prj-itens li.fora .prj-lk, .prj-itens li.fora b { color: var(--txt-2); text-decoration: line-through; }
+.prj-tirar { margin: 0 0 8px; font-size: 13px; } body.mesa .prj-so { margin: 14px 16px; }
+@media (max-width: 760px) {
+  .prj-lk { min-height: 34px; }
+  .prj-linha { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .prj-topo { justify-content: stretch; } .prj-topo .btn, .prj-topo select { width: 100%; justify-content: center; }
+  .prj-prazos li { grid-template-columns: minmax(0, 1fr) auto; } .prj-prazos li > :nth-child(2) { grid-column: 1 / -1; grid-row: 1; }
+}

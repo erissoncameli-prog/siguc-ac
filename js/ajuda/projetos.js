@@ -1,7 +1,10 @@
-// Ajuda — Diagnóstico Socioeconômico e Fundo Amazônia. Regras de texto em docs/ajuda/plano.md (§4).
+// Ajuda — Diagnóstico Socioeconômico, Todos os projetos, Fundo Amazônia e ASL. Regras de texto em docs/ajuda/plano.md (§4).
 // Mudou o texto de um guia ⇒ versao + 1.
 ;(function () {
   const P = SigucAjuda.pecas, soc = a => P.aba('soc', a), N_QU = P.nova('socq', '#sq-codigo')
+  // pela Visão geral, um clique no nome já abre a ficha
+  const F_PRJ = { ...P.ficha('prjl'), abrir: '#prj-geral:not([hidden]) [data-prj-abrir], #prjl-grupos .imt-abre' }
+  const N_PRJ = { abrir: '[data-prj-novo], [data-cad-novo="prjl"]', janela: '#pjn-nome', fechar: '.imt-janela .modal-close' }
   const fa = a => ({ abrir: `[data-aba="${a}"]`, janela: `[data-aba="${a}"][aria-selected="true"]` })
   const NAO_SALVA = 'O guia não salva por você. Para desistir, feche no X.'
 
@@ -84,6 +87,32 @@
           { titulo: 'Leia os textos', texto: 'Veja a data de cada um. Texto antigo pode não combinar com os números de hoje.' },
           { titulo: 'Emita', alvo: '[onclick="faEmitir(this)"]', dentro: fa('relatorio'), texto: 'O Sigabio gera um arquivo do Word. Se faltar algum dado, ele avisa, mas emite.' },
           { titulo: 'Revise antes de assinar', texto: 'Abra no Word e leia do começo ao fim.' },
+        ] },
+      ],
+    },
+    'projetos': {
+      titulo: 'Todos os projetos', escopo: 'projetos-mesa',
+      resumo: 'Os projetos da Secretaria num lugar só: em que pé está cada um, o próximo prazo e quem responde.',
+      partes: [
+        { titulo: 'Visão geral', alvo: '#prj-geral', dentro: P.aba('prj', 'geral'), texto: 'Uma linha por projeto. A barra é o que já foi concluído. Ao lado, o próximo prazo. Clique no nome para abrir a ficha.' },
+        { titulo: 'Fichas', alvo: '#prjl-grupos', dentro: P.aba('prj', 'fichas'), texto: 'A lista na ordem do que pede atenção. O botão amarelo diz o que fazer agora.' },
+        { titulo: 'Prazos', alvo: '#prj-prazos', dentro: P.aba('prj', 'prazos'), texto: 'Os de todos os projetos que você acompanha, do mais atrasado ao mais distante. Quem responde recebe o aviso no sino 60, 30, 7 e 1 dia antes.' },
+        { titulo: 'Entregas ou metas', texto: 'Cada projeto se mede do seu jeito. Por **entregas**: os itens do plano, com prazo e valor. Por **metas**: o que o financiador cobra e certifica a cada ano.' },
+        { titulo: 'Fundo Amazônia e ASL', texto: 'Continuam nas telas deles. Aqui aparece só o andamento, lido de lá na hora.' },
+        { titulo: 'Quem vê o quê', texto: 'Toda a equipe vê a lista, a vigência e o andamento. Valores, entregas, prazos e documentos, só quem cuida do projeto, o setor dele e a chefia.' },
+      ],
+      palavras: [],
+      guias: [
+        { slug: 'prj-novo', titulo: 'Cadastrar um projeto', icone: 'plus', versao: 1, modulo: 'projetos', nivel: 'editar', requer: '[data-prj-novo], [data-cad-novo="prjl"]', passos: [
+          { titulo: 'O nome e o jeito de medir', alvo: '#pjn-medida', dentro: N_PRJ, texto: 'Escolha **entregas** ou **metas**. Depois de cadastrar a primeira, não muda mais.' },
+          { titulo: 'Quem responde', alvo: '#pjn-responsavel_id', dentro: N_PRJ, texto: 'É quem recebe os avisos de prazo e pode mudar a ficha.' },
+          { titulo: 'Cadastre', alvo: P.salvar, dentro: N_PRJ, texto: 'O projeto nasce só com isso. O valor, o instrumento e as entregas se completam na ficha. ' + NAO_SALVA },
+        ] },
+        { slug: 'prj-andamento', titulo: 'Manter o projeto em dia', icone: 'check', versao: 1, requer: '[data-modo="prazos"]', soMostrar: true, passos: [
+          { titulo: 'Abra a ficha', alvo: '#prjl-ficha', dentro: F_PRJ, texto: 'O alto da ficha diz o que fazer agora, com um botão só.' },
+          { titulo: 'Entregas e metas', alvo: '#prjl-ficha .imt-resto', dentro: F_PRJ, texto: 'Clique no nome para mudar a situação, o prazo ou o valor. **Cadastrar várias** aceita a lista copiada do plano, uma por linha.' },
+          { titulo: 'Prazos', texto: 'Ao cumprir, clique em **Cumprido**. O que se repete todo ano já deixa o seguinte marcado.' },
+          { titulo: 'Documentos', texto: 'Guarde o convênio, o plano de trabalho e os relatórios. Ficam só para quem cuida, o setor e a chefia.' },
         ] },
       ],
     },
