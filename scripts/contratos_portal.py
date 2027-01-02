@@ -5,7 +5,7 @@ Roda toda segunda-feira (.github/workflows/contratos-portal.yml). Só lê o port
 na tela Contratos, depois de conferir.
 
 O Estado publica com um CNPJ só, e a Secretaria é a unidade 23. A consulta de um ano inteiro passa do prazo do portal: por isso são
-janelas de três meses, com repetição. Janela que falhar fica dita no banco ("incompleta"); nada do que já estava lá se apaga.
+janelas de três meses, com repetição, e um pedido por segundo, que é o que ele aceita. Janela que falhar fica dita no banco ("incompleta"); nada do que já estava lá se apaga.
 
 ITENS: o portal não liga item a contrato, só à compra, que pode servir a vários contratos. Os itens só entram quando os que a empresa
 ganhou somam exatamente o valor do contrato. Senão ficam de fora: quantidade errada daria saldo errado.
@@ -22,6 +22,7 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 
 import requests
@@ -32,14 +33,34 @@ COMPRAS = 'https://pncp.gov.br/api/pncp/v1'
 CNPJ, UNIDADE = '63606479000124', '23'
 DESDE = dt.date(2024, 1, 1)   # antes disso o Estado não publicava lá
 MIUDAS = {'a', 'as', 'o', 'os', 'e', 'de', 'da', 'das', 'do', 'dos', 'em', 'na', 'no', 'para', 'por', 'com'}
+RITMO = 1.0
+_fila, _proximo = threading.Lock(), 0.0
 FALHAS = collections.Counter()   # por que a pergunta sobre uma compra não teve resposta: só o tipo do erro, nunca o endereço
 SIGLAS = {'me', 'epp', 'mei', 's/a', 's.a', 's.a.', 'sa', 'ti', 'rh', 'bndes'}
 
 
-def pedir(url, tentativas=4, prazo=60, **parametros):
+def esperar_a_vez():
+    """Um pedido por segundo, somando todos: o portal recusa quem pergunta depressa (HTTP 429, visto no primeiro teste)."""
+    global _proximo
+    with _fila:
+        agora = time.monotonic()
+        vez = max(agora, _proximo)
+        _proximo = vez + RITMO
+    time.sleep(vez - agora)
+
+
+def segurar(segundos):
+    """O portal pediu calma: ninguém pergunta antes disso."""
+    global _proximo
+    with _fila:
+        _proximo = max(_proximo, time.monotonic() + segundos)
+
+
+def pedir(url, tentativas=5, prazo=60, **parametros):
     """JSON do portal. Sem conteúdo (204) ou inexistente (404) é lista vazia; falha de verdade é exceção."""
     erro = ''
     for t in range(tentativas):
+        esperar_a_vez()
         try:
             r = requests.get(url, params=parametros, timeout=prazo, headers={'Accept': 'application/json', 'User-Agent': 'consulta-dados-abertos'})
             if r.status_code in (204, 404):
@@ -47,6 +68,10 @@ def pedir(url, tentativas=4, prazo=60, **parametros):
             if r.status_code == 200:
                 return r.json()
             erro = f'HTTP {r.status_code}'
+            if r.status_code == 429:
+                pediu = r.headers.get('Retry-After') or ''
+                segurar(min(int(pediu), 180) if pediu.isdigit() else 20 * (t + 1))
+                continue
         except (requests.RequestException, ValueError) as e:
             erro = type(e).__name__
         time.sleep(3 * (t + 1))
@@ -132,14 +157,14 @@ def detalhar(x, hoje):
     c, h, itens = compra(x), {}, []
     if c:
         try:
-            h = pedir(f'{CONSULTA}/orgaos/{c[0]}/compras/{c[1]}/{c[2]}', 2, 20) or {}
+            h = pedir(f'{CONSULTA}/orgaos/{c[0]}/compras/{c[1]}/{c[2]}', prazo=20) or {}
             if (dia(x.get('dataVigenciaFim')) or '') >= hoje and float(x.get('valorGlobal') or 0) > 1:
                 base = f'{COMPRAS}/orgaos/{c[0]}/compras/{c[1]}/{c[2]}/itens'
-                todos = pedir(base, 2, 20, pagina=1, tamanhoPagina=200) or []
+                todos = pedir(base, prazo=20, pagina=1, tamanhoPagina=200) or []
                 if len(todos) <= 60:   # compra enorme é ata de registro de preços: a soma nunca bate com um contrato só
                     for i in todos:
                         if i.get('temResultado'):
-                            for k in pedir(f"{base}/{i['numeroItem']}/resultados", 2, 20) or []:
+                            for k in pedir(f"{base}/{i['numeroItem']}/resultados", prazo=20) or []:
                                 if re.sub(r'\D', '', k.get('niFornecedor') or '') == x.get('niFornecedor'):
                                     itens.append((i, k))
         except RuntimeError as e:
@@ -232,6 +257,13 @@ def autoteste():
         print('ok  ' + o)
     j = janelas(dt.date(2024, 1, 1), dt.date(2025, 2, 10))
     confere([(a.isoformat(), b.isoformat()) for a, b in j][-2:] == [('2024-10-01', '2024-12-31'), ('2025-01-01', '2025-02-10')] and len(j) == 5, 'janelas de três meses, a última até hoje')
+    global RITMO
+    RITMO, t0 = 0.05, time.monotonic()
+    with cf.ThreadPoolExecutor(4) as ex:
+        list(ex.map(lambda _: esperar_a_vez(), range(6)))
+    segurar(0.2)
+    esperar_a_vez()
+    confere(0.4 <= time.monotonic() - t0 < 1.5, 'um pedido por vez, e todos esperam quando o portal pede calma')
     confere(numero({'numeroContratoEmpenho': 'CONTRATO Nº 051', 'anoContrato': 2024}) == '051/2024' and numero({'numeroContratoEmpenho': '12 / 2025', 'anoContrato': 2026}) == '12/2025', 'número com o ano')
     confere(nome_empresa('EMPRESA EXEMPLO DE ÁGUA LTDA') == 'Empresa Exemplo de Água Ltda' and nome_empresa('FULANO DE TAL 12345678909') == 'Fulano de Tal' and nome_empresa('Posto do Zé Ltda') == 'Posto do Zé Ltda', 'nome legível, sem o CPF do microempreendedor')
     x = {'numeroControlePNCP': '1', 'numeroContratoEmpenho': '7', 'anoContrato': 2026, 'tipoPessoa': 'PF', 'niFornecedor': '12345678909', 'nomeRazaoSocialFornecedor': 'FULANO', 'valorGlobal': 1200, 'numeroParcelas': 12, 'valorParcela': 100, 'processo': '99', 'dataVigenciaFim': '2027-01-01'}

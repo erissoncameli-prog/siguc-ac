@@ -3,7 +3,8 @@ name: Contratos no portal nacional (PNCP)
 # Pergunta ao Portal Nacional de Contratações Públicas quais contratos a SEMA
 # publicou e guarda em ct_portal (migration 488). Nada vira cadastro sozinho:
 # alguém confere na tela Contratos e traz. O portal leva de 2 a 40 segundos por
-# pergunta e falha às vezes: por isso roda aqui, com repetição, e não no banco.
+# pergunta, falha às vezes e recusa quem pergunta depressa: por isso roda aqui,
+# devagar e com repetição, e não no banco. Leva uns 10 minutos na primeira vez.
 # O registro desta rotina é público: o script só escreve quantidades.
 
 on:
@@ -30,7 +31,7 @@ concurrency:
 jobs:
   consulta:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     permissions:
       contents: read
     steps:
