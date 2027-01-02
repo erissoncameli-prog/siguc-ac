@@ -5,9 +5,11 @@
 
 ## Estado atual — 02/01/2027
 
+- **Agente dos Primeiros cadastros, etapa 2 (02/01, só no ramo `claude/adoring-hamilton-jiho70`; espera o "sim" do dono)**: três perguntas novas (quem cuida dos contratos, quais contratos estão valendo, quem responde por cada projeto) e quatro
+  antigas acertadas. **Migration 486 NÃO aplicada** (ensaiada em produção numa transação desfeita, com as 22 contas). Ordem: site, depois a migration. Nenhum app de campo muda de versão. Próxima: etapa 3, a ronda de segunda-feira.
 - **Agente dos Primeiros cadastros, etapa 1 (02/01, na `main` com o "sim" do dono)**: agente que decide o que cada função nova muda no roteiro, lista de decisões, trava que recusa o envio para a `main` sem decisão, e
   pausa da cobrança das chefias. Regra no `CLAUDE.md`; decisões do dono e o que fica para a etapa 2 em `docs/roteiro/agente.md`. **Migration 485 JÁ aplicada** e conferida. Nenhum app de campo muda de versão.
-  **Sessão já aberta** precisa baixar a `main` e ser reaberta para ter o agente e a trava. Próxima: etapa 2, as perguntas de Contratos e Projetos, só quando o dono pedir.
+  **Sessão já aberta** precisa baixar a `main` e ser reaberta para ter o agente e a trava. 
 - **Contratos, etapa 2 (no ar em 02/01, com o "sim" do dono)**: lista com vigência e saldo, ficha, itens, entregas com foto ou nota, gestor e fiscal, avisos e planilha. Regra no `CLAUDE.md`; decisões em
   `docs/projetos/plano.md`. O contrato de terceirização do Quadro de pessoal é o mesmo registro. Migration 484 aplicada e conferida em produção (o ensaio rodou antes numa transação desfeita). Nenhum app de campo mudou de versão. Próxima: etapa 3 (recebimento, pagamento, aditivo), só quando o dono pedir.
   **Só o dono pode**: dizer quem cuida dos contratos (uma ou duas pessoas) e enviar a planilha pela tela.

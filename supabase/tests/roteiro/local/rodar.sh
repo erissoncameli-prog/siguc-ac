@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Testa o roteiro de primeiros cadastros (migrations 476, 479, 480 e 485) num Postgres 16 local e descartável. Nada toca a produção.
+# Testa o roteiro de primeiros cadastros (migrations 476, 479, 480, 485 e 486) num Postgres 16 local e descartável. Nada toca a produção.
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"; RAIZ="$(cd "$DIR/../../../.." && pwd)"; T="$RAIZ/supabase/tests"; P="$T/patrimonio/local"; M="$RAIZ/supabase/migrations"; BIN="${PG_BIN:-/usr/lib/postgresql/16/bin}"
 TMP="$(mktemp -d)"; chmod 755 "$TMP"; chown postgres "$TMP"; PORTA="${PORTA:-54374}"
@@ -22,4 +22,12 @@ for m in 470_patrimonio_ocorrencia_baixa 470_patrimonio_ocorrencia_baixa 472_cha
 "${PSQL[@]}" -f "$DIR/00_stub.sql"
 for m in 476_roteiro_cadastros 476_roteiro_cadastros 479_roteiro_etapa2 479_roteiro_etapa2 480_roteiro_etapa3 480_roteiro_etapa3; do "${PSQL[@]}" -f "$M/$m.sql"; done
 export PGOPTIONS="-c client_min_messages=notice"
-"${PSQL[@]}" -f "$DIR/20_etapa2.sql" -f "$DIR/10_roteiro.sql" -f "$DIR/30_etapa3.sql" -f "$M/485_roteiro_pausa.sql" -f "$M/485_roteiro_pausa.sql" -f "$DIR/40_pausa.sql" 2>&1 | sed 's/^psql:[^ ]* NOTICE:  //' | grep -E '^ok|FALHOU|ERROR|TUDO CERTO'
+# Depois das provas da 480, os módulos que vieram em seguida, de verdade e na ordem da produção (481 a 484): eles mexem nas funções do roteiro no lugar, e a 486 troca o que eles deixaram
+modulos() {
+  PGOPTIONS="-c client_min_messages=warning" "${PSQL[@]}" -c "DROP TABLE servidores" -c "INSERT INTO unidades_organizacionais (id, sigla, nome, tipo, pai_id) SELECT md5('ASPLAC')::uuid, 'ASPLAC', 'Assessoria de Planejamento', 'divisao', id FROM unidades_organizacionais WHERE sigla = 'DAF'" \
+    -f "$T/projetos/local/05_dados.sql" -f "$M/481_projetos.sql" -f "$T/contratos/local/05_apoio.sql" -f "$M/465_organograma.sql" -f "$M/468_servidores_sem_conta.sql"
+  for m in 482_quadro_pessoal 483_pessoal_relatorios 484_contratos; do PGOPTIONS="-c client_min_messages=warning" "${PSQL[@]}" -1 -f "$M/$m.sql"; done
+}
+{ "${PSQL[@]}" -f "$DIR/20_etapa2.sql" -f "$DIR/10_roteiro.sql" -f "$DIR/30_etapa3.sql" -f "$M/485_roteiro_pausa.sql" -f "$M/485_roteiro_pausa.sql" -f "$DIR/40_pausa.sql"
+  modulos
+  "${PSQL[@]}" -f "$M/486_roteiro_contratos_projetos.sql" -f "$M/486_roteiro_contratos_projetos.sql" -f "$DIR/50_contratos_projetos.sql"; } 2>&1 | sed 's/^psql:[^ ]* NOTICE:  //' | grep -E '^ok|FALHOU|ERROR|TUDO CERTO'

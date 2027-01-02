@@ -1,9 +1,10 @@
 // Primeiros cadastros: o texto e a ordem dos passos. Prefixo rot. Só regras puras, sem banco (tests/roteiro.test.js).
-// Quem decide o que falta, quem pode fazer e o que lembrar é o banco (roteiro_passos, migrations 476, 479 e 480): aqui nada é recalculado.
+// Quem decide o que falta, quem pode fazer e o que lembrar é o banco (roteiro_passos, migrations 476, 479, 480 e 486): aqui nada é recalculado.
 // Passo novo = linha em _rot_catalogo e _rot_conta (SQL), entrada em ROT_PASSOS e em ROT_FAZER (js/roteiro-tela.js; DEUC, Brigadas, Biomonitor, Água, estações e Diagnóstico em js/roteiro-setores.js).
 
 const ROT_GRUPO = { super: 'Pessoas e setores', frota: 'Frota', patrimonio: 'Patrimônio', 'patrimonio-chefia': 'Patrimônio', ti: 'Chamados de TI',
-  brigadas: 'Brigadas', biomonitor: 'Biomonitor', bacias: 'Estações dos rios', agua: 'Qualidade da Água', unidades: 'Unidades de conservação', monitoramento: 'Pedidos ao IMAC', socio: 'Diagnóstico Socioeconômico', pesquisa: 'Pesquisas', todos: 'Você' }
+  brigadas: 'Brigadas', biomonitor: 'Biomonitor', bacias: 'Estações dos rios', agua: 'Qualidade da Água', unidades: 'Unidades de conservação', monitoramento: 'Pedidos ao IMAC', socio: 'Diagnóstico Socioeconômico', pesquisa: 'Pesquisas',
+  pessoal: 'Quadro de pessoal', projetos: 'Projetos', contratos: 'Contratos', todos: 'Você' }
 const rotQtd = (n, um, varios) => `${n} ${n === 1 ? um : varios}`
 
 // nome(p): como aparece na lista; sem p.falta (passo feito ou que ainda espera outro), sem o número.
@@ -12,10 +13,13 @@ const ROT_PASSOS = {
   'chefia-transporte': { nome: () => 'Quem chefia o transporte', pergunta: 'Quem chefia o setor de transporte?', porque: 'É quem cadastra veículos e motoristas, aprova viagens e valida abastecimentos. Enquanto não houver ninguém, só o Super Admin faz isso.' },
   'chefia-ti': { nome: () => 'Quem chefia a TI', pergunta: 'Quem chefia a Tecnologia da Informação?', porque: 'É quem recebe e atende os chamados. Enquanto não houver ninguém, todos vão para o Super Admin.' },
   'gestor-patrimonio': { nome: () => 'Quem cuida do patrimônio', pergunta: 'Quem vai cuidar do patrimônio?', porque: 'Cadastra, entrega e recebe os bens. A autorização tem prazo, e o Sigabio avisa antes de acabar.' },
+  'cuida-contratos': { nome: () => 'Quem cuida dos contratos', pergunta: 'Quem vai cuidar dos contratos?', porque: 'Cadastra, indica gestor e fiscal e recebe o aviso do que vence. Enquanto não houver ninguém, só o Super Admin faz isso.' },
   chefias: { nome: p => p.falta ? `Chefia de ${rotQtd(p.falta, 'setor', 'setores')}` : 'Chefia dos outros setores', pergunta: 'Quem chefia os outros setores?', porque: 'Quem chefia recebe os avisos do setor e passa tarefas para a equipe.' },
   servidores: { nome: () => 'Servidores sem conta', pergunta: 'Quem trabalha na Secretaria e não usa o Sigabio?', porque: 'Aparecem no organograma com nome, função e setor, e não ganham acesso a nada. O vínculo de cada um fica fechado. Dá para trazer todos de uma planilha.' },
+  'responsavel-projeto': { nome: p => p.falta ? `Responsável por ${rotQtd(p.falta, 'projeto', 'projetos')}` : 'Responsável por cada projeto', pergunta: 'Quem responde por cada projeto?', porque: 'Recebe os avisos de prazo no sino e mantém a ficha em dia, com entregas, metas e documentos.' },
+  'contratos-vigentes': { nome: () => 'Contratos que estão valendo', pergunta: 'Quais contratos estão valendo hoje?', porque: 'Com a vigência e o saldo, o Sigabio avisa antes de o contrato vencer ou de o saldo acabar.' },
   fonte: { nome: () => 'Fonte de recurso', pergunta: 'De onde sai o dinheiro do combustível?', porque: 'O contrato de combustível é ligado a uma fonte. Cadastre a primeira; as outras podem vir depois.' },
-  contrato: { nome: () => 'Contrato de combustível', pergunta: 'Qual é o contrato de combustível?', porque: 'Sem contrato, o motorista registra o abastecimento, mas ninguém consegue validar.' },
+  contrato: { nome: () => 'Contrato de combustível', pergunta: 'Qual é o contrato de combustível?', porque: 'Sem contrato, o motorista registra o abastecimento, mas ninguém consegue validar. Ele fica na Frota, separado dos outros contratos da Secretaria.' },
   veiculo: { nome: () => 'Veículos', pergunta: 'Qual é o primeiro veículo?', porque: 'Com um veículo e um motorista já dá para aprovar viagem. Cadastre os outros em seguida.' },
   motorista: { nome: () => 'Motoristas', pergunta: 'Quem é o primeiro motorista?', porque: 'O acesso ao aplicativo pode ser criado junto. A senha provisória aparece uma vez só, para você entregar à pessoa.' },
   licenciamento: { nome: p => p.falta ? `Licenciamento de ${rotQtd(p.falta, 'veículo', 'veículos')}` : 'Licenciamento dos veículos', pergunta: 'Quando vence o licenciamento de cada veículo?', porque: 'Com a data, o Sigabio avisa antes de vencer.' },

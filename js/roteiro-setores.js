@@ -81,8 +81,8 @@ Object.assign(ROT_FAZER, {
     linhas: x => x.filter(m => _rotVence(m.data_fim)).map(m => ({ id: m.id, nome: m.nome_completo, meta: [BAM_FUNCAO[m.funcao], _rotFim(m.data_fim)].filter(Boolean).join(' · '), g: (m.grupo || {}).nome || 'Sem grupo', t: m.grupo, d: m })),
   }),
   'acesso-monitor': {
-    arq: ['biomonitor-especies', 'admin-biomonitor'], salvar: 'Criar os acessos', uma: true, nada: 'Escreva o e-mail de pelo menos uma pessoa.', antes: () => `<p>Quem não é mais monitor: encerre o vínculo em ${_rotNaTela('admin-biomonitor.html?roteiro=1', 'Administrar Biomonitor')}.</p>`,
-    carregar: async () => { const [m, g] = await rotLer(db.from('monitores_biodiversidade').select('id,nome_completo,email,grupo_id,funcao').eq('status', 'ativo').is('usuario_id', null).order('nome_completo'), db.from('grupos_biomonitor').select('id,nome')); return m.map(x => ({ ...x, grupo: (g.find(y => y.id === x.grupo_id) || {}).nome })) },
+    arq: ['biomonitor-especies', 'admin-biomonitor'], salvar: 'Criar os acessos', uma: true, nada: 'Escreva o e-mail de pelo menos uma pessoa.', antes: () => `<p>Aparece quem está com o contrato valendo. Quem não é mais monitor: encerre o vínculo em ${_rotNaTela('admin-biomonitor.html?roteiro=1', 'Administrar Biomonitor')}.</p>`,
+    carregar: async () => { const [m, g] = await rotLer(db.from('monitores_biodiversidade').select('id,nome_completo,email,grupo_id,funcao,data_fim').eq('status', 'ativo').is('usuario_id', null).order('nome_completo'), db.from('grupos_biomonitor').select('id,nome')); return m.filter(x => !x.data_fim || x.data_fim >= ROT.d.hoje).map(x => ({ ...x, grupo: (g.find(y => y.id === x.grupo_id) || {}).nome })) },
     linhas: x => x.map(m => ({ id: m.id, nome: m.nome_completo, meta: [BAM_FUNCAO[m.funcao], m.grupo].filter(Boolean).join(' · '), d: m })), campos: l => [{ k: 'email', r: `E-mail de ${l.nome}`, t: 'email', ph: 'nome@exemplo.com', confere: _rotEmail }], pronta: _rotAlgum,
     gravar: async (l, v) => { const r = await cadServidor('gerar-login-monitor', { monitor_id: l.id, email: v.email }); return r.error ? r : { cred: { ...r, login: r.email } } },
   },
