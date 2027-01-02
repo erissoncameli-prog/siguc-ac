@@ -56,8 +56,12 @@ A proposta com a maquete está no artifact "Projetos e contratos, proposta". Reg
 - **A ficha do bem continua sendo do gestor do patrimônio**: o contrato preenche nota, fornecedor, quantidade, valor e quem paga; a pessoa confere, põe a foto e o lugar. Se mais de um recurso paga, ela escolhe.
 - **Projeto pago em parte**: valor e recebido são do contrato inteiro, e o pago é só a parte do projeto, pelo empenho. O que não diz de quem é fica fora da soma, e o relatório avisa.
 - **Relatório**: PDF para enviar, Excel para fazer contas, e a ficha de cada contrato. Leva o nome de gestor e fiscal, que é ato público. Fica registrado quem baixou, para o Super Admin.
-- **Portal nacional de contratações (PNCP)**: ainda não testado. A rede das sessões de desenvolvimento não alcança `pncp.gov.br` (02/01/2027); o banco deve alcançar. Uma consulta de teste por ele grava na fila do `pg_net`,
-  então espera o "sim" do dono. Até lá, os contratos entram pela planilha ou um por um.
+- **Portal nacional de contratações (PNCP), testado em 02/01/2027, só leitura**: a SEMA aparece. O Estado publica com um CNPJ só (63606479000124), e a Secretaria é a unidade 23, "Secretaria de Meio Ambiente".
+  - 86 registros de 2025 e 2026 (72 contratos, 13 empenhos e 1 adesão); 24 terminam depois de hoje. 2023 vazio; 2024 só em parte, porque a consulta deles falhou.
+  - **Vem**: número, processo, empresa e CNPJ, objeto, valor, assinatura, início e fim, compra de origem com os itens e o PDF do contrato. **Não vem**: termo aditivo (nenhum dos 72 tem), gestor, fiscal, entrega, pagamento e saldo.
+    Por isso a data de fim do portal pode estar velha: 48 dos 72 parecem vencidos, e pode haver prorrogado entre eles.
+  - Serve para **começar o cadastro** com o que já é público e para **avisar de contrato novo**, sempre com alguém conferindo antes de gravar. Não substitui a planilha. Não foi construído: só com o pedido do dono.
+  - Consulta: `/api/consulta/v1/contratos` com `cnpjOrgao` e `codigoUnidadeAdministrativa=23`. Lenta (até 35 s por ano), com falhas 500: pedir por ano, com repetição. O site recusa a busca feita por programa; a interface de consulta aceita.
 
 ## Etapas (cada uma só vai ao ar com o "sim" do dono)
 
