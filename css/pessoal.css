@@ -1,0 +1,85 @@
+/* Quadro de pessoal: a ficha (também no organograma e em Meus dados), os postos do contrato, a prévia da planilha e as fotos em lote. Só tokens da mesa. */
+.pes-rosto { cursor: default; }
+.pes-rosto .avatar-foto { position: relative; }
+.pes-rosto .avatar-foto span { position: absolute; inset: 0; background-size: cover; background-position: center; }
+.pes-falta { margin: 0; padding: 4px 16px 10px 34px; font-size: 14px; color: var(--erro); }
+.pes-parte > h4 { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 16px; border-top: 1px solid var(--lin); background: var(--sup-2); font-size: 14px; font-weight: 700; color: var(--txt); }
+.pes-parte > h4 svg { width: 16px; height: 16px; flex: none; }
+.pes-parte > .imt-dl, .pes-parte > .imt-nota, .pes-parte > .imt-docs { margin: 0; padding: 10px 16px; }
+.pes-parte > .pes-mais { border-top: 1px solid var(--lin); }
+.pes-ato + .pes-ato { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--lin); }
+.pes-ato p { margin: 0 0 6px; font-size: 14px; color: var(--txt); }
+.pes-ato small, .imt-dl dd small { font-size: 12.5px; color: var(--txt-2); }
+.pes-antes b { font-weight: 600; }
+.pec-posto { margin: 0 0 10px; padding: 12px 14px; border: 1px solid var(--lin); border-radius: var(--r-in); }
+.pec-posto.fora { border-style: dashed; }
+.pec-posto h5 { margin: 0 0 8px; font-size: 14.5px; font-weight: 700; color: var(--txt); }
+.pec-posto h5 small { font-size: 13px; font-weight: 500; color: var(--txt-2); }
+.pec-conta { margin: 8px 0 4px; font-size: 14px; color: var(--txt); }
+.pec-gente, .pec-antes { margin: 0 0 8px; padding: 0; list-style: none; font-size: 13.5px; }
+.pec-gente small { font-size: 12.5px; color: var(--txt-2); }
+.pec-nome { min-height: 32px; padding: 2px 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--pri-600); text-align: left; cursor: pointer; }
+.pec-nome:hover { text-decoration: underline; }
+.pec-posto details { margin: 0 0 8px; font-size: 13.5px; color: var(--txt); }
+.pec-posto summary { min-height: 32px; padding: 6px 0; cursor: pointer; color: var(--txt-2); }
+.pec-antes li { padding: 3px 0; }
+.pec-antes li.fora { text-decoration: line-through; color: var(--txt-2); }
+.pec-antes small { display: block; font-size: 12.5px; color: var(--txt-2); }
+.org-ficha .pes-fechado { width: 100%; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--lin); text-align: left; }
+.pes-fechado > p { display: flex; align-items: flex-start; gap: 7px; margin: 0 0 10px; font-size: 13px; color: var(--txt-2); }
+.pes-fechado > p svg { flex: none; width: 15px; height: 15px; margin-top: 2px; }
+.pes-file { height: auto; padding: 8px 10px; }
+/* planilha e fotos em lote */
+.srv-arq { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.srv-arq .btn { min-height: 44px; cursor: pointer; }
+.srv-esconde { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.srv-arq label:has(+ .srv-esconde:focus-visible) { outline: 2px solid var(--pri-600); outline-offset: 2px; }
+.srv-resumo { margin: 0 0 10px; font-size: 14px; color: var(--txt); }
+.srv-resumo:empty { display: none; }
+.srv-faltam { margin: 0 0 12px; padding: 12px 14px; border: 1px solid var(--lin-forte); border-radius: var(--r-in); }
+.srv-faltam legend { padding: 0 6px; font-size: 14px; font-weight: 600; color: var(--txt); }
+.srv-faltam > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 4px 14px; align-items: center; padding: 6px 0; }
+.srv-faltam label { font-size: 13.5px; color: var(--txt); overflow-wrap: anywhere; }
+.srv-faltam small { font-size: 12.5px; color: var(--txt-2); }
+.srv-tab { max-height: 44vh; overflow: auto; border: 1px solid var(--lin); border-radius: var(--r-in); }
+body.mesa .imt-janela .srv-tab thead th { font-size: 12.5px; }
+.srv-tab thead th { position: sticky; top: 0; z-index: 1; background: var(--sup-2); }
+.srv-tab td { font-size: 13.5px; vertical-align: top; }
+.srv-tab td small { font-size: 12.5px; color: var(--txt-2); }
+.srv-tab td:last-child small { display: block; }
+.srv-con td small { display: block; }
+.srv-tab td small.imt-alerta { color: var(--alerta); }
+.srv-tab td select { min-width: 190px; }
+.srv-passo { margin: 14px 0 4px; font-size: 14.5px; font-weight: 700; color: var(--txt); }
+.srv-posto { display: block; }
+.srv-posto + .srv-posto { margin-top: 6px; }
+/* a tabela de cargos e faixas da lei */
+.pcg-tab th[scope="row"] { padding: 9px 14px; font-size: 13.5px; font-weight: 600; text-align: left; color: var(--txt); background: none; }
+.srv-tab.pcg-tab th[scope="row"] small { font-size: 12.5px; font-weight: 500; color: var(--txt-2); }
+body.mesa .pcg-tab .pcg-g { padding: 9px 14px; font-size: 13.5px; font-weight: 700; text-align: left; text-transform: none; letter-spacing: 0; color: var(--txt); background: var(--sup-2); }
+body.mesa .pcg-tab .pcg-g small { font-size: 12.5px; font-weight: 500; color: var(--txt-2); }
+.pcg-tab input { max-width: 150px; text-align: right; font-variant-numeric: tabular-nums; }
+.pcg-tab td small, .pcg-tab th small { display: block; white-space: normal; }
+.pcg-mais { margin: 12px 0; font-size: 14px; }
+.pcg-mais summary { min-height: 32px; padding: 6px 0; cursor: pointer; font-weight: 600; color: var(--pri-600); }
+.srv-fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 10px; max-height: 46vh; overflow: auto; }
+.srv-fotos > div { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--lin); border-radius: var(--r-in); }
+.srv-fotos > div.foi { opacity: .72; }
+.srv-fotos img, .srv-sem { display: block; width: 72px; height: 72px; border-radius: 50%; object-fit: cover; background: var(--bg-2); }
+.srv-fotos small { display: block; margin-bottom: 4px; font-size: 12.5px; color: var(--txt-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.srv-fotos p { min-height: 18px; margin: 4px 0 0; font-size: 12.5px; line-height: 1.35; color: var(--txt-2); }
+.srv-fotos p.imt-erro { color: var(--erro); }
+.srv-fotos [data-srv-ajustar] { min-height: 36px; margin-top: 6px; }
+.srv-ok { min-height: 44px; margin-top: 12px; font-size: 14px; }
+.srv-ok[hidden] { display: none; }
+@media (max-width: 640px) { .srv-faltam > div { grid-template-columns: minmax(0, 1fr); } .srv-tab, .srv-fotos { max-height: none; } .srv-faltam select, .srv-fotos select { min-height: 44px; } }
+
+/* Relatórios (js/pessoal-relatorio.js), sobre as peças de css/reunioes.css */
+.prl .re-filtros { flex: 1 1 420px; margin: 0; } .prl .re-topo { align-items: flex-end; } .prl #prl-f-setor { max-width: 420px; }
+body.mesa .prl .kpi-valor { font-size: 27px; }
+.prl-trilha { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; color: var(--txt-2); } .prl-trilha b { color: var(--txt); }
+.prl-trilha button, .prl-lk { min-height: 24px; padding: 0; border: 0; background: none; font: 600 13.5px/1.4 var(--font-sans); text-align: left; cursor: pointer; overflow-wrap: anywhere; } .prl-trilha button { font-size: 14px; }
+.prl-tab .num { text-align: right; } .prl-tab .re-tit .imt-meta { display: block; font-weight: 400; } .prl-nota { display: block; margin-top: 3px; font-size: 12.5px; color: var(--alerta); } .re .prl-pe { margin: 10px 0 0; }
+.prl-vence li { align-items: flex-start; } .prl-dia { flex: none; text-align: right; font-size: 13px; } .prl-dia b { font-weight: 600; white-space: nowrap; }
+.prl-gente summary { min-height: 32px; padding: 4px 0; font: 600 15px/1.5 var(--font-sans); color: var(--txt); cursor: pointer; } .prl-gente ul { max-height: 60vh; margin-top: 8px; overflow: auto; }
+@media (max-width: 768px) { body.mesa .prl .kpi-valor { font-size: 21px; } .prl-trilha button, .prl-lk { min-height: 32px; } .prl #prl-f-setor { max-width: none; } .prl-gente ul { max-height: none; } .prl-tab .re-tit .imt-meta { display: inline; } }

@@ -41,6 +41,7 @@ const RE = require('./fixtures/reunioes.js')
 const CH = require('./fixtures/chamados.js').DADOS
 const OR = require('./fixtures/organograma.js')
 const PT = require('./fixtures/patrimonio.js').DADOS
+const PS = require('./fixtures/pessoal.js').DADOS
 const PJ = require('./fixtures/projetos.js').DADOS.gere
 const RO = require('./fixtures/roteiro.js')
 const DEPOIS = { data_saida_prevista: '2099-01-10T12:00:00Z', data_retorno_prevista: '2099-01-12T12:00:00Z' }
@@ -66,6 +67,7 @@ const RPCS = {
   sino_resumo: { nao_lidas: 1, avisos: [] },   // sem resposta o sino fica escondido, e o passeio pula o passo dele
   reunioes_painel: RE.DADOS.diretora, reunioes_publico: RE.DADOS.publico.tudo,
   organograma_dados: OR.dados({ adm: true }), servidores_lista: [C.semConta('v1', 'Neide Alves', 's3')],
+  pessoal_quadro: PS.admin.quadro, pessoal_contratos: PS.admin.contratos, pessoal_relatorio: PS.admin.relatorio, pessoal_ficha: { __por: 'p_id', ...PS.admin.fichas },
   painel_ucs_dados: PAINEL,
   pat_dados: PT.gestora.dados, pat_bem: { __por: 'p_bem', ...PT.gestora.detalhes }, pat_itens: PT.itens, pat_pessoas: PT.pessoas, pat_meus: { ...PT.tecnico.meus, inventarios: PT.inventario.aberto_tecnico_resumo }, pat_inventario: PT.inventario.aberto_tecnico, pat_relacao: PT.relacao['fundo-amazonia'],
   pesq_painel: [{ id: 'p1', numero: 'PESQ/1', titulo: 'Aves', tipo: 'fauna', etapa: 'submetida', uc: UC.nome, uc_id: 'uc1', pesquisador: 'Pessoa', vez: [{ nome: 'Pessoa', tarefa: 'Conferir os documentos', eu: true }] }], minha_posicao: [{ nivel: 'chefe_deuc' }],
@@ -91,7 +93,7 @@ const TELAS = {
   'agua-campanha': '#cp-epoca', 'agua-mapa': '#amapa-legenda', 'agua-pontos': '#aptp-grupos .imt-linha', 'agua-laudos': '#lz-grupos .imt-linha', 'agua-conferencia': '#ag-grupos .imt-linha', 'agua-relatorios': '#rl-conteudo',
   'rh-bacias': '#rhb-conteudo', 'rh-estacoes': '#rhee-grupos .imt-linha', 'rh-boletim': '#rhb-lista', 'ar-qualidade': '#arq-lista',
   'socio-questionarios': '#socq-grupos .imt-linha', 'projetos': '.prj-linha', 'fundo-amazonia': '#fam-btn-importar', 'asl': '#asl-enviar',
-  'patrimonio': '#patl-grupos .imt-linha', 'meus-bens': '.pam-termo', 'patrimonio-inventario': '#pcf-itens li',
+  'quadro-pessoal': '#pesl-grupos .imt-linha', 'patrimonio': '#patl-grupos .imt-linha', 'meus-bens': '.pam-termo', 'patrimonio-inventario': '#pcf-itens li',
   'usuarios': '#usr-grupos .imt-linha', 'historico-acessos': '#filter-chips', 'estrutura-organizacional': '#ests-grupos .imt-linha', 'configuracoes': '#pane-privacidade',
   'saude-sistema': '#saude-essenciais > *', 'meus-dados': '#lgpd-md-root',
 }

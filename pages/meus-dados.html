@@ -6,6 +6,8 @@
 <title>Sigabio · Meus Dados</title>
 <link rel="stylesheet" href="../css/global.css">
 <link rel="stylesheet" href="../css/mesa.css">
+<link rel="stylesheet" href="../css/lista-detalhe.css">
+<link rel="stylesheet" href="../css/pessoal.css">
 <link rel="stylesheet" href="../css/meus-dados.css">
 <script src="../js/tema.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -14,6 +16,8 @@
 <script src="../js/config.js"></script>
 <script src="../js/lgpd.js"></script>
 <script src="../js/layout.js"></script>
+<script src="../js/lista-detalhe.js"></script>
+<script src="../js/pessoal.js"></script>
 </head>
 <body class="mesa">
 <div id="app"></div>
@@ -32,6 +36,7 @@
           compartilhamento — direitos do Art. 18 da LGPD. Veja também a
           <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a> completa.</p>
       </div>
+      <div class="card md-card md-pessoal" id="md-pessoal" hidden></div>
       <div class="card md-card">
         <div id="lgpd-md-root">${skeletonBlocoHTML(4)}</div>
       </div>
@@ -41,6 +46,7 @@
   // sem esta chamada a página saía sem formatação para quem já tinha dado ciência.
   lgpdInjetarCss()
   lgpdMontarMeusDados('lgpd-md-root')
+  pesMinhaMontar(document.getElementById('md-pessoal'))
 })()
 </script>
 </body>

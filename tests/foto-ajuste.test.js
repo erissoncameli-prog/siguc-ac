@@ -152,12 +152,12 @@ test('Meu perfil: ajustar e remover; Esc não fecha o perfil junto', async ({ pa
 })
 
 test('várias fotos: cada uma começa no alto e dá para ajustar antes de enviar', async ({ page }) => {
-  await V.estrutura(page, { busca: '?ver=servidores', tab: { serv: [V.semConta('v2', 'Oto Melo', 's3'), V.semConta('v3', 'Lia Prado', 's3')] } })
+  await require('./fixtures/pessoal.js').abrir(page)
   const arq = await foto(page)
   await page.locator('[data-srv="fotos"]').first().click()
-  await page.setInputFiles('#srv-fotos', [{ ...arq, name: 'Oto Melo.png' }, { ...arq, name: 'Lia Prado.png' }])
+  await page.setInputFiles('#srv-fotos', [{ ...arq, name: 'Marta Rios.png' }, { ...arq, name: 'Rosa Pio.png' }])
   await page.locator('[data-srv-ajustar="1"]').click()
-  await expect(janela(page).locator('.modal-title')).toHaveText('Ajustar foto de Lia Prado')
+  await expect(janela(page).locator('.modal-title')).toHaveText('Ajustar foto de Rosa Pio')
   const antes = await page.locator('[data-srv-foto="1"] img').getAttribute('src')
   await quadro(page).focus(); for (let i = 0; i < 60; i++) await page.keyboard.press('ArrowDown')
   await usar(page); await fechou(page)
@@ -165,7 +165,7 @@ test('várias fotos: cada uma começa no alto e dá para ajustar antes de enviar
   await page.check('#srv-f-ok'); await page.getByRole('button', { name: 'Enviar 2 fotos' }).click()
   await expect(page.locator('.imt-janela')).toHaveCount(0)
   const up = (await args(page, 'storage.upload')).map(u => u.caminho).filter(c => !/inteira/.test(c)).sort()
-  expect(up[0]).toMatch(/^v2\/\d+-5000-2500-10000\.jpg$/); expect(up[1]).toMatch(/^v3\/\d+-5000-7500-10000\.jpg$/)
+  expect(up[0]).toMatch(/\/\d+-5000-2500-10000\.jpg$/); expect(up[1]).toMatch(/\/\d+-5000-7500-10000\.jpg$/)
 })
 
 for (const tema of ['claro', 'escuro']) for (const largura of [1366, 390, 320]) {

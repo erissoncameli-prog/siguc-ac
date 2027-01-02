@@ -3,7 +3,7 @@
 > Gerado por `node scripts/inventario-visual.js` — não editar à mão. Plano em `docs/visual/plano.md`.
 > Placar da migração para o visual do DIMA: cada número da tabela deve cair para zero (ou perto) quando a tela for convertida.
 
-**Telas de mesa:** 58 · **já no design system (body.mesa):** 58 · **CSS dentro do HTML:** 0 linhas · **cores fixas:** 581 · **emojis:** 53 · **style inline:** 715 · **JS inline:** 16048 linhas
+**Telas de mesa:** 59 · **já no design system (body.mesa):** 59 · **CSS dentro do HTML:** 0 linhas · **cores fixas:** 582 · **emojis:** 53 · **style inline:** 715 · **JS inline:** 16051 linhas
 
 | Onda | Página | Mesa | CSS no HTML | Cores fixas | Emojis | style="" | JS inline | Tema de módulo |
 |:-:|---|:-:|--:|--:|--:|--:|--:|---|
@@ -15,7 +15,7 @@
 | A | `ar-qualidade` | sim | 0 | 1 | 0 | 3 | 215 |  |
 | A | `configuracoes` | sim | 0 | 1 | 0 | 2 | 818 |  |
 | A | `historico-acessos` | sim | 0 | 1 | 0 | 0 | 164 |  |
-| A | `meus-dados` | sim | 0 | 1 | 0 | 0 | 21 |  |
+| A | `meus-dados` | sim | 0 | 1 | 0 | 0 | 23 |  |
 | A | `rh-bacias` | sim | 0 | 1 | 0 | 0 | 212 |  |
 | A | `rh-boletim` | sim | 0 | 1 | 0 | 0 | 455 |  |
 | A | `rh-estacoes` | sim | 0 | 1 | 0 | 0 | 1 |  |
@@ -64,6 +64,7 @@
 | — | `primeiros-cadastros` | sim | 0 | 1 | 0 | 0 | 1 |  |
 | — | `projetos` | sim | 0 | 1 | 0 | 0 | 1 |  |
 | — | `pulso` | sim | 0 | 1 | 0 | 0 | 1 |  |
+| — | `quadro-pessoal` | sim | 0 | 1 | 0 | 0 | 1 |  |
 | — | `tarefas` | sim | 0 | 1 | 0 | 0 | 1 |  |
 
 Ondas (Parte 4 do plano): A = telas simples · B = painéis · C = módulos com tema próprio (Frota, Biomonitor, Brigadas) · D = telas pesadas.

@@ -30,7 +30,7 @@ Proposta apresentada antes de programar; o dono aprovou "pode começar a etapa 1
 | Quem chefia a TI | Super Admin | sim | o mesmo, na dona dos Chamados |
 | Quem cuida do patrimônio | Super Admin | sim | alguém além do Super Admin edita o Patrimônio |
 | Chefia dos outros setores | Super Admin | | nenhum cargo de chefia vago |
-| Servidores sem conta | Super Admin | | há pelo menos um cadastrado |
+| Servidores sem conta | Super Admin | | há pelo menos um cadastrado, sem contar quem tem conta (482); é no Quadro de pessoal |
 | Fonte de recurso | Transporte | sim | há uma ativa |
 | Contrato de combustível | Transporte | sim | há um ativo (depois da fonte) |
 | Veículos | Transporte | sim | há um que não foi baixado |

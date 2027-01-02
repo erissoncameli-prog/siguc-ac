@@ -137,7 +137,7 @@ function orgPessoas() {
   const l = o.pessoas.filter(p => !dentro || (p.setores || []).some(id => dentro.has(id)))
   orgE('org-pessoas').innerHTML = `<div class="org-filtro"><label for="org-onde">Setor</label><select id="org-onde" class="form-control"><option value="">Toda a Secretaria</option>${com.map(s => `<option value="${esc(s.id)}"${s.id === ORG.onde ? ' selected' : ''}>${esc(s.sigla)}</option>`).join('')}</select><span>${imtQtd(l.length, 'pessoa', 'pessoas')}</span></div>
     ${l.length ? `<div class="org-galeria">${l.map(p => { const s = o.S.get((p.setores || [])[0]) || o.setores.find(x => x.substituto === p.id); return `<button type="button" class="org-pc ${s ? orgArea(s) : ''}" data-org-pessoa="${esc(p.id)}">${orgAv(p, 88)}<b>${esc(p.nome)}</b><span>${esc(orgPapel(p))}</span><i>${esc((p.setores || []).map(id => (o.S.get(id) || {}).sigla).filter(Boolean).join(', ') || (s ? s.sigla : ''))}</i></button>` }).join('')}</div>` : '<p class="org-vazio">Ninguém registrado neste setor ainda.</p>'}
-    ${appState.perfil === 'super_admin' ? '<p class="org-vazio">Falta alguém? <a href="estrutura-organizacional.html?ver=servidores">Cadastrar quem não tem conta</a></p>' : ''}
+    ${(appState.permissoes || {}).pessoal === 'editar' ? '<p class="org-vazio">Falta alguém? <a href="quadro-pessoal.html">Cadastrar quem não tem conta</a></p>' : ''}
     ${o.sem_setor ? `<p class="org-vazio">${imtQtd(o.sem_setor, 'pessoa com conta não aparece', 'pessoas com conta não aparecem')} porque falta dizer em que setor trabalha${o.sem_setor > 1 ? 'm' : ''}. <a href="estrutura-organizacional.html?ver=pessoas">Informar no cadastro</a></p>` : ''}`
   orgE('org-onde').onchange = ev => { ORG.onde = ev.target.value; orgPessoas(); orgE('org-onde').focus() }
   orgAssinar(orgE('org-pessoas'))
@@ -151,10 +151,19 @@ function orgPessoa(id) {
   ov.innerHTML = `<div class="modal org-ficha" role="dialog" aria-modal="true" aria-label="${esc(p.nome)}"><button type="button" class="modal-close" data-fechar aria-label="Fechar">${bico('x')}</button>
     ${orgAv(p, 144)}<h2>${esc(p.nome)}</h2>${p.cargo ? `<p>${esc(p.cargo)}</p>` : ''}
     <ul>${linhas.map(([s, q]) => `<li><button type="button" class="${orgArea(s)}" data-org-setor="${esc(s.id)}"><b>${esc(s.sigla)}</b><span>${esc(s.nome)}${q ? `<small>${esc(q)}</small>` : ''}</span></button></li>`).join('')}</ul>
-    ${id === ORG.eu.id ? `<button type="button" class="btn btn-secondary" data-org="foto">${bico('camera')} ${p.foto ? 'Trocar minha foto' : 'Pôr minha foto'}</button>` : ''}</div>`
+    ${id === ORG.eu.id ? `<button type="button" class="btn btn-secondary" data-org="foto">${bico('camera')} ${p.foto ? 'Trocar minha foto' : 'Pôr minha foto'}</button>` : ''}<div class="pes-fechado" hidden></div></div>`
   ov.addEventListener('click', ev => { if (ev.target === ov || ev.target.closest('[data-fechar], [data-org-setor], [data-org]')) ov.remove() })
   document.body.appendChild(ov)
   orgAssinar(ov)
+  orgFechado(ov.querySelector('.pes-fechado'), id)
+}
+// Vínculo, portaria e contrato: pedidos só ao abrir a pessoa, e só por quem pode (o banco confere). Nunca vêm em organograma_dados nem vão para o PDF.
+async function orgFechado(cx, id) {
+  if (!pesPode()) return
+  const { data, error } = await pesRpc('pessoal_ficha', { p_id: id })
+  if (error || !data || !cx.isConnected) return
+  cx.innerHTML = `<p>${bico('lock')} Daqui para baixo, só Super Admin, secretário, diretores e quem cuida do pessoal veem.</p>${pesFechadoHTML(data)}<div class="imt-docs"><a class="btn btn-sm btn-secondary" href="quadro-pessoal.html?item=${encodeURIComponent(data.id)}">Abrir no Quadro de pessoal</a></div>`
+  cx.hidden = false
 }
 
 // ── A função do setor ───────────────────────────────────────────────

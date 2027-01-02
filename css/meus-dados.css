@@ -39,3 +39,9 @@ body.mesa .main-content .lgpd-md-badge-cinza { background: var(--lin); color: va
   body.mesa .main-content .lgpd-md-dl { grid-template-columns: 1fr; gap: 2px 0; }
   body.mesa .main-content .lgpd-md-dl dd { margin-bottom: 8px; }
 }
+
+/* A ficha do Quadro de pessoal (js/pessoal.js, pesMinhaMontar) */
+.md-pessoal { margin-bottom: 16px; }
+.md-pessoal[hidden] { display: none; }
+.md-pessoal h3 { margin: 0 0 4px; font-size: 14px; font-weight: 700; color: var(--txt); }
+.md-pessoal > .imt-nota { margin-bottom: 14px; }

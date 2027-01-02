@@ -29,7 +29,8 @@
   let _ligado = false;
 
   const RENOVA = { temporada: 'primeiros-cadastros.html?rever=temporada', 'contratos-brigada': 'primeiros-cadastros.html?rever=contratos-brigada', 'contratos-monitor': 'primeiros-cadastros.html?rever=contratos-monitor',
-    'temporada-monitor': 'admin-biomonitor.html?ver=temporadas', contrato: 'frota-contratos.html', substituicao: 'estrutura-organizacional.html', 'campanha-agua': 'agua-campanha.html', inventario: 'patrimonio.html?ver=inventarios' };
+    'temporada-monitor': 'admin-biomonitor.html?ver=temporadas', contrato: 'frota-contratos.html', substituicao: 'estrutura-organizacional.html', 'campanha-agua': 'agua-campanha.html', inventario: 'patrimonio.html?ver=inventarios',
+    'contrato-terceirizado': 'quadro-pessoal.html?ver=contratos', 'prazo-vinculo': 'quadro-pessoal.html?ver=relatorio' };
 
   // ── Para onde cada aviso leva (função pura; testada em tests/sino.test.js) ──
   function sinoLink(n) {
@@ -71,6 +72,7 @@
         if (/^acesso_(pedido|sem_gestor|aprovado|recusado|revogado)$/.test(sub)) return p + 'socio-questionarios.html?ver=pedidos';
         if (sub.indexOf('renova_') === 0) return RENOVA[sub.slice(7)] ? p + RENOVA[sub.slice(7)] : null;   // o que vence todo ano (migration 480)
         if (sub === 'focos_satelite') return appState.perfil === 'super_admin' ? p + 'saude-sistema.html' : null;
+        if (sub === 'pessoal_cuida' || sub === 'pessoal_saiu') return p + 'quadro-pessoal.html';
         if (sub === 'credenciamento_vencimento') return appState.perfil === 'super_admin' ? p + 'estrutura-organizacional.html?ver=credenciamentos' : null;
         return null;
       default: return null;

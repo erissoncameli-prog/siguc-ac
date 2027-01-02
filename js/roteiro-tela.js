@@ -44,7 +44,7 @@ const _rotChefia = chave => ({
   arq: ['estrutura-organizacional', 'usuarios'], conta: true, carregar: () => rotCargo(chave),
   antes: x => x.setor ? `<p class="imt-nota imt-nota-1">Setor: <b>${esc(x.setor.unidade_nome)} (${esc(x.setor.unidade_sigla)})</b></p>` : '',
   impede: x => x.cargo ? '' : 'O setor dono deste módulo não tem cargo de chefia livre. Veja em <a class="imt-link" href="estrutura-organizacional.html?roteiro=1">Estrutura Organizacional</a>.',
-  campos: () => [_rotCampo(EST_CAMPOS_CHEFIA, 'usuario_id', { ops: _rotPessoaOp, dica: 'Só aparece quem tem conta ativa.' }), _rotCampo(EST_CAMPOS_CHEFIA, 'data_inicio'), EST_PORTARIA],
+  campos: () => [_rotCampo(EST_CAMPOS_CHEFIA, 'usuario_id', { ops: _rotPessoaOp, dica: 'Só aparece quem tem conta ativa.' }), _rotCampo(EST_CAMPOS_CHEFIA, 'data_inicio')],
   gravar: (v, x) => estChefiarGravar(x.cargo.id, v),
 })
 async function rotFrota() {
@@ -76,7 +76,7 @@ const ROT_FAZER = {
     gravar: (v, x) => estCredGravar({ ...v, modulo_id: x.id, nivel: 'editar' }),
   },
   chefias: { link: ['estrutura-organizacional.html?roteiro=1', 'Abrir os setores sem chefia'], corpo: () => '<p>Registre as que você já sabe e volte quando quiser. O passo termina quando não houver cargo vago. Se algum vai ficar sem ninguém, use <b>Não se aplica</b>.</p>' },
-  servidores: { link: ['estrutura-organizacional.html?ver=servidores&roteiro=1', 'Abrir Servidores sem conta'], corpo: () => '<p>Lá dá para cadastrar um por um ou enviar uma planilha com nome, função e setor. Há um modelo para baixar.</p>' },
+  servidores: { link: ['quadro-pessoal.html?roteiro=1', 'Abrir o Quadro de pessoal'], corpo: () => '<p>Lá dá para cadastrar um por um ou enviar uma planilha com nome, setor e vínculo. Há um modelo para baixar. Os terceirizados entram ligados ao contrato, se ele já estiver cadastrado.</p>' },
   fonte: {
     arq: ['frota-mesa', 'frota-contratos'], outro: true, carregar: async () => { [FCO.fontes] = await rotLer(db.from('frota_fontes_recurso').select('*').order('codigo')) },
     campos: () => FCO_CAMPOS_FONTE, gravar: v => cadTabela('frota_fontes_recurso', null, v),

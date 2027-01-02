@@ -178,7 +178,7 @@ test('para onde cada aviso leva e o "99+"', async ({ page }) => {
       pulso: L({ tipo: 'sistema', subtipo: 'pulso_convite', pulso_id: 'q1' }),
       chamado: L({ tipo: 'sistema', subtipo: 'chamado_novo', chamado_id: 'h1' }), garantia: L({ tipo: 'sistema', subtipo: 'chamado_garantia' }), projeto: L({ tipo: 'sistema', subtipo: 'prj_prazo', projeto_codigo: 'rem' }), separado: L({ tipo: 'sistema', subtipo: 'patrimonio_entregar', bem_id: 'b1' }), dados: L({ tipo: 'sistema', subtipo: 'patrimonio_dados', bem_id: 'b1' }),
       tarefa: L({ tipo: 'sistema', subtipo: 'tarefa_aprovar', tarefa_id: 't1' }), reuniao: L({ tipo: 'sistema', subtipo: 'reuniao_nova', tarefa_id: 't2' }), reuniaoFora: L({ tipo: 'sistema', subtipo: 'reuniao_fora' }), comunicado: L({ tipo: 'sistema', subtipo: 'comunicado_novo', comunicado_id: 'c1' }), tarefaDoMapa: L({ tipo: 'sistema', subtipo: 'tarefa_projeto', projeto_id: 'p9' }),
-      renova: ['contratos-brigada', 'temporada-monitor', 'contrato', 'campanha-agua', 'inventario', 'nada'].map(k => L({ tipo: 'sistema', subtipo: 'renova_' + k })),
+      renova: ['contratos-brigada', 'temporada-monitor', 'contrato', 'campanha-agua', 'inventario', 'contrato-terceirizado', 'prazo-vinculo', 'nada'].map(k => L({ tipo: 'sistema', subtipo: 'renova_' + k })),
       semTela: L({ tipo: 'sistema', subtipo: 'outro' }),
       c5: window.SigucSino.sinoContagem(5), c150: window.SigucSino.sinoContagem(150),
     }
@@ -199,7 +199,7 @@ test('para onde cada aviso leva e o "99+"', async ({ page }) => {
     pulso: '../pages/pulso.html?item=q1',
     chamado: '../pages/chamados.html?item=h1', garantia: '../pages/chamados.html?ver=equipamentos&garantia=1', projeto: '../pages/projetos.html?item=rem', separado: '../pages/patrimonio.html?item=b1', dados: '../pages/patrimonio.html?item=b1',
     tarefa: '../pages/tarefas.html?item=t1', reuniao: '../pages/tarefas.html?item=t2', reuniaoFora: '../pages/tarefas.html?ver=agenda', comunicado: '../pages/tarefas.html?comunicado=c1', tarefaDoMapa: '../pages/mapa.html?projeto=p9',
-    renova: ['../pages/primeiros-cadastros.html?rever=contratos-brigada', '../pages/admin-biomonitor.html?ver=temporadas', '../pages/frota-contratos.html', '../pages/agua-campanha.html', '../pages/patrimonio.html?ver=inventarios', null],
+    renova: ['../pages/primeiros-cadastros.html?rever=contratos-brigada', '../pages/admin-biomonitor.html?ver=temporadas', '../pages/frota-contratos.html', '../pages/agua-campanha.html', '../pages/patrimonio.html?ver=inventarios', '../pages/quadro-pessoal.html?ver=contratos', '../pages/quadro-pessoal.html?ver=relatorio', null],
     semTela: null,
     c5: '5', c150: '99+',
   })

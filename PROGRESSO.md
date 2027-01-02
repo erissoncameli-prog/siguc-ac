@@ -7,6 +7,16 @@
 
 - **Vídeo de apresentação do Sigabio (02/01, no ramo)**: 4 minutos, 16 cenas, com a voz do dono (decisão dele). Roteiro no documento (aba "Roteiro de 4 minutos"); código e como refazer em `scripts/filme-sigabio/README.md`.
   Voz gravada em 02/01 (2.403 créditos). Três versões: horizontal e vertical de 4 minutos e resumida de 150 segundos, entregues na conversa. Vídeo, voz e telas não ficam no repositório. **Falta o dono** ouvir a pronúncia e dizer o que corrigir.
+- **Quadro de pessoal, etapas 1 e 2 (02/01, na `main` com o "sim" do dono)**: uma lista só para quem tem e quem não tem conta, com vínculo, portaria, gratificação, contratos de terceirização, cargos da lei e planilha; o que é fechado só
+  aparece para Super Admin, secretário e diretores. Regra no `CLAUDE.md`; as 8 decisões do dono, a pesquisa da reforma e as fontes em `docs/pessoal/plano.md`. **Migration 482 JÁ aplicada** e conferida: as 49 funções iguais às do arquivo,
+  as 13 tabelas fechadas, nada aberto a visitante, e o caminho com as 22 contas de mesa numa transação desfeita (2 abrem). Cinco vínculos vieram da antiga lista da Equipe. Nenhum app de campo muda de versão.
+  **Só o dono pode**: dizer quem da DIGEP vai cadastrar (hoje nenhuma conta tem lotação lá), enviar a planilha de terceirizados pela tela (ela não foi gravada) e conferir os valores dos cargos quando a lei sair no Diário Oficial (até
+  31/12/2026 não tinha saído; as FCPE precisam de confirmação). **Cargos ficam como estão**: toda a gestão será nomeada de novo (dono, 02/01), então não registrar nem cobrar adjunto e diretores agora.
+- **Quadro de pessoal, etapa 3 e última (02/01, na `main` com o "sim" do dono)**: aba Relatórios (vínculo, setor, contrato, o que vence), PDF sem nomes, planilha com a relação e quem
+  baixou registrado, e avisos no sino do contrato e do prazo que termina. Regra no `CLAUDE.md`; decisões em `docs/pessoal/plano.md`.
+  **Migration 483 JÁ aplicada** e conferida: as 4 funções iguais às do arquivo, nada aberto a visitante, e o caminho com as 22 contas de mesa numa transação desfeita (2 abrem; os avisos dos outros módulos não mudaram). Nenhum app de campo muda de versão.
+  Os avisos vão para os 2 Super Admins até alguém da DIGEP ser escolhido em Quem cuida.
+- **Consultas ao banco aprovadas sozinhas (02/01, pedido do dono)**: só leitura, e o próprio banco recusa gravar. Regra no `CLAUDE.md`. Vale nas sessões que tiverem o `.claude/settings.json` da `main`.
 - **Todos os projetos, etapa 1 (02/01, na `main` com o "sim" do dono)**: painel com os cinco projetos, ficha por entregas ou por metas do ano, prazos, equipe, documentos e avisos no
   sino. Regra no `CLAUDE.md`; decisões e etapas em `docs/projetos/plano.md`. **Migration 481 JÁ aplicada** e conferida: as 33 funções iguais às do arquivo, nenhuma aberta a visitante, e o caminho com as contas reais numa transação desfeita
   (22 contas abrem, 2 mudam). REM, Progestão e Fundo Clima entraram só com o nome. Nenhum app de campo muda de versão. Próxima: etapa 2, contratos.

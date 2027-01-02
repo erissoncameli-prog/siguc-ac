@@ -68,17 +68,9 @@ function organograma(perfil) {
     cred: [cred('k1'), cred('k2', { situacao: 'revogado', data_fim: dia(20), dias_restantes: 20, revogado_em: em(-3), revogado_por_nome: 'Pessoa de Teste', revogado_motivo: 'Mudou de setor.' })],
   }
 }
-// Servidores sem conta: as mesmas respostas do banco, sem as recusas (essas são testadas em supabase/tests/organograma)
-const semConta = (id, nome, unidade_id, x = {}) => ({ id, nome, funcao: null, unidade_id, chefia: false, ativo: true, foto_url: null, foto_em: null, foto_por: null, usuario_id: null, conta: null, parecida: null, ...x })
-const rpcServidores = T => ({
-  servidores_lista: () => T.serv,
-  servidor_salvar: a => { const p = a.p, s = T.serv.find(x => x.id === p.id); if (s) Object.assign(s, p); else T.serv.push({ id: 'srv' + (T.serv.length + 1), funcao: null, chefia: false, ativo: true, foto_url: null, usuario_id: null, parecida: null, ...p }); return p.id || 'srv' + T.serv.length },
-  servidores_importar: a => { a.p_linhas.forEach(p => { const s = T.serv.find(x => x.id === p.id); if (s) Object.assign(s, p); else T.serv.push({ id: 'srv' + (T.serv.length + 1), ativo: true, foto_url: null, usuario_id: null, parecida: null, ...p }) }); return {} },
-  servidor_ativo: a => { const s = T.serv.find(x => x.id === a.p_id), f = s.foto_url; s.ativo = a.p_ativo; if (!a.p_ativo) Object.assign(s, { foto_url: null, chefia: false, usuario_id: null }); return a.p_ativo ? null : f },
-  servidor_foto: a => { const s = T.serv.find(x => x.id === a.p_id), f = s.foto_url; s.foto_url = a.p_url; s.foto_por = 'Pessoa de Teste'; s.foto_em = '2026-12-16T15:00:00Z'; return f },
-  servidor_conta: a => { const s = T.serv.find(x => x.id === a.p_id), u = T.gente.find(x => x.id === a.p_usuario); s.usuario_id = a.p_usuario; s.conta = u ? u.nome_completo : null; s.parecida = null; return null },
-  admin_atualizar_foto_usuario: a => { T.gente.find(x => x.id === a.p_usuario_id).foto_url = a.p_url; return a.p_url },
-})
+// Quem não tem conta, como a Estrutura lê (a chefia só do organograma e quem trabalha em cada setor)
+const semConta = (id, nome, unidade_id, x = {}) => ({ id, nome, funcao: null, unidade_id, chefia: false, ativo: true, foto_url: null, usuario_id: null, conta: null, parecida: null, ...x })
+const rpcServidores = T => ({ servidores_lista: () => T.serv })
 const estrutura = (page, op = {}) => B.abrir(page, 'estrutura-organizacional', {
   rpc: rpcServidores,
   fontes: { cargos_atuais: 'cargos', cargos: 'cargosTodos', usuarios: 'gente', cargo_ocupacoes: 'ocup', delegacoes_temporarias: 'subst', unidades_organizacionais: 'setores', vw_lotacoes_vigentes: 'lotacoes', usuario_lotacoes: 'lotacoes', modulos: 'modulos', vw_modulo_unidades: 'donos', modulo_unidades: 'donos', vw_credenciamentos: 'cred', credenciamentos: 'cred' },
