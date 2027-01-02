@@ -12,7 +12,9 @@ cronograma, mudas, mapas, conferência das regras e minuta em Word.
 python3 -m http.server 5500          # na raiz do repositório
 # abrir http://localhost:5500/docs/prada/prototipo/
 
-node --test docs/prada/prototipo/testes/*.test.cjs     # 26 testes, ~30 s
+node --test docs/prada/prototipo/testes/*.test.cjs     # 28 testes, ~30 s
+# Um HTML só, que abre com dois cliques e sem internet (~17,5 MB; não vai para o repositório):
+node docs/prada/prototipo/ferramentas/arquivo-unico.cjs prada-prototipo.html
 # Se o Playwright não achar o navegador dele: PW_CHROMIUM=/caminho/do/chromium node --test ...
 ```
 
@@ -23,10 +25,10 @@ node --test docs/prada/prototipo/testes/*.test.cjs     # 26 testes, ~30 s
 | `js/prada-regras.js` (`prd`) | Contas e regras, sem tela nem rede: prazos, faixas de APP, Reserva Legal, mudas, conferência |
 | `js/prada-geo.js` (`prg`) | Área e distância no elipsoide, divisão por etapa, leitura de GeoJSON, KML e shapefile |
 | `js/prada-mapa.js` (`prm`) | Folhas cartográficas em SVG (mm, plano UTM), imagens, GeoTIFF enviado, PDF, conferência dos mapas |
-| `js/prada-documento.js` (`prw`) | Minuta em Word, com as folhas em página deitada e o quadro de vértices; planilha CSV |
+| `js/prada-documento.js` (`prw`) | Minuta em Word no padrão dos documentos da SEMA, com as folhas em página deitada e o quadro de vértices; planilha CSV |
 | `js/prada-tela.js` (`prt`) | Os seis passos: Imóvel, Áreas, Cronograma, Insumos, Mapas, Conferir |
 | `js/prada-exemplo.js` | Imóvel **inventado**, traçado sobre imagens reais, em área que já era pasto em 2008 |
-| `ferramentas/` | `imagens.py` refaz os recortes de satélite; `bases.cjs`, os limites leves. Nunca editar `dados/` à mão |
+| `ferramentas/` | `imagens.py` refaz os recortes de satélite; `bases.cjs`, os limites leves; `arquivo-unico.cjs` monta o HTML único. Nunca editar `dados/` à mão |
 
 Turf, Proj4js, docx, jsPDF, svg2pdf e toGeoJSON vêm de `js/vendor`. Só `shpjs` e `geotiff` são novas (`prototipo/lib`).
 
@@ -44,6 +46,22 @@ Turf, Proj4js, docx, jsPDF, svg2pdf e toGeoJSON vêm de `js/vendor`. Só `shpjs`
 
 Sem fonte oficial, e a tela diz isso: 10% para replantio, espaçamentos do plantio de nativas, pixel de até 0,5 mm na folha.
 
+## Forma do Word: de onde veio
+
+A SEMA **não publica um modelo de PRADA** (busca em 02/01/2027: biblioteca de arquivos, páginas e notícias do site). O Word junta peças oficiais:
+
+| Peça do site da SEMA | O que foi usado |
+|---|---|
+| Nota Técnica nº 18/2026/SEMA, de dezembro de 2026 | Brasão, cabeçalho, endereço, faixas cinza, parágrafos numerados, letra |
+| Guia para Elaboração de Subprojetos do PRA (Edital 001/2020, Anexo II) | Ordem dos itens 1 a 10, campos do responsável técnico, grupos de atividades |
+| IN SEMA 2/2025, Anexo I (requerimento do CAR e do PRA) | Campos do titular e do imóvel |
+
+Ficaram de fora do guia o orçamento e os valores, que são do convênio. O brasão vem de `sema.ac.gov.br` (`dados/brasao.png`).
+
+Quem define a forma do PRADA é o IMAC (Decreto 9.025, art. 3º, § 3º). Em 29/12/2026 saiu a **IN IMAC nº 7/2026**, que mudou regras do CAR e do PRADA.
+Só lemos a notícia da Agência do Acre (30/12/2026): até 4 módulos, o Estado apoia um PRADA simplificado; acima disso, o projeto vai ao IMAC em 60 dias.
+**Falta ler a norma** e ver se ela traz modelo.
+
 ## Mapas
 
 - Quatro folhas: localização e situação, carta-imagem do marco legal, carta-imagem atual e planta. A4; vai a A3 se não couber em 1:50.000.
@@ -51,7 +69,8 @@ Sem fonte oficial, e a tela diz isso: 10% para replantio, espaçamentos do plant
 - Imagens com data, sensor e fonte: Landsat 5 de 17/07/2008, Sentinel-2 de 23/08/2026 e CBERS-4A (2 m) de 06/08/2025.
   Cobrem das APAs Igarapé São Francisco e Lago do Amapá até o leste de Rio Branco; o CBERS, só o entorno do exemplo.
 - Convergência calculada na projeção e declinação pelo WMM 2025, que vale até o fim de 2029.
-- A classe de exatidão (PEC) não foi avaliada, e a folha diz isso. Falta o timbre (Acre e SEMA).
+- A classe de exatidão (PEC) não foi avaliada, e a folha diz isso.
+- O brasão e o nome da SEMA ficam no alto da legenda. Quando a legenda precisa do espaço, eles saem.
 
 ## Achados no Sigabio (não corrigidos aqui)
 
@@ -63,7 +82,7 @@ Sem fonte oficial, e a tela diz isso: 10% para replantio, espaçamentos do plant
 
 ## Falta decidir ou receber
 
-1. Modelo de PRADA usado pelo Escritório do CAR. A estrutura do Word é proposta nossa, pelo conteúdo mínimo do art. 3º, § 1º, do Decreto 9.025.
+1. Texto da IN IMAC nº 7/2026 e o modelo de PRADA usado no Escritório do CAR, se houver. A forma do Word é proposta nossa, com peças oficiais (acima).
 2. Lista de Espécies da Resolução Conjunta CEMACT/CFE/CEDRFS 01/2018. Até lá, "nativa", "exótica" e "a conferir" são classificação nossa.
 3. Jurídico: a redução para até 50% na Zona 1 (Lei 1.904/2007, art. 40, X, na redação da Lei 4.401/2024) fala em "compensação ambiental". Vale também para recompor?
 4. Escritório do CAR ou IMAC: há lista de satélites aceitos? Não achamos norma estadual.

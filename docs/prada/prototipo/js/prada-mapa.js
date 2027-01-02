@@ -33,7 +33,7 @@ const _pmAng = v => { const t = Math.round(Math.abs(v) * 60); return `${Math.flo
 
 // ── Norte: convergência meridiana e declinação magnética (WMM 2025) ─────
 let _pmWmm = null
-const prmBase = () => _pmWmm ||= fetch('dados/wmm2025.json').then(r => r.json())
+const prmBase = () => _pmWmm ||= fetch(prgArquivo('dados/wmm2025.json')).then(r => r.json())
 // D em graus, leste positivo. `ano` decimal.
 function prmDeclinacao(M, lat, lon, ano) {
   const r = Math.PI / 180, a = 6378.137, b = 6356.7523142, f = lat * r, s = Math.sin(f), c = Math.cos(f), N = a * a / Math.sqrt(a * a * c * c + b * b * s * s)
@@ -61,13 +61,16 @@ function prmNortes(M, lat, lon, z, iso) {
 // Cada imagem é um mosaico de blocos JPEG no plano UTM: x0 = oeste, y1 = norte, res = metros por pixel.
 let _pmImgs = null
 const _pmEnviadas = []   // imagens que o técnico enviou nesta página
-const prmImagens = () => (_pmImgs ||= fetch('dados/imagens.json').then(r => r.json())).then(v => [..._pmEnviadas, ...v])
+const prmImagens = () => (_pmImgs ||= fetch(prgArquivo('dados/imagens.json')).then(r => r.json())).then(v => [..._pmEnviadas, ...v])
 const _pmCobre = (im, b) => b[0] >= im.x0 && b[2] <= im.x0 + im.larg * im.res && b[3] <= im.y1 && b[1] >= im.y1 - im.alt * im.res
 // Imagens que cobrem o imóvel inteiro, a de menor pixel primeiro
 async function prmDisponiveis(p, uso) { const c = prmCena(p); if (!c) return []; return (await prmImagens()).filter(i => i.uso === uso && i.zona === c.zona && _pmCobre(i, c.bb)).sort((a, b) => a.pixel - b.pixel || a.res - b.res) }
 async function prmEscolhida(p, uso) { const v = await prmDisponiveis(p, uso), id = p.imagens?.[uso]; return v.find(i => i.id === id) || v[0] || null }
+// Brasão do Estado: em bytes para o Word e em texto para o SVG, que não abre arquivo de fora
+let _pmBrasao = null
+const prmBrasao = () => _pmBrasao ||= fetch(prgArquivo('dados/brasao.png')).then(r => { if (!r.ok) throw new Error('brasão'); return r.arrayBuffer() }).then(b => { const u = new Uint8Array(b); let s = ''; for (const x of u) s += String.fromCharCode(x); return { bytes: u, url: 'data:image/png;base64,' + btoa(s) } }).catch(e => { _pmBrasao = null; throw e })
 const _pmBloco = new Map()
-function _pmCarregar(url) { if (!_pmBloco.has(url)) { if (_pmBloco.size > 60) _pmBloco.clear(); _pmBloco.set(url, new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('imagem ' + url)); i.src = url })) } return _pmBloco.get(url) }
+function _pmCarregar(url) { if (!_pmBloco.has(url)) { if (_pmBloco.size > 60) _pmBloco.clear(); _pmBloco.set(url, new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('imagem ' + url)); i.src = prgArquivo(url) })) } return _pmBloco.get(url) }
 // Recorte da imagem para a janela UTM [x0,y0,x1,y1], em `px` pixels de largura
 async function prmRecorte(im, j, px) {
   const c = document.createElement('canvas'), k = px / (j[2] - j[0]); c.width = Math.round(px); c.height = Math.round((j[3] - j[1]) * k); const x = c.getContext('2d'); x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = 'high'
@@ -223,7 +226,7 @@ async function _pmSituacao(p, mun, W, H, denom) {
 // ── A folha inteira ─────────────────────────────────────────────────────
 const PRM_FOLHAS = [['local', 'Mapa de localização e situação'], ['2008', 'Carta-imagem do marco legal'], ['atual', 'Carta-imagem da situação atual'], ['planta', 'Planta ambiental e de recomposição']]
 const prmReferencia = c => [`Projeção UTM, fuso ${c.zona} S, meridiano central ${-c.mc}° W`, `Datum horizontal SIRGAS 2000 (EPSG ${prmEpsg(c.zona)})`, 'Origem: Equador (+10.000 km) e meridiano central (+500 km)']
-async function prmFolha(p, qual) {
+async function prmFolha(p, qual, orgao = true) {   // orgao: brasão no alto da coluna; sai quando a legenda precisa do espaço
   const pl = prmPlano(p); if (!pl?.denom) return null
   const [W, H] = PRM_PAPEL[pl.papel], x0 = PRM_MARGEM.esq, m = PRM_MARGEM.outras, [qw, qh] = _pmQuadroFolha(pl.papel), cx = x0 + qw + 2, im = p.imovel, M = await prmBase(), { mun } = await prgBases(), n = PRM_FOLHAS.findIndex(f => f[0] === qual) + 1, c = prmCena(p), L = PRM_LETRA, LH = L * 1.24, cw = PRM_COL
   const s = [`<rect width="${W}" height="${H}" fill="#FFFFFF"/>`, `<rect x="${x0}" y="${m}" width="${W - x0 - m}" height="${H - 2 * m}" fill="none" stroke="#111111" stroke-width=".5"/>`, `<path d="M${cx - 1} ${m}V${H - m}" stroke="#111111" stroke-width=".25"/>`], el = new Set(['moldura']); let y = m + 1, fundo = H - m
@@ -236,6 +239,7 @@ async function prmFolha(p, qual) {
     escTxt = [['Estado', DE], ['Situação', DS]]; el.add('grade') }
   else { q = await prmQuadro(p, { W: qw, H: qh, base: qual, denom: pl.denom, ppm: 9 }); if (!q) return null; if (qual !== 'planta' && !q.img) return null; s.push(`<g transform="translate(${x0} ${m})">${q.svg}</g>`); leg = q.leg; img = q.img; escTxt = [['', q.denom]]; el.add('grade') }
   // título
+  if (orgao) { const br = await prmBrasao().catch(() => null), tx = br ? cx + 9.5 : cx + 1; if (br) s.push(`<image x="${cx + 1}" y="${_pmF(y)}" width="7.2" height="7.08" href="${br.url}"/>`); s.push(_pmT(tx, y + 3.1, 'ESTADO DO ACRE', { neg: 1 }), _pmT(tx, y + 3.1 + LH, 'Secretaria de Estado do Meio Ambiente')); y += 7.7; risco(); el.add('orgao') }
   for (const l of _pmQuebra(PRM_FOLHAS[n - 1][1], cw - 3, 3.6, 1)) { s.push(_pmT(cx + 1, y + 3.4, l, { mm: 3.6, neg: 1 })); y += 4.3 } y += .6
   linhas([`PRADA: ${im.nome || 'imóvel sem nome'}`], { neg: 1 }); linhas([[im.municipio && im.municipio + ', Acre', im.zona && 'Zona ' + im.zona + ' do ZEE'].filter(Boolean).join('. '), im.car && 'CAR ' + im.car, `Área: ${prdF(prdNum(im.area))} ha`, p.demo && 'DEMONSTRAÇÃO: o limite e as áreas são inventados. Não é um imóvel existente.'], {}); y += .6; risco(); el.add('titulo')
   // localização no Estado
@@ -264,6 +268,7 @@ async function prmFolha(p, qual) {
     const alt = LH * 1.25 + t.length * LH + 2 + rt.length * LH + 9 + 6; let yb = fundo - alt; if (yb < y) { s.push(`<!-- coluna cheia: ${_pmF(y - yb)} mm -->`); el.add('apertada') } y = Math.max(yb, y)
     if (yb > y - .01) s.push(`<path d="M${cx - 1} ${_pmF(y)}H${W - m}" stroke="#111111" stroke-width=".18"/>`); y += .8; cab('Fontes'); linhas(t); y += .5; risco(); linhas(rt); y += 7; s.push(`<path d="M${cx + 8} ${_pmF(y)}H${W - m - 8}" stroke="#111111" stroke-width=".15"/>`, _pmT(cx + (cw - 2) / 2, y + LH, 'assinatura', { anc: 'middle' })); el.add('fontes').add('responsavel')
     s.push(_pmT(cx + 1, fundo - 1.4, `Folha ${n} de ${PRM_FOLHAS.length}`, { mm: 2.6, neg: 1 }), _pmT(W - m - 1.5, fundo - 1.4, `${pl.papel}, ${W} × ${H} mm`, { anc: 'end' })); el.add('folha') }
+  if (orgao && el.has('apertada')) return prmFolha(p, qual, false)
   return { qual, titulo: PRM_FOLHAS[n - 1][1], W, H, papel: pl.papel, denom: q?.denom || null, img, ampliada: q?.ampliada, elementos: [...el], sobra: fundo - y, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm" role="img" aria-label="${_pmE(PRM_FOLHAS[n - 1][1])}">${s.join('')}</svg>` }
 }
 const prmHoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }

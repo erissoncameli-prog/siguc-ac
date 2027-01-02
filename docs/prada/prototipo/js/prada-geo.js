@@ -67,9 +67,12 @@ async function prgLer(arquivo, forma = 'Polygon') {
   return fs
 }
 
+// No arquivo único (ferramentas/arquivo-unico.cjs) os dados vêm dentro da página; na pasta, são arquivos soltos.
+const prgArquivo = c => window.PRADA_ARQUIVOS?.[c] || c
+
 // Município e zona do ZEE pelo desenho do imóvel (limites simplificados: perto da divisa, conferir)
 let _prgBases = null
-const prgBases = () => _prgBases ||= Promise.all(['municipios', 'zee2'].map(n => fetch(`dados/${n}.json`).then(r => { if (!r.ok) throw new Error(n); return r.json() }))).then(([mun, zee]) => ({ mun, zee }))
+const prgBases = () => _prgBases ||= Promise.all(['municipios', 'zee2'].map(n => fetch(prgArquivo(`dados/${n}.json`)).then(r => { if (!r.ok) throw new Error(n); return r.json() }))).then(([mun, zee]) => ({ mun, zee }))
 async function prgOnde(limite) {
   const { mun, zee } = await prgBases(), c = turf.centerOfMass(limite), pts = [c, ...turf.coordAll(limite).filter((_, i, v) => i % Math.ceil(v.length / 40) === 0).map(p => turf.point(p))]
   const m = mun.features.find(f => turf.booleanPointInPolygon(c, f)), z = new Set()

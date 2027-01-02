@@ -19,7 +19,7 @@ t('a escala escrita vale no papel, e é da série da NBR 8196', async () => {
 })
 t('as quatro folhas trazem todos os elementos, e nada passa por cima do rodapé', async () => {
   const fs = await p.evaluate(async () => (await prmFolhas(prtEstado())).map(f => ({ q: f.qual, e: f.elementos, s: f.svg.replace(/href="[^"]+"/g, ''), sobra: f.sobra }))); a.deepEqual(fs.map(f => f.q), ['local', '2008', 'atual', 'planta'])
-  for (const f of fs) { for (const e of ['moldura', 'grade', 'titulo', 'escala', 'norte', 'legenda', 'referencia', 'fontes', 'responsavel', 'folha', ...(f.q === 'local' ? [] : ['localizacao']), ...(f.q === 'planta' ? [] : ['imagem'])]) a.ok(f.e.includes(e), f.q + ' sem ' + e); a.ok(!f.e.includes('apertada') && f.sobra > 0, f.q); for (const x of ['SIRGAS 2000', 'EPSG 31979', 'DEMONSTRAÇÃO', 'Declinação magnética']) a.ok(f.s.includes(x), f.q + ' sem ' + x) }
+  for (const f of fs) { for (const e of ['orgao', 'moldura', 'grade', 'titulo', 'escala', 'norte', 'legenda', 'referencia', 'fontes', 'responsavel', 'folha', ...(f.q === 'local' ? [] : ['localizacao']), ...(f.q === 'planta' ? [] : ['imagem'])]) a.ok(f.e.includes(e), f.q + ' sem ' + e); a.ok(!f.e.includes('apertada') && f.sobra > 0, f.q); for (const x of ['SIRGAS 2000', 'EPSG 31979', 'DEMONSTRAÇÃO', 'Declinação magnética']) a.ok(f.s.includes(x), f.q + ' sem ' + x) }
   a.match(fs[1].s, /17\/07\/2008/); a.match(fs[2].s, /CBERS-4A/); a.match(fs[3].s, /ponto de amarração/)
 })
 t('imóvel grande vai para A3; maior que isso, avisa', async () => {

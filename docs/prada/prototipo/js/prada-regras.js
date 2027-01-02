@@ -192,7 +192,7 @@ function prdConferir(p) {
   if (!prdNum(im.area) || !prdNum(im.mf)) add('falta', 'Informe a área do imóvel e os módulos fiscais: os prazos e as faixas dependem disso.', 'Lei 12.651/2012, arts. 61-A e 67', 'imovel')
   if (!im.dataTca) add('falta', 'Informe a data prevista do TCA: os prazos contam da assinatura dele.', D + 'art. 7º, § 3º', 'imovel')
   if (!im.zona) add('atencao', 'Zona do ZEE não informada.', 'Lei 3.349/2017, art. 3º', 'imovel')
-  if (!im.titular) add('falta', 'Informe o nome do titular. O CPF e o endereço ficam em branco no Word, para preencher fora daqui.', D + 'art. 4º, § 1º, I', 'imovel')
+  { const f = [['titular', 'nome'], ['doc', 'CPF ou CNPJ'], ['endTitular', 'endereço']].filter(([k]) => !String(im[k] ?? '').trim()).map(x => x[1]); if (f.length) add('falta', `Dados do titular em branco: ${f.join(', ')}.`, D + 'art. 4º, § 1º, I; IN SEMA 2/2025, Anexo I', 'imovel') }
   if (!p.rt?.nome || !p.rt?.registro) add('falta', 'Informe o responsável técnico e o registro profissional.', 'Formalidade definida pelo IMAC (' + D + 'art. 3º, § 3º)', 'imovel')
   if (prdNum(im.pctRL) === 50) add('atencao', 'Reserva Legal calculada com 50%. A lei estadual fala em redução na Zona 1 "para fins de compensação ambiental": confirme com o Jurídico se vale para recompor.', 'Lei 1.904/2007, art. 40, X (redação da Lei 4.401/2024)', 'imovel')
   if (im.uc) add('atencao', 'Imóvel em unidade de conservação: o projeto segue também o Plano de Manejo.', D + 'art. 15', 'imovel')
